@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LynxCms\Insights\Actions;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LynxCms\Core\Actions\Action;
@@ -13,8 +12,11 @@ use LynxCms\Core\Actions\Runner\ActionContext;
 use LynxCms\Core\Actions\Runner\Input;
 use LynxCms\Core\Permissions\Authorizer;
 use LynxCms\Core\Support\Value;
+use LynxCms\Insights\Backups\ApprovalBackup;
+use LynxCms\Insights\Backups\ApprovalBackups;
 use LynxCms\Insights\InsightState;
 use LynxCms\Insights\Jobs\ApplyStep;
+use LynxCms\Insights\Jobs\BackUpBeforeApproval;
 use LynxCms\Insights\Models\StoredInsight;
 use LynxCms\Insights\PageBasis;
 use LynxCms\Insights\Plans;
@@ -28,6 +30,10 @@ use LynxCms\Insights\PlanSteps;
  * refused. A dry run runs the whole plan at once instead, so it lists every change and refuses a
  * plan that deletes. Approving again after a step failed runs only the steps not done.
  *
+ * With a module that makes database backups, the approval backs up the database first, unless
+ * `backup` is false (its default follows `lynx-insights.backup`). A backup made in the last
+ * `lynx-insights.backup_reuse_minutes` serves instead of a new one.
+ *
  * @api
  */
 final class ApproveInsight extends Action
@@ -38,6 +44,7 @@ final class ApproveInsight extends Action
         private readonly PageBasis $basis,
         private readonly Plans $plans,
         private readonly Authorizer $authorizer,
+        private readonly ApprovalBackups $backups,
     ) {}
 
     public static function name(): string
@@ -57,18 +64,22 @@ final class ApproveInsight extends Action
 
     public static function rules(): array
     {
-        return self::insightRules();
+        return [...self::insightRules(), 'backup' => ['sometimes', 'boolean']];
     }
 
     public static function schema(JsonSchema $schema): array
     {
-        return ['insight' => $schema->integer()->description('The id of the insight.')->required()];
+        return [
+            'insight' => $schema->integer()->description('The id of the insight.')->required(),
+            'backup' => $schema->boolean()->description('Back up the database before the plan runs. Defaults to the site\'s setting: on when the site can make backups.'),
+        ];
     }
 
     public function handle(Input $input, ActionContext $context): StoredInsight
     {
         $insight = $this->openInsight($input->get('insight'));
         $this->assertRunnable($insight);
+        $backsUp = $this->backsUp($input);
         // Only the steps an approval runs: those done before stay done.
         $remaining = PlanSteps::pending(PlanSteps::forApproval($insight->steps, count($insight->plan)));
         $steps = array_map(fn (int $index): array => [$this->plans->action($insight->plan[$index]['action']), $insight->plan[$index]['arguments']], $remaining);
@@ -77,7 +88,7 @@ final class ApproveInsight extends Action
             $this->authorizer->authorizeAction($context->actor, $action::permission(), $action::name());
         }
 
-        return $context->dryRun ? $this->rehearse($insight, $steps, $context) : $this->queue($insight, $context);
+        return $context->dryRun ? $this->rehearse($insight, $steps, $context) : $this->queue($insight, $backsUp, $context);
     }
 
     /**
@@ -98,18 +109,37 @@ final class ApproveInsight extends Action
         return $insight;
     }
 
-    private function queue(StoredInsight $insight, ActionContext $context): StoredInsight
+    private function queue(StoredInsight $insight, bool $backsUp, ActionContext $context): StoredInsight
     {
         $steps = PlanSteps::forApproval($insight->steps, count($insight->plan));
-        $insight->update(['state' => InsightState::Running, 'steps' => $steps]);
-        $context->changes->updated('insight', $insight->id, "Approve insight {$insight->title}: ".count(PlanSteps::pending($steps)).' step(s) queued');
-        $jobs = array_map(fn (int $index): ApplyStep => new ApplyStep($insight->id, $index, $context->actor), PlanSteps::pending($steps));
-        $name = "Insight {$insight->id}";
+        $recent = $backsUp ? $this->backups->recent() : null;
+        $backup = match (true) {
+            ! $backsUp => null,
+            $recent !== null => ApprovalBackup::done($recent, reused: true),
+            default => ApprovalBackup::pending(),
+        };
+        $insight->update(['state' => InsightState::Running, 'steps' => $steps, 'backup' => $backup]);
+        $context->changes->updated('insight', $insight->id, "Approve insight {$insight->title}: ".count(PlanSteps::pending($steps)).' step(s) queued'.($backup === null ? '' : ' after a database backup'));
+        $actor = $context->actor;
 
         // After the commit: a job must find the insight running, and the sync queue runs it at once.
-        DB::afterCommit(fn () => Bus::batch($jobs)->name($name)->allowFailures()->dispatch());
+        DB::afterCommit(fn () => ApprovalBackup::isPending($backup) ? BackUpBeforeApproval::dispatch($insight->id, $actor) : ApplyStep::queueFor($insight, $actor));
 
         return $insight;
+    }
+
+    /** Whether the approval backs up first: as asked, else as the setting says. Refused when no backup can be made. */
+    private function backsUp(Input $input): bool
+    {
+        if (! $input->has('backup')) {
+            return $this->backups->isDefault();
+        }
+
+        if ($input->bool('backup') && ! $this->backups->isAvailable()) {
+            throw ValidationException::withMessages(['backup' => Value::string(__('lynx-insights::validation.no_backups'))]);
+        }
+
+        return $input->bool('backup');
     }
 
     private function assertRunnable(StoredInsight $insight): void

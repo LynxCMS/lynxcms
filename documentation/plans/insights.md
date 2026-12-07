@@ -83,9 +83,11 @@ The module and its screen are called Insights, since most sites run them without
 - Tests use laravel/ai's fakes (`InsightsAgent::fake()` with structured responses), so no test calls a provider.
 - laravel/ai's tool approvals (`Approvable`, pending approvals) were considered for the approval step. They resume the conversation with the model after a decision, so approving would ask the model again and keep a conversation open for 30 days. Replaying recorded action calls (ADR-0020) runs exactly what the editor reviewed, without the model, and is kept.
 
-## Database backup before an approval (after the backup module)
+## Database backup before an approval
 
-Waits for the backup module (`lynxcms/backup`, planned in `documentation/plans/backup.md`, ADR-0158) that makes database backups. Content packages (ADR-0040) are not enough: they leave out activity, revisions, users and roles. Until then, nothing here is built.
+Built with the backup module (`lynxcms/backup`, `documentation/plans/backup.md`, ADR-0158), in its PR 4b. Content packages (ADR-0040) are not enough: they leave out activity, revisions, users and roles.
+
+As built: the insight keeps the backup in its own `backup` column (pending, done with the reference, or failed with its error), and the screen lists it above the steps. The steps keep their plan indexes. A failed backup marks the waiting steps stopped. `insights.record_backup` (not a tool) keeps the outcome, as the system. Open questions 1 and 2 stay open: every plan asks, and the dialog stays in Insights.
 
 - **The backup module owns the backup:** its queued job, format, storage and retention. It fires `BackupStarted`, `BackupCompleted` and `BackupFailed` (with the backup's reference and the reason it was made) for anyone who watches: notifications, the activity log, the Insights card.
 - **Contract in `lynxcms/contracts`:** `DatabaseBackups` (`@api`): `isAvailable(): bool`, `create(string $reason): BackupReference` (makes the backup in the calling process, meant for a queued job, and fires the module's events) and `latest(): ?BackupReference` (id, when, size, a URL to its admin screen). The backup module binds it. Insights depends only on the contract, so it stays free of the module, as it is of laravel/ai.

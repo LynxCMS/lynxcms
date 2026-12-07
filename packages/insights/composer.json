@@ -7,7 +7,8 @@
         "lynxcms/core": "self.version"
     },
     "suggest": {
-        "lynxcms/admin": "Adds the Insights screen and the count of open insights on the admin home."
+        "lynxcms/admin": "Adds the Insights screen and the count of open insights on the admin home.",
+        "lynxcms/backup": "Backs up the database before an approval runs."
     },
     "autoload": {
         "psr-4": { "LynxCms\\Insights\\": "src/" }

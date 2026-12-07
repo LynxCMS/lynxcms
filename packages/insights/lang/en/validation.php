@@ -11,4 +11,6 @@ return [
     'step_ran' => 'This step of the plan already ran, or the insight is not being approved.',
     'not_running' => 'This insight is not running.',
     'no_step' => 'The insight\'s plan has no such step.',
+    'no_backups' => 'This site can\'t make database backups, so the approval can\'t back up first.',
+    'backup_kept' => 'The backup before this approval was already kept, or the insight is not being approved.',
 ];

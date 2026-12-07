@@ -33,7 +33,7 @@ Three features need a real database backup:
 1. The contract (`DatabaseBackups`, `BackupReference`, the events) in `lynxcms/contracts`, the module with `create()`, the table, the actions, the command (`lynx:backup:database`), the schedule and cleanup. ADR-0158. Needs `LynxCMS/backup` created and added to the split token first.
 2. The admin screen and the doctor checks.
 3. Restore from the command line.
-4. `lynx:migrate` uses it (PR 4a: Back up, then apply / Apply without a backup / Cancel; `--force` makes no backup, `--force --backup` does). Insights uses it in PR 4b.
+4. `lynx:migrate` uses it (PR 4a: Back up, then apply / Apply without a backup / Cancel; `--force` makes no backup, `--force --backup` does). Insights uses it in PR 4b: a backup before an approval, as the Insights plan describes.
 5. Docs: a page under Modules and the upgrade notes. It says how much the retention keeps (about 35 zips with Spatie's default strategy) and the disk that takes, recommends a file or Redis cache store (on the Arcturus demo, the database cache store was 51 of 68 MB), and says `queue:work` must run for Back up now.
 
 ## Tests to write first

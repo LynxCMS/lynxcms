@@ -1,6 +1,9 @@
 {{-- Each step of an approved plan with its page and how far it got: done, waiting, or failed with its error (ADR-0157). --}}
 @php($titles = array_column($links, 'title', 'id'))
 <ol class="mb-4 divide-y divide-border rounded-lg border text-sm" data-insight-steps>
+    @if ($insight->backup !== null)
+        @include('lynx-insights::admin.backup-step', ['backup' => $insight->backup, 'insight' => $insight])
+    @endif
     @foreach ($steps as $index => $step)
         @php($arguments = $insight->plan[$index]['arguments'] ?? [])
         @php($page = is_int($arguments['page'] ?? null) ? $arguments['page'] : (is_int($arguments['id'] ?? null) ? $arguments['id'] : null))

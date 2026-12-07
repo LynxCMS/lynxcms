@@ -91,6 +91,23 @@ Each step saves on its own, so a failure undoes only its own step. The built-in 
 
 [`lynx:doctor`](/reference/artisan#checking-a-site) warns about an insight that has been running for 30 minutes without progress, which usually means no queue worker is running.
 
+## Backing up before an approval
+
+With `lynxcms/backup` installed, an approval can back up the database before its plan runs. Restoring that backup undoes the whole approval, along with anything else written after it.
+
+In the admin, **Approve** asks first: **Back up and approve**, **Approve without a backup** or **Cancel**. The question names the latest backup and its age. A backup made in the last 10 minutes serves the approval, so no second one is made. Without the module, the review says the site makes no database backups, and Approve asks nothing.
+
+The backup runs on the queue before the steps, listed above them as **Database backup**. It is made as the system, so a reviewer without the backup module's permissions is protected too. When it fails, no step runs: the insight is open again, and **Details** shows the error. An approved insight names the backup that came before it.
+
+`insights.approve` takes `backup` (true or false). Without it, MCP clients, the AI agent and the command line back up whenever the site can. The `backup` setting changes this:
+
+```php
+// config/lynx-insights.php
+'backup' => 'ask',     // ask in the admin, back up everywhere else (the default)
+'backup' => 'always',  // back up without asking
+'backup' => 'never',   // back up only when an approval asks for it
+```
+
 ## Permissions
 
 | Permission | Allows |
@@ -176,6 +193,8 @@ Publish the configuration with `php artisan vendor:publish --tag=lynx-insights-c
 | `min_days` | 14 | The days of page metrics needed before sources use them. |
 | `neglected_months` | 12 | The months a popular page goes unchanged before it counts as neglected. |
 | `stuck_minutes` | 30 | The minutes a running insight may go without progress before `lynx:doctor` warns. |
+| `backup` | `LYNX_INSIGHTS_BACKUP` (`ask`) | Whether an approval backs up the database first: `ask`, `always` or `never`. See [Backing up before an approval](#backing-up-before-an-approval). |
+| `backup_reuse_minutes` | 10 | The minutes a backup serves an approval instead of a new one. |
 | `ai.enabled` | `LYNX_INSIGHTS_AGENT` (false) | Whether the Insights Agent runs. |
 | `ai.max` | 5 | The most suggestions it makes per report. |
 | `ai.pages` | 50 | The pages it starts from. |

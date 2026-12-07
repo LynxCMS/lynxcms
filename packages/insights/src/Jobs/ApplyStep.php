@@ -8,11 +8,13 @@ use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Jobs\SyncJob;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LynxCms\Contracts\Actions\Actor;
 use LynxCms\Core\Actions\Runner\ActionResult;
 use LynxCms\Insights\Actions\ApplyInsightStep;
+use LynxCms\Insights\Models\StoredInsight;
 use LynxCms\Insights\PlanSteps;
 use Throwable;
 
@@ -35,6 +37,13 @@ final class ApplyStep implements ShouldQueue
     public int $tries = 3;
 
     public function __construct(public readonly int $insight, public readonly int $step, public readonly Actor $actor) {}
+
+    /** Queues a job for each waiting step of a running insight, in one batch named after it. */
+    public static function queueFor(StoredInsight $insight, Actor $actor): void
+    {
+        $jobs = array_map(fn (int $index): self => new self($insight->id, $index, $actor), PlanSteps::pending($insight->steps ?? []));
+        Bus::batch($jobs)->name("Insight {$insight->id}")->allowFailures()->dispatch();
+    }
 
     /** @return list<int> seconds to wait before each new try */
     public function backoff(): array
