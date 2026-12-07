@@ -108,3 +108,14 @@ it('includes the files when the owner asks for them', function (): void {
 
     expect(collect(array_keys(backupContents($backup->path)))->contains(fn (string $name): bool => str_ends_with($name, 'logo.svg')))->toBeTrue();
 });
+
+it('encrypts the zip with the backup password', function (): void {
+    config(['lynx-backup.password' => 'secret words']);
+
+    $backup = $this->backups->create('Nightly');
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('backups')->path($backup->path));
+
+    expect($zip->statIndex(0)['encryption_method'] ?? null)->toBe(ZipArchive::EM_AES_256);
+    $zip->close();
+});

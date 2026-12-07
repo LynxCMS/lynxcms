@@ -64,3 +64,34 @@ function notesIn(string $database): int
 {
     return (int) new PDO('sqlite:'.$database)->query('select count(*) from notes')?->fetchColumn();
 }
+
+/** Replaces a file inside a backup's zip with bytes that are not an SQLite database. */
+function corruptBackupDatabase(string $path, string $entry): void
+{
+    addToBackup($path, $entry, 'not a database');
+}
+
+/** Adds a file to a backup's zip, or replaces one, under any name. */
+function addToBackup(string $path, string $entry, string $contents): void
+{
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('backups')->path($path));
+    $zip->addFromString($entry, $contents);
+    $zip->close();
+}
+
+/** Replaces the database inside a backup's zip with another file, under another name. */
+function replaceBackupDatabase(string $path, string $entry, string $contents): void
+{
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('backups')->path($path));
+
+    for ($index = $zip->numFiles - 1; $index >= 0; $index--) {
+        if (str_starts_with((string) $zip->getNameIndex($index), 'db-dumps/')) {
+            $zip->deleteIndex($index);
+        }
+    }
+
+    $zip->addFromString($entry, $contents);
+    $zip->close();
+}

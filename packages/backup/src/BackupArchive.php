@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LynxCms\Backup;
 
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Filesystem\Factory as Filesystems;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Carbon;
@@ -39,7 +40,7 @@ final readonly class BackupArchive
     /** Spatie's time format, before the id; its cleanup reads the time from the file's date. */
     private const string FILENAME_FORMAT = 'Y-m-d-H-i-s';
 
-    public function __construct(private Filesystems $filesystems, private BackupSettings $settings) {}
+    public function __construct(private Filesystems $filesystems, private BackupSettings $settings, private Container $container) {}
 
     public function connection(): string
     {
@@ -86,9 +87,26 @@ final readonly class BackupArchive
         DbDumperFactory::extend('sqlite', fn (): DbDumper => $format === self::SQLITE_COPY ? new SqliteCopy : new Sqlite);
         $filename = Carbon::now()->format(self::FILENAME_FORMAT)."-{$backup}.zip";
 
-        BackupJobFactory::createFromConfig($this->config())->setFilename($filename)->disableSignals()->run();
+        $config = $this->config();
+        $this->withConfig($config, fn () => BackupJobFactory::createFromConfig($config)->setFilename($filename)->disableSignals()->run());
 
         return $this->path().'/'.$filename;
+    }
+
+    /**
+     * Spatie's Zip reads its settings (the password above all) from the container's Config, made
+     * from config('backup'), and the job's own Config never reaches it. The module's Config is
+     * bound while the job runs, and forgotten after it.
+     */
+    private function withConfig(Config $config, callable $run): void
+    {
+        $this->container->instance(Config::class, $config);
+
+        try {
+            $run();
+        } finally {
+            $this->container->forgetInstance(Config::class);
+        }
     }
 
     /** Spatie's cleanup on every disk: its default strategy keeps fewer backups as they age. */
@@ -138,9 +156,15 @@ final readonly class BackupArchive
         return Value::string(config('lynx-backup.path')) ?: 'backups';
     }
 
+    /** Where backups are made and restores unpacked. Backups with files leave it out. */
+    public function temporaryDirectory(): string
+    {
+        return Value::string(config('backup.backup.temporary_directory')) ?: storage_path('app/backup-temp');
+    }
+
     private function config(): Config
     {
-        $temporary = Value::string(config('backup.backup.temporary_directory')) ?: storage_path('app/backup-temp');
+        $temporary = $this->temporaryDirectory();
 
         return Config::fromArray([
             'backup' => [

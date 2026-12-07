@@ -27,7 +27,8 @@
         "spatie/laravel-backup": "^10.4",
         "spatie/laravel-honeypot": "^4.7",
         "symfony/html-sanitizer": "^8.1",
-        "symfony/yaml": "^7.4|^8.0"
+        "symfony/yaml": "^7.4|^8.0",
+        "wnx/laravel-backup-restore": "^2.1"
     },
     "require-dev": {
         "larastan/larastan": "^3.0",
@@ -36,6 +37,7 @@
         "pestphp/pest": "^4.1|^5.0",
         "pestphp/pest-plugin-browser": "^5.2",
         "pestphp/pest-plugin-laravel": "^4.0|^5.0",
+        "phpstan/phpstan": "~2.3.7",
         "rector/rector": "~2.8.4"
     },
     "replace": {

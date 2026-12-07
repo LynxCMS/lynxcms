@@ -12,6 +12,7 @@ use LynxCms\Backup\Actions\FindsBackups;
 use LynxCms\Backup\BackupArchive;
 use LynxCms\Backup\BackupSettings;
 use LynxCms\Backup\LynxBackups;
+use LynxCms\Backup\Restore\DatabaseRestore;
 use LynxCms\Cache\Pages\ClearOnChange;
 use LynxCms\Core\Actions\Action;
 use LynxCms\Core\Fields\FieldSchemaManager;
@@ -165,6 +166,9 @@ arch('only actions write page data')
         'LynxCms\Insights\Actions',
         // Only queues a backup, and deletes a backup's files, once the action commits (ADR-0158).
         'LynxCms\Backup\Actions',
+        // Replaces the whole database in a restore, which no transaction can hold. The command
+        // then records the restore with backup.finish_restore (ADR-0158).
+        DatabaseRestore::class,
     ]);
 
 arch('no debugging calls')
@@ -226,7 +230,7 @@ arch('backups work without the AI SDK')
     ->not->toUse(['Laravel\Ai', 'LynxCms\Ai']);
 
 arch('backups work without Livewire or the admin, except their screen')
-    ->expect(['LynxCms\Backup\Actions', 'LynxCms\Backup\Console', 'LynxCms\Backup\Doctor', 'LynxCms\Backup\Dumpers', 'LynxCms\Backup\Jobs', 'LynxCms\Backup\Models', BackupArchive::class, LynxBackups::class, BackupSettings::class])
+    ->expect(['LynxCms\Backup\Actions', 'LynxCms\Backup\Console', 'LynxCms\Backup\Doctor', 'LynxCms\Backup\Dumpers', 'LynxCms\Backup\Jobs', 'LynxCms\Backup\Models', 'LynxCms\Backup\Restore', BackupArchive::class, LynxBackups::class, BackupSettings::class])
     ->not->toUse(['Livewire', 'LynxCms\Admin']);
 
 arch('backup actions are final and extend the base action')
