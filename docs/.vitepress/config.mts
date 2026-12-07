@@ -160,6 +160,7 @@ export default defineConfig({
                     { text: 'Static Site Export', link: '/modules/static-site' },
                     { text: 'Page Finder', link: '/modules/finder' },
                     { text: 'Insights', link: '/modules/insights' },
+                    { text: 'Backups', link: '/modules/backups' },
                     { text: 'Translate', link: '/modules/translate' },
                 ],
             },
