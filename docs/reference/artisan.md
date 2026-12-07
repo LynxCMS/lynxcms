@@ -15,7 +15,7 @@ Set up a site, and read or change its languages, fields and templates.
 | Command | Does |
 | --- | --- |
 | `lynx:install --user= --modules= --migrate` | Asks which free modules to add and adds them with Composer (`--modules=admin,menus` names them), then the default language, root page and roles. With the admin installed and no superuser yet, offers to create one; `--user` (an id or email) makes an existing account one instead. |
-| `lynx:migrate --force` | Lists the database changes waiting in Lynx packages, asks whether the database is backed up, then applies them; `--force` skips the question. Installs Lynx afterwards when it is not installed yet. |
+| `lynx:migrate --force --backup` | Lists the database changes waiting in Lynx packages, asks whether the database is backed up, then applies them; `--force` skips the question. With `lynxcms/backup`, it offers to back up first, and `--backup` backs up without asking. Installs Lynx afterwards when it is not installed yet. |
 | `lynx:languages` | Lists the languages. |
 | `lynx:templates template --json` | Lists the templates with their pages, fields and whether they have a view, the site's first and those Lynx and its modules own (menus, trash, settings) in a second table with their owner; with a template, its fields in order with their type, section and tab. Tables wrap to fit the terminal. |
 | `lynx:fields --unused --json` | Lists the fields with their type and where they are used: templates, and the items of repeaters and matrices, with module fields in a table of their own; `--unused` keeps those nothing uses. With `--json`, each template or field has an `owner`, `null` for the site's. |
