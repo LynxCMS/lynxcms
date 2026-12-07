@@ -13,11 +13,11 @@ Update every Lynx package together, since they share one version:
 ```bash
 php artisan lynx:backup                 # a content package, in case you need to compare
 composer update "lynxcms/*" --with-all-dependencies
-php artisan lynx:migrate                # asks whether the database is backed up
+php artisan lynx:migrate                # asks whether the database is backed up, or offers to back it up
 php artisan optimize                    # if you cache config, routes and views
 ```
 
-After `composer update`, Composer lists any Lynx package with database changes waiting. `lynx:migrate` runs only Lynx's migrations, and `--force` skips its question in deploy scripts. Back up the database first; a content package is not a database backup (see [Backups](/deeper/schema-and-content#backups)).
+After `composer update`, Composer lists any Lynx package with database changes waiting. `lynx:migrate` runs only Lynx's migrations, and `--force` skips its question in deploy scripts. Back up the database first; a content package is not a database backup (see [Backups](/deeper/schema-and-content#backups)). With `lynxcms/backup` installed, `lynx:migrate` offers to make the backup, and `--force --backup` makes it without asking.
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
