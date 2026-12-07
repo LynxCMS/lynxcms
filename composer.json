@@ -27,7 +27,8 @@
         "spatie/laravel-backup": "^10.4",
         "spatie/laravel-honeypot": "^4.7",
         "symfony/html-sanitizer": "^8.1",
-        "symfony/yaml": "^7.4|^8.0"
+        "symfony/yaml": "^7.4|^8.0",
+        "wnx/laravel-backup-restore": "^2.1"
     },
     "require-dev": {
         "larastan/larastan": "^3.0",

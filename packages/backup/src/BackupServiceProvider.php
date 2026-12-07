@@ -10,11 +10,14 @@ use LynxCms\Admin\Navigation;
 use LynxCms\Backup\Actions\CreateBackup;
 use LynxCms\Backup\Actions\DeleteBackup;
 use LynxCms\Backup\Actions\FinishBackup;
+use LynxCms\Backup\Actions\FinishRestore;
 use LynxCms\Backup\Actions\MarkRemovedBackups;
 use LynxCms\Backup\Actions\SaveBackupSettings;
 use LynxCms\Backup\Actions\StartBackup;
+use LynxCms\Backup\Actions\WriteBackBackupList;
 use LynxCms\Backup\Admin\AdminIntegration;
 use LynxCms\Backup\Console\BackupDatabaseCommand;
+use LynxCms\Backup\Console\RestoreBackupCommand;
 use LynxCms\Backup\Doctor\BackupHealth;
 use LynxCms\Contracts\Backups\DatabaseBackups;
 use LynxCms\Core\Actions\ActionRegistry;
@@ -43,7 +46,7 @@ final class BackupServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(ActionRegistry::class)->register(CreateBackup::class, DeleteBackup::class, StartBackup::class, FinishBackup::class, MarkRemovedBackups::class, SaveBackupSettings::class);
+        $this->app->make(ActionRegistry::class)->register(CreateBackup::class, DeleteBackup::class, StartBackup::class, FinishBackup::class, MarkRemovedBackups::class, SaveBackupSettings::class, WriteBackBackupList::class, FinishRestore::class);
         // Superusers have every permission; no other role gets it unless the owner grants it, since
         // a backup holds every password hash and two-factor secret.
         $this->app->make(PermissionRegistry::class)->register('backup.manage', 'Make, download and delete database backups');
@@ -62,7 +65,7 @@ final class BackupServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->publishes([self::ROOT.'/config/lynx-backup.php' => config_path('lynx-backup.php')], 'lynx-backup-config');
-            $this->commands([BackupDatabaseCommand::class]);
+            $this->commands([BackupDatabaseCommand::class, RestoreBackupCommand::class]);
         }
     }
 

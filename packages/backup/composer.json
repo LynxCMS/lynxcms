@@ -7,7 +7,8 @@
         "lynxcms/contracts": "self.version",
         "lynxcms/core": "self.version",
         "spatie/db-dumper": "^4.1.1",
-        "spatie/laravel-backup": "^10.4"
+        "spatie/laravel-backup": "^10.4",
+        "wnx/laravel-backup-restore": "^2.1"
     },
     "autoload": {
         "psr-4": { "LynxCms\\Backup\\": "src/" }

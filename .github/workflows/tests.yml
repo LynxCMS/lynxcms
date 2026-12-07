@@ -154,6 +154,13 @@ jobs:
           cache-dependency-path: packages/admin/package-lock.json
       - run: npm ci && npm run build
         working-directory: packages/admin
+      # The backup tests dump and restore with pg_dump and psql. pg_dump refuses a server newer
+      # than itself, and the runner's client is older than the PostgreSQL 17 service.
+      - if: matrix.suite == 'test:pgsql'
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
       # In parallel, one process per core, as locally; PostgreSQL gets a database per process.
       - run: composer ${{ matrix.suite }} -- --ci --shard=${{ matrix.shard }}
         env:
