@@ -89,4 +89,4 @@ php artisan lynx:backup
 `lynx:backup` writes a timestamped content package to `storage/app/lynx/backups`, and keeps the newest 14 (`LYNX_BACKUPS_PATH`, `LYNX_BACKUPS_KEEP`). Set `LYNX_BACKUPS_SCHEDULE` to `daily` or `hourly` to run it from the [scheduler](/getting-started/installation#the-scheduler). Restore one with `lynx:import <zip> --with-schema --prune`.
 
 > [!WARNING]
-> Content packages are not database backups. The activity log, revisions, users and your app's own tables are not in them, so back up the database as well.
+> Content packages are not database backups. The activity log, revisions, users and your app's own tables are not in them, so back up the database as well. The [Backups](/modules/backups) module does it every day.
