@@ -31,4 +31,11 @@ return [
 
     // The minutes a running insight may go without progress before lynx:doctor warns about it.
     'stuck_minutes' => 30,
+
+    // A database backup before an approval, with a module that makes them (lynxcms/backup): "ask"
+    // in the admin and back up elsewhere, "always" back up without asking, or "never".
+    'backup' => env('LYNX_INSIGHTS_BACKUP', 'ask'),
+
+    // The minutes a backup counts as recent: an approval then names it instead of making another.
+    'backup_reuse_minutes' => 10,
 ];

@@ -16,6 +16,7 @@ use LynxCms\Insights\Actions\ArchiveInsight;
 use LynxCms\Insights\Actions\DismissInsight;
 use LynxCms\Insights\Actions\GenerateInsights;
 use LynxCms\Insights\Actions\StopInsight;
+use LynxCms\Insights\Backups\ApprovalBackups;
 use LynxCms\Insights\Models\InsightReport;
 
 /**
@@ -23,7 +24,8 @@ use LynxCms\Insights\Models\InsightReport;
  * filtered by state (open by default), source and report, all kept in the address. With
  * insights.review, an editor reviews an insight's plan as a dry run, then approves, dismisses or
  * archives it, or writes a report now. Each runs through the insights actions, so
- * approving needs the permissions of every action in the plan.
+ * approving needs the permissions of every action in the plan. With database backups, approving
+ * asks whether to back up first, unless `lynx-insights.backup` says.
  *
  * @internal
  */
@@ -75,9 +77,10 @@ final class InsightsScreen extends Component
         $this->reviewing = null;
     }
 
-    public function approve(int $insight): void
+    /** With $backup null, the approval backs up as the site's setting says. */
+    public function approve(int $insight, ?bool $backup = null): void
     {
-        $this->decide(ApproveInsight::class, $insight, 'started');
+        $this->decide(ApproveInsight::class, $insight, 'started', $backup === null ? [] : ['backup' => $backup]);
     }
 
     public function dismiss(int $insight): void
@@ -105,7 +108,7 @@ final class InsightsScreen extends Component
         $this->refreshBadge();
     }
 
-    public function render(ReportView $view, AdminAccess $access): View
+    public function render(ReportView $view, AdminAccess $access, ApprovalBackups $backups): View
     {
         $report = $view->report($this->report);
         $filter = new InsightFilter($this->state, $this->source, $this->search);
@@ -124,15 +127,18 @@ final class InsightsScreen extends Component
             'canReview' => $access->allows('insights.review'),
             // A failed step's stack trace can show paths and pieces of arguments: superusers only.
             'showsTraces' => $access->isSuperuser(),
+            // Only under review: the question before approving names the latest backup.
+            'backups' => $this->reviewing === null ? null : $backups,
         ]);
     }
 
     /**
      * @param  class-string<ApproveInsight|DismissInsight|ArchiveInsight|StopInsight>  $action
+     * @param  array<string, mixed>  $input
      */
-    private function decide(string $action, int $insight, string $done): void
+    private function decide(string $action, int $insight, string $done, array $input = []): void
     {
-        lynx()->run($action, ['insight' => $insight]);
+        lynx()->run($action, ['insight' => $insight, ...$input]);
         $this->closeReview();
         $this->notify(Value::string(__('lynx-insights::admin.'.$done)));
         $this->refreshBadge();

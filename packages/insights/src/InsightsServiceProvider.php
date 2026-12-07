@@ -16,6 +16,7 @@ use LynxCms\Insights\Actions\ApproveInsight;
 use LynxCms\Insights\Actions\ArchiveInsight;
 use LynxCms\Insights\Actions\DismissInsight;
 use LynxCms\Insights\Actions\GenerateInsights;
+use LynxCms\Insights\Actions\RecordApprovalBackup;
 use LynxCms\Insights\Actions\RunInsightStep;
 use LynxCms\Insights\Actions\StopInsight;
 use LynxCms\Insights\Admin\AdminIntegration;
@@ -46,7 +47,7 @@ final class InsightsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(ActionRegistry::class)->register(GenerateInsights::class, ApproveInsight::class, DismissInsight::class, ArchiveInsight::class, ApplyInsightStep::class, RunInsightStep::class, StopInsight::class);
+        $this->app->make(ActionRegistry::class)->register(GenerateInsights::class, ApproveInsight::class, DismissInsight::class, ArchiveInsight::class, ApplyInsightStep::class, RunInsightStep::class, StopInsight::class, RecordApprovalBackup::class);
         $permissions = $this->app->make(PermissionRegistry::class);
         $permissions->register('insights.view', 'View insight reports', requires: ['pages.view']);
         $permissions->register('insights.review', 'Approve, dismiss and archive insights, and write reports', requires: ['insights.view']);

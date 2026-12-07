@@ -30,6 +30,15 @@
         </dl>
     @endif
 
+    @if ($insight->state === \LynxCms\Insights\InsightState::Approved && ($insight->backup['status'] ?? null) === 'done')
+        <p class="text-muted-foreground mb-4 text-sm" data-insight-backup="{{ $insight->backup['id'] ?? '' }}">
+            {{ __('lynx-insights::admin.backup.made', ['id' => $insight->backup['id'] ?? '', 'date' => \Illuminate\Support\Carbon::parse($insight->backup['created_at'] ?? 'now')->isoFormat('LLL')]) }}
+            @if (\Illuminate\Support\Facades\Route::has('lynx.admin.backups'))
+                <a href="{{ route('lynx.admin.backups') }}" class="text-primary underline-offset-4 hover:underline">{{ __('lynx-insights::admin.backup.open') }}</a>
+            @endif
+        </p>
+    @endif
+
     @if ($links !== [] && ! $showsSteps)
         @php($first = array_slice($links, 0, 6))
         @php($rest = array_slice($links, 6))
@@ -92,6 +101,11 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($backups !== null && ! $backups->isAvailable())
+                <p class="text-muted-foreground mt-3" data-backup-none>{{ __('lynx-insights::admin.backup.none') }}</p>
+            @elseif ($backups?->isDefault() && ! $backups->asks())
+                <p class="text-muted-foreground mt-3" data-backup-always>{{ __('lynx-insights::admin.backup.always') }}</p>
+            @endif
         </div>
     @endif
 
@@ -99,7 +113,7 @@
         <div class="flex flex-wrap gap-3">
             @if ($insight->plan !== [])
                 @if ($reviewing === $insight->id)
-                    <x-lynx-admin::ui.button type="button" wire:click="approve({{ $insight->id }})" data-insight-approve>{{ __('lynx-insights::admin.approve') }}</x-lynx-admin::ui.button>
+                    @include('lynx-insights::admin.approve', ['insight' => $insight, 'count' => count(\LynxCms\Insights\PlanSteps::pending(\LynxCms\Insights\PlanSteps::forApproval($insight->steps, count($insight->plan))))])
                     <x-lynx-admin::ui.button variant="outline" type="button" wire:click="closeReview" data-insight-close-review>{{ __('lynx-insights::admin.review.close') }}</x-lynx-admin::ui.button>
                 @else
                     <x-lynx-admin::ui.button type="button" wire:click="review({{ $insight->id }})" data-insight-review-button>{{ __('lynx-insights::admin.review.open') }}</x-lynx-admin::ui.button>

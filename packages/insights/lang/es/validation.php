@@ -11,4 +11,6 @@ return [
     'step_ran' => 'Este paso del plan ya se ejecutó, o la sugerencia no se está aprobando.',
     'not_running' => 'Esta sugerencia no está en curso.',
     'no_step' => 'El plan de la sugerencia no tiene ese paso.',
+    'no_backups' => 'Este sitio no puede hacer copias de seguridad de la base de datos, así que la aprobación no puede hacer una antes.',
+    'backup_kept' => 'La copia de seguridad antes de esta aprobación ya se guardó, o la sugerencia no se está aprobando.',
 ];

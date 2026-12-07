@@ -20,8 +20,6 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 beforeEach(function (): void {
     app(Migrator::class)->path(dirname(__DIR__, 2).'/Fixtures/module/database/migrations');
-    // Without backup disks the backup module offers nothing, as on a site without it.
-    config(['lynx-backup.disks' => []]);
 });
 
 /** What a listener writes after the named command finishes. */

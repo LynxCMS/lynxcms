@@ -30,6 +30,7 @@ use Override;
  * @property list<array{action: string, arguments: array<string, mixed>}> $plan
  * @property array<int|string, string|null> $basis page id => when it was last changed
  * @property list<array{status: string, error?: string, exception?: string, trace?: string, failed_at?: string, tries?: int}>|null $steps each plan step's outcome once approved (ADR-0157)
+ * @property array{status: string, id?: int, disks?: list<string>, path?: string, size?: int, created_at?: string, reused?: bool, error?: string, exception?: string, trace?: string, failed_at?: string}|null $backup the database backup made before the latest approval (ApprovalBackup)
  * @property float $weight
  * @property InsightState $state
  * @property int|null $carried_from
@@ -119,6 +120,7 @@ final class StoredInsight extends Model
             'plan' => 'array',
             'basis' => 'array',
             'steps' => 'array',
+            'backup' => 'array',
             'weight' => 'float',
             'state' => InsightState::class,
             'carried_from' => 'integer',

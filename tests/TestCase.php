@@ -90,6 +90,8 @@ abstract class TestCase extends Orchestra
     protected function defineEnvironment($app): void
     {
         $app['config']->set('app.url', 'http://localhost');
+        // No backup disk: tests that back up set one (backupSite()), so others don't back up the test database.
+        $app['config']->set('lynx-backup.disks', []);
         $app['config']->set('auth.providers.users.model', User::class);
         $connection = env('DB_CONNECTION', 'sqlite');
         $app['config']->set('database.default', $connection);
