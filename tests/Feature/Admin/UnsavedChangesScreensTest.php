@@ -51,3 +51,12 @@ it('tracks unsaved changes on each edit screen', function (string $component, ar
     'a page' => [PageEditor::class, ['pageId' => 'courses'], "values: 'original'"],
     'a page\'s settings' => [PageSettings::class, ['pageId' => 'courses'], "saveNames: ['names', 'active']"],
 ]);
+
+it('leaves the bar out when the config turns it off, and keeps the leave warning', function (): void {
+    config(['lynx-admin.unsaved_bar' => false]);
+
+    Livewire::test(LanguageForm::class, ['language' => 'pt'])
+        ->assertSeeHtml('x-data="lynxUnsaved(')
+        ->assertDontSeeHtml('data-unsaved-bar')
+        ->assertSeeHtml('data-unsaved-leave');
+});

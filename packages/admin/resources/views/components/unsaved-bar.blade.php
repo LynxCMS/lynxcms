@@ -2,7 +2,11 @@
     The unsaved changes bar of an edit screen (js/unsaved.js): floats at the bottom while the form
     has changes, with Discard and a copy of the screen's own save button. Goes inside
     a root with x-data="lynxUnsaved(...)". The screen's save button keeps working as before.
+    With config('lynx-admin.unsaved_bar') false, only the leave warning's wording is rendered.
 --}}
+@if (! config('lynx-admin.unsaved_bar', true))
+    <span hidden data-unsaved-leave="{{ __('lynx-admin::unsaved.leave') }}"></span>
+@else
 <div
     data-unsaved-bar
     data-unsaved-leave="{{ __('lynx-admin::unsaved.leave') }}"
@@ -18,3 +22,4 @@
         </template>
     </div>
 </div>
+@endif

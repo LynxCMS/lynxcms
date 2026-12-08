@@ -84,7 +84,7 @@ export function lynxUnsaved(saves = {}, against = {}) {
             this.fields.filter((field) => ! (field in against)).forEach((field) => {
                 this.baseline[field] = copy(this.$wire[field])
             })
-            this.leaveMessage = this.$root.querySelector('[data-unsaved-bar]')?.dataset.unsavedLeave ?? ''
+            this.leaveMessage = this.$root.querySelector('[data-unsaved-leave]')?.dataset.unsavedLeave ?? ''
             this.stopWatching = this.watchCommits()
             // A key added to an empty list (PHP's [] arrives as an array) changes no reactive
             // property Alpine tracks, so each edit in the form asks for a new check.

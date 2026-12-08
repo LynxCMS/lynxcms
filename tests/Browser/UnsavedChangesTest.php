@@ -130,3 +130,12 @@ it('keeps each form\'s changes apart on a screen with two forms', function (): v
         ->fill('#branding-name', 'Castor & Otters')
         ->assertScript(VISIBLE_BARS, 1);
 });
+
+it('shows no bar when the config turns it off, and still asks before leaving', function (): void {
+    config(['lynx-admin.unsaved_bar' => false]);
+
+    visit('/lynx/languages/pt/edit')
+        ->fill('#language-name', 'Portuguese')
+        ->assertScript(LEAVING_ASKS, true)
+        ->assertScript("document.querySelector('[data-unsaved-bar]') === null", true);
+});
