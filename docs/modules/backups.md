@@ -129,7 +129,6 @@ if ($backups->isAvailable()) {
 [`lynx:doctor`](/reference/artisan#checking-a-site) warns when:
 
 - the connection's driver is neither SQLite nor PostgreSQL,
-
 - no backup finished in the last 26 hours, which usually means the scheduler is not running,
 - a backup has been queued or running for 30 minutes, which usually means no queue worker runs,
 - the latest backup failed,

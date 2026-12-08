@@ -8,6 +8,34 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
+## 0.1.63
+
+Released December 8, 2026. Adds Backups, a module that backs up the database every day and before risky changes, the Insights Agent, and a bar that shows unsaved changes on every edit screen. One `@api` constructor changed (see Other changes).
+
+### Backups
+
+- **New module, `lynxcms/backup`.** [Backups](/modules/backups) backs up the database every day, on spatie/laravel-backup, and copies each zip to the disks you choose. It supports SQLite (a copy made with `VACUUM INTO`, or an SQL dump) and PostgreSQL (`pg_dump`).
+- **Settings > Backups** lists the backups and makes one on request. People with `backup.manage` download a backup after confirming their password.
+- **`php artisan lynx:backup:restore {id}`** restores a backup. It asks for the database's name, puts the site in maintenance mode and makes a safety backup first. `--files` also puts files back.
+- **`lynx:migrate` offers a backup first** when a backup module is installed. `--force --backup` backs up without asking, for deploy scripts.
+- **Insights backs up the database before an approval**, following `LYNX_INSIGHTS_BACKUP` (`ask`, `always` or `never`). A backup from the last 10 minutes serves instead of a new one. See [Backing up before an approval](/modules/insights#backing-up-before-an-approval).
+- `lynx:doctor` warns when no backup finished in the last 26 hours, the latest one failed, the dump program is missing or backups go to one disk only. See [Checks](/modules/backups#checks).
+- `LynxCms\Contracts\Backups\DatabaseBackups` lets another module make the backups, with the `BackupStarted`, `BackupCompleted`, `BackupFailed` and `BackupRestored` events.
+- ADR-0158.
+
+### Admin
+
+- **Unsaved changes bar.** While a form has changes nobody saved, a bar at the bottom of the screen says so, with Discard and the screen's save button. Leaving the screen with changes asks first. It shows on the page editor, the schema and settings screens, and the module screens. `LYNX_ADMIN_UNSAVED_BAR=false` hides it, and leaving still asks first.
+- **Every save shows a notice.** Saves that open another screen, such as a new template or a deleted role, show it on that screen. Saving a menu item, turning page passwords on or off and deleting an old URL now show one too. The page cache and sitemap screens use the notice instead of a line of gray text.
+- The sidebar's counts follow changes made on a screen, such as an insight dismissed or a submission read. A screen updates its badge with the `lynx-nav-badge` browser event (see `Navigation::add()`).
+
+### Other changes
+
+- **The Insights Agent**, in `lynxcms/ai`, is an insight source that reads the site with an AI model and suggests up to five changes per report. It is off by default: `LYNX_INSIGHTS_AGENT=true` turns it on. See [The Insights Agent](/modules/insights#the-insights-agent).
+- `LynxCms\Insights\Actions\ApproveInsight` takes a fourth constructor argument, `ApprovalBackups`. Actions are made by the container and run with `lynx()->run()`, so apps that run it need no change. Only code that constructs it with `new` does.
+- `insights.approve` takes `backup` (true or false).
+- laravel/passkeys 0.3.
+
 ## 0.1.62
 
 Released November 27, 2026. Adds Insights, a module that suggests changes every month for editors to approve, and a contract for page metrics. No breaking changes. Sites that install Insights run `lynx:migrate`; others have no database changes. See the [upgrade guide](/prologue/upgrade#from-0-1-61-to-0-1-62).

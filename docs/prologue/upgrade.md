@@ -21,6 +21,15 @@ After `composer update`, Composer lists any Lynx package with database changes w
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
+## From 0.1.62 to 0.1.63
+
+Insights adds a column, so sites with Insights run `php artisan lynx:migrate`.
+
+- To back up the database, run `composer require lynxcms/backup` and `php artisan lynx:migrate`, then set the backup disks. See [Backups](/modules/backups).
+- With a backup module installed, approving an insight backs up the database first. `LYNX_INSIGHTS_BACKUP=never` turns that off.
+- Code that constructs `ApproveInsight` with `new` passes an `ApprovalBackups` as its fourth argument. Code that runs it with `lynx()->run()` needs no change.
+- Nothing else needs a change.
+
 ## From 0.1.61 to 0.1.62
 
 No database changes, unless you install Insights.
