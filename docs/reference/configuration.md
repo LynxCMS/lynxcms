@@ -61,6 +61,7 @@ php artisan vendor:publish --tag=lynx-admin-config
 | `stylesheets` | `[]` | Extra stylesheets loaded after the admin CSS. |
 | `schema_editing` | `true` | Whether the schema screens can change the schema. |
 | `tree.per_page` | `20` | Pages per page in the tree. |
+| `unsaved_bar` | `true` (`LYNX_ADMIN_UNSAVED_BAR`) | `false` hides the [unsaved changes bar](/admin/). Leaving a screen with unsaved changes still asks first. |
 
 ## config/lynx-seo.php
 

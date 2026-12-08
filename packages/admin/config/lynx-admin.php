@@ -121,6 +121,12 @@ return [
         ],
     ],
 
+    /*
+    | The bar at the bottom of an edit screen while its form has unsaved changes, with Discard and
+    | the screen's save button. false hides it; leaving a screen with changes still asks first.
+    */
+    'unsaved_bar' => (bool) env('LYNX_ADMIN_UNSAVED_BAR', true),
+
     'tree' => [
         // Children shown per page before the numbered pager appears.
         'per_page' => 20,

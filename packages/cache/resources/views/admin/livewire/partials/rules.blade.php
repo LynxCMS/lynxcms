@@ -2,7 +2,7 @@
     Each template's rule, saved through page_cache.save_rules: the default lifetime as a sentence,
     then one row per template that sums its rule up and opens to edit it. Save is in the heading.
 --}}
-<form id="cache-rules" wire:submit="save" class="grid gap-8">
+<form id="cache-rules" wire:submit="save" class="grid gap-8" x-data="lynxUnsaved({ save: ['rules', 'lifetime'] })">
     <section class="grid gap-3" aria-labelledby="cache-lifetime">
         <h2 id="cache-lifetime" class="text-base font-semibold">{{ __('lynx-cache::admin.rules.how_long') }}</h2>
         <p class="flex flex-wrap items-center gap-2 text-sm">
@@ -70,4 +70,5 @@
         </ol>
         @if ($statusFor === 'rules') <p role="status" class="text-muted-foreground text-sm">{{ $status }}</p> @endif
     </section>
+    <x-lynx-admin::unsaved-bar />
 </form>

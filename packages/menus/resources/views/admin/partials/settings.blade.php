@@ -18,7 +18,7 @@
         </div>
 
         <div>
-            <x-lynx-admin::ui.button type="submit">{{ __('lynx-menus::admin.settings.save') }}</x-lynx-admin::ui.button>
+            <x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __('lynx-menus::admin.settings.save') }}</x-lynx-admin::ui.button>
         </div>
     </form>
 

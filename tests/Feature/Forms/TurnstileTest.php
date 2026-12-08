@@ -117,3 +117,12 @@ it('lets superusers set the keys on the Forms tab, unless .env sets them', funct
     turnstileKeys();
     Livewire::test(TurnstileSettings::class)->assertSeeHtml('data-turnstile-env')->call('save')->assertForbidden();
 });
+
+it('tracks unsaved changes to the keys', function (): void {
+    lynx()->run(AssignRoles::class, ['user' => '1', 'roles' => ['superuser']]);
+    $this->actingAs(new GenericUser(['id' => 1]));
+
+    Livewire::test(TurnstileSettings::class)
+        ->assertSeeHtml("x-data=\"lynxUnsaved({ save: ['siteKey', 'secret'] })\"")
+        ->assertSeeHtml('data-unsaved-bar');
+});

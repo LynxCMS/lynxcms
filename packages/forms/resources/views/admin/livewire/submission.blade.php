@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6" x-data="lynxUnsaved({ saveNotes: ['notes'] })">
     <x-lynx-admin::ui.breadcrumb :aria-label="__('lynx-forms::admin.title')">
         <x-lynx-admin::ui.breadcrumb-list>
             <x-lynx-admin::ui.breadcrumb-item><x-lynx-admin::ui.breadcrumb-link :href="route('lynx.admin.forms')">{{ __('lynx-forms::admin.title') }}</x-lynx-admin::ui.breadcrumb-link></x-lynx-admin::ui.breadcrumb-item>
@@ -64,7 +64,7 @@
     <section class="grid gap-2">
         <label for="submission-notes" class="font-medium">{{ __('lynx-forms::admin.submission.notes') }}</label>
         <textarea id="submission-notes" rows="3" class="blat-textarea" wire:model="notes" placeholder="{{ __('lynx-forms::admin.submission.notes_placeholder') }}"></textarea>
-        <div><x-lynx-admin::ui.button size="sm" wire:click="saveNotes">{{ __('lynx-forms::admin.submission.save_notes') }}</x-lynx-admin::ui.button></div>
+        <div><x-lynx-admin::ui.button size="sm" wire:click="saveNotes" data-lynx-save>{{ __('lynx-forms::admin.submission.save_notes') }}</x-lynx-admin::ui.button></div>
     </section>
     @elseif ($submission->notes)
     <section class="grid gap-2">
@@ -72,4 +72,5 @@
         <p class="whitespace-pre-wrap text-sm">{{ $submission->notes }}</p>
     </section>
     @endif
+    <x-lynx-admin::unsaved-bar />
 </div>

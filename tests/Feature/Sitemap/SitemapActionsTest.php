@@ -85,3 +85,11 @@ it('refuses the admin screen to users without sitemap.manage', function (): void
     $this->get(route('lynx.admin.sitemap'))->assertForbidden();
     Livewire::test(SitemapSettings::class)->assertForbidden();
 });
+
+it('tracks unsaved changes to the settings', function (): void {
+    $this->actingAs(new GenericUser(['id' => 1]));
+
+    Livewire::test(SitemapSettings::class)
+        ->assertSeeHtml("x-data=\"lynxUnsaved({ save: ['perFile', 'groupBy', 'exclude'] })\"")
+        ->assertSeeHtml('data-unsaved-bar');
+});

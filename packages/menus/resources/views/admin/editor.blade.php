@@ -3,7 +3,7 @@
     with the item form below it, at a width that fits its choices; Settings holds the title,
     classes, how a template shows the menu, its stored copies and deletion.
 --}}
-<div class="grid gap-6">
+<div class="grid gap-6" x-data="lynxUnsaved({ saveSettings: ['settings'], saveItem: ['item'], newItem: ['item'], editItem: ['item'], cancelItem: ['item'] })">
     @if ($menuPage)
         <x-lynx-admin::ui.page-header :title="$menuTitle ?: $menuName" class="[&_h1]:text-2xl [&_h1]:font-semibold">
             <x-slot:description>
@@ -44,4 +44,5 @@
             @include('lynx-menus::admin.partials.settings', ['languages' => $this->languages])
         @endif
     @endif
+    <x-lynx-admin::unsaved-bar />
 </div>

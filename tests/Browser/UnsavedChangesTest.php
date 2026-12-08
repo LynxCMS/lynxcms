@@ -7,6 +7,9 @@ declare(strict_types=1);
  * with Discard and the screen's own save button, and leaving the screen with changes asks first.
  */
 
+/** How many unsaved changes bars show. */
+const VISIBLE_BARS = "[...document.querySelectorAll('[data-unsaved-bar]')].filter((bar) => getComputedStyle(bar).display !== 'none').length";
+
 /** Whether leaving now would ask first: a beforeunload event the screen cancels. */
 const LEAVING_ASKS = "(() => { const event = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(event); return event.defaultPrevented })()";
 
@@ -98,4 +101,41 @@ it('offers no save button in the bar where a screen saves each part on its own',
         ->assertVisible('[data-unsaved-bar]')
         ->assertVisible('[data-unsaved-discard]')
         ->assertMissing('[data-unsaved-save]');
+});
+
+it('saves the cache rules through the bar with the save button outside their form', function (): void {
+    visit(route('lynx.admin.page-cache', absolute: false))
+        ->click('[data-cache-tab="rules"]')
+        ->fill('#cache-default-lifetime', '120')
+        ->assertVisible('[data-unsaved-save]')
+        ->click('[data-unsaved-save]')
+        ->assertMissing('[data-unsaved-bar]');
+});
+
+it('shows the bar for a menu item once it changes, and not when it is only opened', function (): void {
+    lynx()->menus()->create('top', 'Top');
+    $top = (int) lynx()->menus()->page('top')?->id;
+
+    visit(route('lynx.admin.menus.edit', $top, absolute: false))
+        ->click('[data-add-item]')
+        ->assertVisible('#item-form-title')
+        ->assertMissing('[data-unsaved-bar]')
+        ->fill('#item-label-default', 'About')
+        ->assertVisible('[data-unsaved-bar]');
+});
+
+it('keeps each form\'s changes apart on a screen with two forms', function (): void {
+    visit('/lynx/general')
+        ->assertScript(VISIBLE_BARS, 0)
+        ->fill('#branding-name', 'Castor & Otters')
+        ->assertScript(VISIBLE_BARS, 1);
+});
+
+it('shows no bar when the config turns it off, and still asks before leaving', function (): void {
+    config(['lynx-admin.unsaved_bar' => false]);
+
+    visit('/lynx/languages/pt/edit')
+        ->fill('#language-name', 'Portuguese')
+        ->assertScript(LEAVING_ASKS, true)
+        ->assertScript("document.querySelector('[data-unsaved-bar]') === null", true);
 });
