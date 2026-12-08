@@ -1,13 +1,25 @@
 {
     "name": "lynxcms/compat-tools",
-    "description": "Backward compatibility check of Lynx's @api classes, installed apart from Lynx's own dependencies.",
+    "description": "Backward compatibility check of Lynx's @api classes, installed apart from Lynx's own dependencies. The patch makes the check skip a namespace folder a dependency's archive leaves out (wnx/laravel-backup-restore maps one).",
     "type": "project",
     "license": "MIT",
     "require": {
         "php": "^8.5",
-        "roave/backward-compatibility-check": "^8.27"
+        "roave/backward-compatibility-check": "^8.27",
+        "cweagans/composer-patches": "^1.7.3"
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "cweagans/composer-patches": true
+        }
+    },
+    "extra": {
+        "patches": {
+            "roave/better-reflection": {
+                "Skip PSR folders that do not exist": "patches/better-reflection-skip-missing-psr-dirs.patch"
+            }
+        },
+        "composer-exit-on-patch-failure": true
     }
 }

@@ -1,0 +1,15 @@
+--- a/src/SourceLocator/Type/Composer/Factory/MakeLocatorForInstalledJson.php
++++ b/src/SourceLocator/Type/Composer/Factory/MakeLocatorForInstalledJson.php
+@@ -189,7 +189,11 @@
+     {
+         $prefix = $this->packagePrefixPath($trimmedInstallationPath, $package, $vendorDir);
+ 
+-        return array_map(fn (array $paths): array => $this->prefixPaths($paths, $prefix), $paths);
++        // A package may map a namespace to a folder its archive leaves out; skip it.
++        return array_filter(array_map(
++            fn (array $paths): array => array_values(array_filter($this->prefixPaths($paths, $prefix), 'is_dir')),
++            $paths,
++        ));
+     }
+ 
+     /**
