@@ -193,6 +193,34 @@
         display: flex !important;
     }
 
+    /* Unsaved changes bar (components/unsaved-bar): floats at the bottom center while a form has
+       changes. Below the notices, which cover it while they show. */
+    .lynx-unsaved {
+        position: fixed;
+        inset-inline: 1rem;
+        bottom: 1rem;
+        z-index: 90;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        width: fit-content;
+        max-width: calc(100% - 2rem);
+        margin-inline: auto;
+        padding: 0.625rem 0.75rem 0.625rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl, 0.75rem);
+        color: var(--popover-foreground);
+        background: var(--popover);
+        box-shadow: 0 10px 30px -10px color-mix(in oklab, black 35%, transparent);
+    }
+
+    .lynx-unsaved-icon {
+        color: var(--lynx-notice-warning-foreground);
+        fill: var(--lynx-notice-warning);
+    }
+
     /* Notification bar (components/notifications): full width at the bottom of the viewport. */
     .lynx-notices {
         position: fixed;

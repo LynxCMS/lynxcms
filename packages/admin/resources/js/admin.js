@@ -6,7 +6,7 @@ import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import Link from '@tiptap/extension-link'
 import { Placeholder } from '@tiptap/extensions'
-import { lynxEditorGuard } from './editor-guard.js'
+import { lynxUnsaved } from './unsaved.js'
 import { lynxEditorSection } from './editor-section.js'
 import { registerBlatUI } from './blatui-core.js'
 import { registerShortcuts } from './shortcuts.js'
@@ -304,7 +304,7 @@ document.addEventListener('alpine:init', () => {
     Object.assign(theme, configured)
     theme.apply()
     window.Alpine.data('lynxRichText', lynxRichText)
-    window.Alpine.data('lynxEditorGuard', lynxEditorGuard)
+    window.Alpine.data('lynxUnsaved', lynxUnsaved)
     window.Alpine.data('lynxEditorSection', lynxEditorSection)
     window.Alpine.data('lynxPasskeyRegister', lynxPasskeyRegister)
     window.Alpine.data('lynxPasskeyVerify', lynxPasskeyVerify)

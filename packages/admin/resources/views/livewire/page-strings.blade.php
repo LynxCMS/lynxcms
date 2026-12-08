@@ -1,4 +1,4 @@
-<form wire:submit="save" class="grid gap-4">
+<form wire:submit="save" class="grid gap-4" x-data="lynxUnsaved({}, { values: 'original' })">
     @forelse ($groups as $group => $strings)
         <section class="bg-card text-card-foreground divide-y rounded-xl border shadow-sm" aria-label="{{ $group !== '' ? \Illuminate\Support\Str::headline($group) : __('lynx-admin::pages.strings.texts') }}">
             @if ($group !== '')
@@ -55,7 +55,8 @@
         <p class="text-muted-foreground text-sm">{{ __($scope === 'site' ? 'lynx-admin::pages.strings.none_site' : 'lynx-admin::pages.strings.none_page') }} <code>@@string('key', 'Text')</code>.</p>
     @endforelse
     @if ($groups !== [] && $canEdit)
-        <div><x-lynx-admin::ui.button type="submit">{{ __('lynx-admin::pages.strings.save') }}</x-lynx-admin::ui.button></div>
+        <div><x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __('lynx-admin::pages.strings.save') }}</x-lynx-admin::ui.button></div>
     @endif
     @error('values') <p data-error-for="values" role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
+    <x-lynx-admin::unsaved-bar />
 </form>

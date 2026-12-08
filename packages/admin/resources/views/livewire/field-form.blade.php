@@ -4,8 +4,10 @@
     builder and limits. Tabs switch in the browser, so every input stays in the one form Save
     submits; a dot marks a tab with an error.
 --}}
-<div class="flex flex-col gap-6" x-data="{ section: @js($sections[0]) }">
+<div class="flex flex-col gap-6" @if ($canEdit) x-data="lynxUnsaved({ save: ['name', 'label', 'type', 'translatable', 'description', 'notes', 'fallback', 'autoload', 'locked', 'settings'] })" @endif>
     @include('lynx-admin::livewire.partials.field.header')
+
+    <div class="contents" x-data="{ section: @js($sections[0]) }">
 
     @unless ($canEdit)
         <x-lynx-admin::schema-readonly :owner="$owner" />
@@ -47,5 +49,9 @@
 
     @if ($hasItemBuilder && $canEdit)
         @include('lynx-admin::livewire.partials.items.create-dialog')
+    @endif
+    </div>
+    @if ($canEdit)
+        <x-lynx-admin::unsaved-bar />
     @endif
 </div>

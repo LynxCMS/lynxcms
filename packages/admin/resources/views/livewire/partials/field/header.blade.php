@@ -18,7 +18,7 @@
             <x-lynx-admin::ui.button variant="ghost" :href="route('lynx.admin.fields')">{{ __('lynx-admin::fields.header.cancel') }}</x-lynx-admin::ui.button>
         @endif
         @if ($canEdit)
-            <x-lynx-admin::ui.button type="submit" form="field-form">{{ __($field === null ? 'lynx-admin::fields.header.create' : 'lynx-admin::fields.header.save') }}</x-lynx-admin::ui.button>
+            <x-lynx-admin::ui.button type="submit" form="field-form" data-lynx-save>{{ __($field === null ? 'lynx-admin::fields.header.create' : 'lynx-admin::fields.header.save') }}</x-lynx-admin::ui.button>
         @endif
     </div>
 </header>

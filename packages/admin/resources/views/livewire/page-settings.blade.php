@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6" x-data="lynxUnsaved({ saveNames: ['names', 'active'], switchTemplate: ['template'], move: ['parent'] })">
 
     @foreach (['conflict', 'page'] as $key)
         @error($key) <p data-error-for="{{ $key }}" role="alert" class="text-destructive mt-1 text-sm">{{ $message }}</p> @enderror
@@ -171,4 +171,6 @@
     <livewire:lynx-admin.page-revisions :page-id="$page->id" :key="'revisions-'.$page->id" />
 
     <livewire:lynx-admin.page-history :page-id="$page->id" :key="'history-'.$page->id" />
+
+    <x-lynx-admin::unsaved-bar />
 </div>

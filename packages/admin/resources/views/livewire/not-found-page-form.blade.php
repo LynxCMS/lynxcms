@@ -1,4 +1,4 @@
-<form wire:submit="save" class="bg-card text-card-foreground grid content-start gap-5 rounded-xl border p-5 shadow-sm" aria-labelledby="not-found">
+<form wire:submit="save" x-data="lynxUnsaved({ save: ['page'] })" class="bg-card text-card-foreground grid content-start gap-5 rounded-xl border p-5 shadow-sm" aria-labelledby="not-found">
     <div class="grid gap-1">
         <h2 id="not-found" class="text-base font-semibold">{{ __('lynx-admin::general.not_found.heading') }}</h2>
         <p class="text-muted-foreground text-sm">{{ __('lynx-admin::general.not_found.help') }}</p>
@@ -13,9 +13,10 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
-        <x-lynx-admin::ui.button type="submit" wire:loading.attr="disabled">{{ __('lynx-admin::general.not_found.save') }}</x-lynx-admin::ui.button>
+        <x-lynx-admin::ui.button type="submit" wire:loading.attr="disabled" data-lynx-save>{{ __('lynx-admin::general.not_found.save') }}</x-lynx-admin::ui.button>
         @if ($editUrl)
             <a href="{{ $editUrl }}" class="text-muted-foreground hover:text-foreground text-sm underline-offset-4 hover:underline">{{ __('lynx-admin::general.not_found.edit') }}</a>
         @endif
     </div>
+    <x-lynx-admin::unsaved-bar />
 </form>

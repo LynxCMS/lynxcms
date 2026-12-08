@@ -90,7 +90,7 @@ it('builds entries from a pages.save values input, page references as titles', f
 it('guards unsaved edits and saves with the keyboard only where Save is offered', function (): void {
     $page = reviewPage();
 
-    reviewEditor($page)->assertSeeHtml('x-data="lynxEditorGuard"')->assertSeeHtml('data-lynx-save');
+    reviewEditor($page)->assertSeeHtml('x-data="lynxUnsaved(')->assertSeeHtml('data-lynx-save');
     reviewEditor($page)->set('tab', 'settings')->assertDontSeeHtml('data-lynx-save');
 });
 

@@ -1,4 +1,4 @@
-<div class="space-y-6" x-data="lynxEditorGuard" x-on:keydown.window.cmd.s="save($event)" x-on:keydown.window.ctrl.s="save($event)"
+<div class="space-y-6" x-data="lynxUnsaved({}, { values: 'original' })" x-on:keydown.window.cmd.s="saveShortcut($event)" x-on:keydown.window.ctrl.s="saveShortcut($event)"
      @if (app(\LynxCms\Admin\AdminAccess::class)->allows('pages.edit', $page)) wire:poll.60s="renewEditLock" @endif>
     <x-lynx-admin::ui.breadcrumb :aria-label="__('lynx-admin::shell.ui.parent_pages')">
         <x-lynx-admin::ui.breadcrumb-list>
@@ -109,4 +109,5 @@
                 });
              })"></div>
     @endif
+    <x-lynx-admin::unsaved-bar />
 </div>

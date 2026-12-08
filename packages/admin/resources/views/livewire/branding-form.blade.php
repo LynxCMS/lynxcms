@@ -5,7 +5,7 @@
         'dark' => ['heading' => __('lynx-admin::general.branding.dark'), 'logo' => 'logoDark', 'remove' => 'removeLogoDark', 'hasUploaded' => $hasUploadedDarkLogo, 'colours' => ['backgroundDark' => 'background', 'accentDark' => 'accent']],
     ];
 @endphp
-<form wire:submit="save" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+<form wire:submit="save" class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]" x-data="lynxUnsaved({ save: ['name', 'background', 'accent', 'logo', 'removeLogo', 'backgroundDark', 'accentDark', 'logoDark', 'removeLogoDark'] })">
     <section class="bg-card text-card-foreground grid content-start gap-5 rounded-xl border p-5 shadow-sm" aria-labelledby="branding">
         <div class="grid gap-1">
             <h2 id="branding" class="text-base font-semibold">{{ __('lynx-admin::general.branding.heading') }}</h2>
@@ -62,7 +62,7 @@
         @endforeach
 
         <div>
-            <x-lynx-admin::ui.button type="submit" wire:loading.attr="disabled">{{ __('lynx-admin::general.branding.save') }}</x-lynx-admin::ui.button>
+            <x-lynx-admin::ui.button type="submit" wire:loading.attr="disabled" data-lynx-save>{{ __('lynx-admin::general.branding.save') }}</x-lynx-admin::ui.button>
         </div>
     </section>
 
@@ -87,4 +87,5 @@
             <p class="text-muted-foreground text-sm">{{ __('lynx-admin::general.branding.svg_note') }}</p>
         @endif
     </section>
+    <x-lynx-admin::unsaved-bar />
 </form>
