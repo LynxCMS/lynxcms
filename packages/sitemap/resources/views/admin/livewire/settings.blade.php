@@ -37,7 +37,6 @@
         <div class="flex flex-wrap items-center gap-2">
             <x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __('lynx-sitemap::admin.save') }}</x-lynx-admin::ui.button>
             <x-lynx-admin::ui.button type="button" variant="outline" wire:click="clearCache">{{ __('lynx-sitemap::admin.clear') }}</x-lynx-admin::ui.button>
-            @if ($status !== '') <span role="status" class="text-muted-foreground text-sm">{{ $status }}</span> @endif
         </div>
     </form>
     <x-lynx-admin::unsaved-bar />

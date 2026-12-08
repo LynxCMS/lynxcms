@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Cache\Actions\ClearPageCache;
 use LynxCms\Cache\PageCacheEntry;
 use LynxCms\Cache\Pages\PageCacheSettings;
@@ -27,12 +28,15 @@ use LynxCms\Core\Support\Value;
  */
 final class PageCacheTab extends Component
 {
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
+
     #[Locked]
     public int $pageId;
 
     /** What the last clear did. */
-    public string $status = '';
-
     public function boot(AdminAccess $access): void
     {
         $access->authorizeScreen();
@@ -47,7 +51,7 @@ final class PageCacheTab extends Component
     {
         abort_unless($this->canManage(), 403);
         lynx()->run(ClearPageCache::class, ['pages' => [$this->pageId]]);
-        $this->status = Value::string(__('lynx-cache::admin.status.tab_cleared'));
+        $this->notify(Value::string(__('lynx-cache::admin.status.tab_cleared')));
     }
 
     public function render(TemplateRules $rules, PageCacheSettings $settings): View

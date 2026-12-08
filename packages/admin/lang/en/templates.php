@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'created' => 'Template created.',
     'title' => 'Templates',
     'description' => 'Templates decide which fields a page has and where it may live.',
     'new' => 'New template',

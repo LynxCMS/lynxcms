@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'deleted' => 'Rol eliminado.',
+    'created' => 'Rol creado.',
     'title' => 'Roles',
     'description' => 'Qué puede hacer cada rol, en qué plantillas y en qué ramas.',
     'new' => 'Nuevo rol',

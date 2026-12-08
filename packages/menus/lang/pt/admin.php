@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'item_saved' => 'Item guardado.',
     'home_action' => 'Editar menus',
     'title' => 'Menus',
     'description' => 'Menus de navegação: páginas, ligações e secções.',
@@ -19,6 +20,7 @@ return [
     'tab_items' => 'Itens',
     'tab_settings' => 'Definições',
     'list' => [
+        'created' => 'Menu criado.',
         'items' => '{0} Sem itens|{1} 1 item|[2,*] :count itens',
     ],
     'name' => 'Nome',
@@ -30,6 +32,7 @@ return [
     'add_item' => 'Adicionar item',
     'falls_back' => 'Recorre a :language',
     'settings' => [
+        'deleted' => 'Menu eliminado.',
         'saved' => 'Definições guardadas.',
         'classes_help' => 'Juntadas ao elemento exterior do menu, para os estilos do seu site.',
         'copy' => 'Copiar',

@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Cache\Actions\ClearPageCache;
 use LynxCms\Cache\Actions\SavePageCacheRules;
 use LynxCms\Cache\PageCacheEntry;
@@ -31,6 +32,11 @@ use LynxCms\Core\Support\Value;
  */
 final class PageCacheScreen extends Component
 {
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
+
     /** Clearing scopes with words in the language file. */
     private const array SCOPES = ['self', 'parents', 'children', 'siblings', 'home'];
 
@@ -45,12 +51,6 @@ final class PageCacheScreen extends Component
     /** A page the editor linked to, to show and clear on its own. */
     #[Url]
     public ?int $page = null;
-
-    /** What the last action did, shown beside the button that did it. */
-    public string $status = '';
-
-    /** Where the status shows: "stored" (clearing) or "rules" (saving). */
-    public string $statusFor = '';
 
     public function boot(AdminAccess $access): void
     {
@@ -83,26 +83,26 @@ final class PageCacheScreen extends Component
         }
 
         lynx()->run(SavePageCacheRules::class, ['lifetime' => $this->lifetime === '' ? null : $this->lifetime, 'templates' => $templates]);
-        $this->report('rules', Value::string(__('lynx-cache::admin.status.rules_saved')));
+        $this->notify(Value::string(__('lynx-cache::admin.status.rules_saved')));
     }
 
     public function clearAll(): void
     {
         lynx()->run(ClearPageCache::class);
-        $this->report('stored', Value::string(__('lynx-cache::admin.status.all_cleared')));
+        $this->notify(Value::string(__('lynx-cache::admin.status.all_cleared')));
     }
 
     public function clearTemplate(string $template): void
     {
         lynx()->run(ClearPageCache::class, ['template' => $template]);
-        $this->report('stored', Value::string(__('lynx-cache::admin.status.template_cleared', ['template' => $template])));
+        $this->notify(Value::string(__('lynx-cache::admin.status.template_cleared', ['template' => $template])));
     }
 
     public function clearPage(): void
     {
         if ($this->page !== null) {
             lynx()->run(ClearPageCache::class, ['pages' => [$this->page]]);
-            $this->report('stored', Value::string(__('lynx-cache::admin.status.page_cleared')));
+            $this->notify(Value::string(__('lynx-cache::admin.status.page_cleared')));
         }
     }
 
@@ -152,12 +152,6 @@ final class PageCacheScreen extends Component
     public static function scopeWords(string $scope): string
     {
         return in_array($scope, self::SCOPES, true) ? Value::string(__('lynx-cache::admin.scopes.'.$scope)) : $scope;
-    }
-
-    private function report(string $for, string $status): void
-    {
-        $this->statusFor = $for;
-        $this->status = $status;
     }
 
     /** @return array{cache: bool, lifetime: string, parameters: string, clear: list<string>, csrf: bool} */

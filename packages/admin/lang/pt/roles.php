@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'deleted' => 'Função eliminada.',
+    'created' => 'Função criada.',
     'title' => 'Funções',
     'description' => 'O que cada função pode fazer, em que modelos e ramos.',
     'new' => 'Nova função',

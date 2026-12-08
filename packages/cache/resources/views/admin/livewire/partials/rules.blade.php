@@ -68,7 +68,6 @@
                 </li>
             @endforeach
         </ol>
-        @if ($statusFor === 'rules') <p role="status" class="text-muted-foreground text-sm">{{ $status }}</p> @endif
     </section>
     <x-lynx-admin::unsaved-bar />
 </form>

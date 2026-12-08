@@ -67,13 +67,13 @@ it('sets the limit, grouping and excluded templates in the admin', function (): 
     Livewire::test(SitemapSettings::class)
         ->assertSee('5 pages')
         ->set('perFile', '2')->set('groupBy', 'template')->set('exclude', ['home'])
-        ->call('save')->assertHasNoErrors()
+        ->call('save')->assertHasNoErrors()->assertDispatched('lynx-notify', type: 'success')
         ->assertSee('sitemap-course-1.xml')->assertDontSee('sitemap-home-1.xml');
 
     expect((string) $this->get('/sitemap.xml')->getContent())->toContain('sitemap-course-2.xml');
 
     Livewire::test(SitemapSettings::class)->set('perFile', '0')->call('save')->assertHasErrors('perFile');
-    Livewire::test(SitemapSettings::class)->call('clearCache')->assertHasNoErrors();
+    Livewire::test(SitemapSettings::class)->call('clearCache')->assertHasNoErrors()->assertDispatched('lynx-notify', type: 'success');
 });
 
 it('refuses the admin screen to users without sitemap.manage', function (): void {

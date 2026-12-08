@@ -94,6 +94,7 @@ it('deletes a submission only for users who may manage them', function (): void 
 
     $this->actingAs(new GenericUser(['id' => 1]));
     Livewire::test(SubmissionView::class, ['uuid' => $this->ana->uuid])->call('delete')->assertRedirect(route('lynx.admin.forms'));
+    expect(session('lynx-notify')['type'] ?? null)->toBe('success');
     expect(Submission::query()->count())->toBe(1);
 });
 

@@ -11,6 +11,7 @@ use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
 use LynxCms\Admin\Editor\ActivityEntry;
 use LynxCms\Admin\Editor\ActorNames;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Core\Activity\ActivityEvent;
 use LynxCms\Core\Pages\PageStatus;
 
@@ -23,6 +24,11 @@ use LynxCms\Core\Pages\PageStatus;
  */
 final class PageHistory extends Component
 {
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
+
     public const int ACTIVITY_PER_PAGE = 20;
 
     #[Locked]
@@ -46,6 +52,7 @@ final class PageHistory extends Component
     public function deleteRedirect(string $language, string $path): void
     {
         lynx()->pages->deleteRedirect($this->pageId, $path, $language);
+        $this->notify(__('lynx-admin::settings.redirects.deleted'));
     }
 
     /** The settings renamed, moved or changed the page: rendering again picks it up. */

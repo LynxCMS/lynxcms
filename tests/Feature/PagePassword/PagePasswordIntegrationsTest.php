@@ -74,10 +74,11 @@ it('turns passwords on and off per template, and lists protected pages', functio
 
     Livewire::test(PagePasswordSettings::class)
         ->call('disable', 'course')
-        ->assertHasNoErrors();
+        ->assertHasNoErrors()
+        ->assertDispatched('lynx-notify', type: 'success');
     expect(lynx()->templates->fields('course')->has(PagePasswordSchema::FIELD))->toBeFalse();
 
-    Livewire::test(PagePasswordSettings::class)->call('enable', 'course');
+    Livewire::test(PagePasswordSettings::class)->call('enable', 'course')->assertDispatched('lynx-notify', type: 'success');
     expect(lynx()->templates->fields('course')->has(PagePasswordSchema::FIELD))->toBeTrue();
 });
 

@@ -86,6 +86,7 @@ final class RoleForm extends Component
         ]);
 
         if ($this->role === null) {
+            $this->notifyAfterRedirect(__('lynx-admin::roles.created'));
             $this->redirectRoute('lynx.admin.roles.edit', $this->name);
 
             return;
@@ -108,6 +109,7 @@ final class RoleForm extends Component
     public function delete(): void
     {
         lynx()->run(DeleteRole::class, ['role' => (string) $this->role]);
+        $this->notifyAfterRedirect(__('lynx-admin::roles.deleted'));
         $this->redirectRoute('lynx.admin.roles');
     }
 

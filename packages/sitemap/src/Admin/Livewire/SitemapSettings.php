@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Core\Actions\Pages\SavePage;
 use LynxCms\Core\Fields\Choices\Choice;
 use LynxCms\Core\Models\Template;
@@ -26,6 +27,11 @@ use LynxCms\Sitemap\SitemapSchema;
  */
 final class SitemapSettings extends Component
 {
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
+
     /** Empty uses lynx-sitemap.per_file. */
     public string $perFile = '';
 
@@ -35,8 +41,6 @@ final class SitemapSettings extends Component
     public array $exclude = [];
 
     /** What the last action did, shown beside the buttons. */
-    public string $status = '';
-
     public function boot(AdminAccess $access): void
     {
         $access->authorizeScreen('sitemap.manage');
@@ -68,13 +72,13 @@ final class SitemapSettings extends Component
             SitemapSchema::GROUP_BY => $this->groupBy === '' ? null : $this->groupBy,
             SitemapSchema::EXCLUDE => implode(', ', $this->exclude),
         ]]);
-        $this->status = Value::string(__('lynx-sitemap::admin.saved'));
+        $this->notify(Value::string(__('lynx-sitemap::admin.saved')));
     }
 
     public function clearCache(): void
     {
         lynx()->run(ClearSitemapCache::class);
-        $this->status = Value::string(__('lynx-sitemap::admin.cleared'));
+        $this->notify(Value::string(__('lynx-sitemap::admin.cleared')));
     }
 
     public function render(): View

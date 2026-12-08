@@ -140,6 +140,7 @@ final class FieldForm extends Component
             }
 
             lynx()->fields->add($this->name, $this->type, $this->typeCanTranslate() && (! $this->isMultilingual() || $this->translatable), LocalizedForm::fromForm($this->label), array_filter($settings, fn (mixed $value): bool => $value !== null));
+            $this->notifyAfterRedirect(__('lynx-admin::fields.created'));
             $this->redirectRoute('lynx.admin.fields.edit', $this->name);
 
             return;

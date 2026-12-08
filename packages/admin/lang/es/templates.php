@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'created' => 'Plantilla creada.',
     'title' => 'Plantillas',
     'description' => 'Las plantillas deciden qué campos tiene una página y dónde puede estar.',
     'new' => 'Nueva plantilla',

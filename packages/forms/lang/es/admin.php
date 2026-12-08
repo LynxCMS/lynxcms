@@ -28,6 +28,7 @@ return [
         'done' => 'Vista previa: no se ha enviado nada. Las respuestas son válidas; publica el formulario y elígelo en una página para usarlo.',
     ],
     'submission' => [
+        'deleted' => 'Envío eliminado.',
         'title' => 'Envío',
         'received' => 'Recibido :when',
         'in_language' => 'en :language',
@@ -129,6 +130,7 @@ return [
         'per_page' => 'Por página',
     ],
     'list' => [
+        'created' => 'Formulario creado.',
         'title_label' => 'Título',
         'title_placeholder' => 'Boletín',
         'name_label' => 'Nombre (su clave)',

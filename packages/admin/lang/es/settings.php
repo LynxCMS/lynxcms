@@ -86,6 +86,7 @@ return [
         'saved' => 'Programación guardada.',
     ],
     'redirects' => [
+        'deleted' => 'URL antigua eliminada.',
         'title' => 'URL antiguas',
         'intro' => 'URL que tenía esta página antes de cambiarle el nombre o moverla. Los visitantes y los buscadores se envían a su URL actual.',
         'redirects' => 'Redirige',

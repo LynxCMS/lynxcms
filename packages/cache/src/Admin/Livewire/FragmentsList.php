@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Livewire\WithPagination;
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Cache\Actions\ClearPageCache;
 use LynxCms\Cache\FragmentEntry;
 use LynxCms\Cache\Fragments\FragmentClearer;
@@ -22,7 +23,11 @@ use LynxCms\Core\Support\Value;
  */
 final class FragmentsList extends Component
 {
+    use Notifies;
     use WithPagination;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
 
     private const int PER_PAGE = 25;
 
@@ -30,8 +35,6 @@ final class FragmentsList extends Component
 
     /** The fragment whose contents show. */
     public ?int $viewing = null;
-
-    public string $status = '';
 
     public function boot(AdminAccess $access): void
     {
@@ -53,19 +56,19 @@ final class FragmentsList extends Component
     {
         $clearer->clearEntry($id);
         $this->viewing = null;
-        $this->status = Value::string(__('lynx-cache::admin.status.fragment_cleared'));
+        $this->notify(Value::string(__('lynx-cache::admin.status.fragment_cleared')));
     }
 
     public function clearName(string $name): void
     {
         lynx()->run(ClearPageCache::class, ['fragment' => $name]);
-        $this->status = Value::string(__('lynx-cache::admin.status.fragment_all_copies', ['name' => $name]));
+        $this->notify(Value::string(__('lynx-cache::admin.status.fragment_all_copies', ['name' => $name])));
     }
 
     public function clearAll(): void
     {
         lynx()->run(ClearPageCache::class, ['fragments' => true]);
-        $this->status = Value::string(__('lynx-cache::admin.status.fragments_cleared'));
+        $this->notify(Value::string(__('lynx-cache::admin.status.fragments_cleared')));
     }
 
     public function render(Fragments $fragments): View

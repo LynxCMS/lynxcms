@@ -9,7 +9,6 @@
     <div class="flex flex-wrap items-center gap-3">
         <input type="search" class="blat-input w-64" wire:model.live.debounce.300ms="search" placeholder="{{ __('lynx-cache::admin.fragments.filter') }}" aria-label="{{ __('lynx-cache::admin.fragments.filter_label') }}">
         <x-lynx-admin::ui.button type="button" variant="outline" wire:click="clearAll">{{ __('lynx-cache::admin.fragments.clear_all') }}</x-lynx-admin::ui.button>
-        @if ($status !== '') <span role="status" class="text-muted-foreground text-sm">{{ $status }}</span> @endif
     </div>
 
     @if ($entries->isNotEmpty())

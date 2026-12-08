@@ -49,7 +49,6 @@
                 <x-lynx-admin::ui.button type="button" variant="outline" size="sm" wire:click="clear">{{ __('lynx-cache::admin.tabview.clear') }}</x-lynx-admin::ui.button>
             @endif
             <x-lynx-admin::ui.button variant="ghost" size="sm" :href="route('lynx.admin.page-cache', ['page' => $page->id])">{{ __('lynx-cache::admin.tabview.settings') }}</x-lynx-admin::ui.button>
-            @if ($status !== '') <span role="status" class="text-muted-foreground text-sm">{{ $status }}</span> @endif
         </div>
         @endif
     </section>

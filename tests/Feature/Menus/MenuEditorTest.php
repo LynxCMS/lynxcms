@@ -50,6 +50,7 @@ it('creates a menu and opens it', function (): void {
         ->call('createMenu')
         ->assertHasNoErrors()
         ->assertRedirect(route('lynx.admin.menus.edit', topMenuId()));
+    expect(session('lynx-notify')['type'] ?? null)->toBe('success');
 
     expect(lynx()->language('pt', fn () => lynx()->menus()->get('top')?->title))->toBe('Barra');
 });
@@ -101,7 +102,8 @@ it('adds a section label from the New event', function (): void {
         ->call('saveItem')
         ->assertHasNoErrors()
         ->assertSet('isEditingItem', false)
-        ->assertDispatched('lynx-tree-refresh');
+        ->assertDispatched('lynx-tree-refresh')
+        ->assertDispatched('lynx-notify', type: 'success');
 
     expect(lynx()->menus()->get('top')->items[0]->label)->toBe('Resources');
 });
@@ -201,6 +203,7 @@ it('deletes a menu after confirmation', function (): void {
         ->assertSet('confirmingDelete', true)
         ->call('deleteMenu')
         ->assertRedirect(route('lynx.admin.menus'));
+    expect(session('lynx-notify')['type'] ?? null)->toBe('success');
 
     expect(lynx()->menus()->page('top'))->toBeNull();
 });

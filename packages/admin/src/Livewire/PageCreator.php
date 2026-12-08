@@ -15,6 +15,7 @@ use LynxCms\Admin\Editor\FieldInputs;
 use LynxCms\Admin\Editor\FieldView;
 use LynxCms\Admin\Editor\FieldViews;
 use LynxCms\Admin\Editor\TemplateChoices;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Admin\Tree\DefaultPresenter;
 use LynxCms\Core\Actions\Pages\SavePage;
 use LynxCms\Core\Pages\Page;
@@ -32,6 +33,11 @@ use LynxCms\Core\Support\Value;
  */
 final class PageCreator extends Component
 {
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
+
     #[Locked]
     public int $parentId;
 
@@ -91,6 +97,7 @@ final class PageCreator extends Component
             'status' => $this->publish && $form->requiredAfterCreate($this->template) === [] ? [] : ['unpublished'],
         ], fn (mixed $value): bool => $value !== null))->valueAs(Page::class);
 
+        $this->notifyAfterRedirect(__('lynx-admin::pages.create.created'));
         $this->redirectRoute('lynx.admin.pages.edit', ['page' => $page->id]);
     }
 
