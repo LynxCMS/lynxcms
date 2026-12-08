@@ -70,9 +70,13 @@ document.addEventListener('livewire:navigate', (event) => {
 
 export function lynxUnsaved(saves = {}, against = {}) {
     return {
+        // Declared here: Alpine sets an undeclared property on the outermost scope, which every
+        // guard on the screen shares (the General screen has two forms).
+        fields: [],
         baseline: {},
         pending: 0,
         edits: 0,
+        stopWatching: null,
         leaveMessage: '',
 
         init() {

@@ -7,6 +7,9 @@ declare(strict_types=1);
  * with Discard and the screen's own save button, and leaving the screen with changes asks first.
  */
 
+/** How many unsaved changes bars show. */
+const VISIBLE_BARS = "[...document.querySelectorAll('[data-unsaved-bar]')].filter((bar) => getComputedStyle(bar).display !== 'none').length";
+
 /** Whether leaving now would ask first: a beforeunload event the screen cancels. */
 const LEAVING_ASKS = "(() => { const event = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(event); return event.defaultPrevented })()";
 
@@ -119,4 +122,11 @@ it('shows the bar for a menu item once it changes, and not when it is only opene
         ->assertMissing('[data-unsaved-bar]')
         ->fill('#item-label-default', 'About')
         ->assertVisible('[data-unsaved-bar]');
+});
+
+it('keeps each form\'s changes apart on a screen with two forms', function (): void {
+    visit('/lynx/general')
+        ->assertScript(VISIBLE_BARS, 0)
+        ->fill('#branding-name', 'Castor & Otters')
+        ->assertScript(VISIBLE_BARS, 1);
 });
