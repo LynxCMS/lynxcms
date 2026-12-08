@@ -51,3 +51,11 @@ it('sums up each template\'s rule on its row', function (): void {
         ->assertSeeHtml('data-rule-summary="note"')
         ->assertSeeHtml('data-rule-cached="note"');
 });
+
+it('tracks unsaved changes to the rules', function (): void {
+    $this->actingAs(new GenericUser(['id' => 1]));
+
+    Livewire::test(PageCacheScreen::class)
+        ->assertSeeHtml("x-data=\"lynxUnsaved({ save: ['rules', 'lifetime'] })\"")
+        ->assertSeeHtml('data-unsaved-bar');
+});

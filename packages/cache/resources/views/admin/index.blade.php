@@ -12,7 +12,7 @@
                 <h1 class="text-2xl font-semibold tracking-tight">{{ __('lynx-cache::admin.title') }}</h1>
                 <p class="text-muted-foreground max-w-2xl text-sm">{{ __('lynx-cache::admin.intro') }}</p>
             </div>
-            <x-lynx-admin::ui.button type="submit" form="cache-rules" x-show="section === 'rules'" x-cloak>{{ __('lynx-cache::admin.save') }}</x-lynx-admin::ui.button>
+            <x-lynx-admin::ui.button type="submit" form="cache-rules" data-lynx-save x-show="section === 'rules'" x-cloak>{{ __('lynx-cache::admin.save') }}</x-lynx-admin::ui.button>
         </header>
 
         <nav class="flex gap-5 overflow-x-auto border-b" aria-label="{{ __('lynx-cache::admin.sections') }}">

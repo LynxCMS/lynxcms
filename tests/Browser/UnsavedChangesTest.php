@@ -99,3 +99,24 @@ it('offers no save button in the bar where a screen saves each part on its own',
         ->assertVisible('[data-unsaved-discard]')
         ->assertMissing('[data-unsaved-save]');
 });
+
+it('saves the cache rules through the bar with the save button outside their form', function (): void {
+    visit(route('lynx.admin.page-cache', absolute: false))
+        ->click('[data-cache-tab="rules"]')
+        ->fill('#cache-default-lifetime', '120')
+        ->assertVisible('[data-unsaved-save]')
+        ->click('[data-unsaved-save]')
+        ->assertMissing('[data-unsaved-bar]');
+});
+
+it('shows the bar for a menu item once it changes, and not when it is only opened', function (): void {
+    lynx()->menus()->create('top', 'Top');
+    $top = (int) lynx()->menus()->page('top')?->id;
+
+    visit(route('lynx.admin.menus.edit', $top, absolute: false))
+        ->click('[data-add-item]')
+        ->assertVisible('#item-form-title')
+        ->assertMissing('[data-unsaved-bar]')
+        ->fill('#item-label-default', 'About')
+        ->assertVisible('[data-unsaved-bar]');
+});

@@ -141,3 +141,9 @@ it('tells the sidebar the new count when a submission is opened or marked new', 
         ->call('setStatus', 'new')
         ->assertDispatched('lynx-nav-badge', route: 'lynx.admin.forms', value: $unread);
 });
+
+it('tracks unsaved changes to a submission\'s notes', function (): void {
+    Livewire::test(SubmissionView::class, ['uuid' => $this->ana->uuid])
+        ->assertSeeHtml("x-data=\"lynxUnsaved({ saveNotes: ['notes'] })\"")
+        ->assertSeeHtml('data-unsaved-bar');
+});

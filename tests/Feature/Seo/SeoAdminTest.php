@@ -111,3 +111,10 @@ it('refuses users without seo.manage', function (): void {
     $this->get(route('lynx.admin.seo.schemas'))->assertForbidden();
     Livewire::test(SeoTemplates::class)->assertForbidden();
 });
+
+it('tracks unsaved changes to the schema being edited', function (): void {
+    Livewire::test(SeoSchemas::class)
+        ->assertSeeHtml("save: ['template', 'type', 'sources']")
+        ->assertSeeHtml("edit: ['template', 'type', 'sources']")
+        ->assertSeeHtml('data-unsaved-bar');
+});

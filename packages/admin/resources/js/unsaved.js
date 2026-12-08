@@ -72,6 +72,7 @@ export function lynxUnsaved(saves = {}, against = {}) {
     return {
         baseline: {},
         pending: 0,
+        edits: 0,
         leaveMessage: '',
 
         init() {
@@ -81,6 +82,11 @@ export function lynxUnsaved(saves = {}, against = {}) {
             })
             this.leaveMessage = this.$root.querySelector('[data-unsaved-bar]')?.dataset.unsavedLeave ?? ''
             this.stopWatching = this.watchCommits()
+            // A key added to an empty list (PHP's [] arrives as an array) changes no reactive
+            // property Alpine tracks, so each edit in the form asks for a new check.
+            const edited = () => this.edits++
+            this.$root.addEventListener('input', edited)
+            this.$root.addEventListener('change', edited)
             guards.add(this)
         },
 
@@ -125,6 +131,9 @@ export function lynxUnsaved(saves = {}, against = {}) {
         },
 
         hasChanges() {
+            // Read so that each edit runs the check again (see init).
+            void this.edits
+
             return this.fields.some((field) => {
                 const start = field in against ? this.$wire[against[field]] : this.baseline[field]
 
@@ -132,9 +141,13 @@ export function lynxUnsaved(saves = {}, against = {}) {
             })
         },
 
-        /** The screen's own save button: the one marked data-lynx-save, or the first inside it. */
+        /**
+         * The screen's own save button: the one marked data-lynx-save, or the first inside it. A
+         * button outside a form root counts when its form attribute names the root's id.
+         */
         saveButton() {
-            const marked = this.$root.querySelectorAll('[data-lynx-save]')
+            const outside = this.$root.id ? [...document.querySelectorAll(`[data-lynx-save][form="${this.$root.id}"]`)] : []
+            const marked = [...new Set([...this.$root.querySelectorAll('[data-lynx-save]'), ...outside])]
 
             if (marked.length !== 1) {
                 return null

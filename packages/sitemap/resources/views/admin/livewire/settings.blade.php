@@ -1,4 +1,4 @@
-<div class="grid max-w-3xl gap-6">
+<div class="grid max-w-3xl gap-6" x-data="lynxUnsaved({ save: ['perFile', 'groupBy', 'exclude'] })">
     <section aria-labelledby="sitemap-files" class="bg-card grid gap-2 rounded-xl border p-5">
         <h2 id="sitemap-files" class="font-medium">{{ __('lynx-sitemap::admin.files') }}</h2>
         <p class="text-muted-foreground text-sm">{{ trans_choice('lynx-sitemap::admin.pages', $pages) }} {{ count($parts) > 1 ? __('lynx-sitemap::admin.in_parts', ['count' => count($parts)]) : __('lynx-sitemap::admin.in_file') }}. {{ __('lynx-sitemap::admin.submit') }} <a href="{{ url('/sitemap.xml') }}" class="text-primary underline" target="_blank">{{ url('/sitemap.xml') }}</a> {{ __('lynx-sitemap::admin.to_engines') }}</p>
@@ -35,9 +35,10 @@
         </fieldset>
 
         <div class="flex flex-wrap items-center gap-2">
-            <x-lynx-admin::ui.button type="submit">{{ __('lynx-sitemap::admin.save') }}</x-lynx-admin::ui.button>
+            <x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __('lynx-sitemap::admin.save') }}</x-lynx-admin::ui.button>
             <x-lynx-admin::ui.button type="button" variant="outline" wire:click="clearCache">{{ __('lynx-sitemap::admin.clear') }}</x-lynx-admin::ui.button>
             @if ($status !== '') <span role="status" class="text-muted-foreground text-sm">{{ $status }}</span> @endif
         </div>
     </form>
+    <x-lynx-admin::unsaved-bar />
 </div>

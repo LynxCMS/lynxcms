@@ -119,3 +119,12 @@ it('keeps the language wording with several languages', function (): void {
     $this->get(route('lynx.admin.templates.edit', 'course'))->assertSee('in the default language');
     $this->get(route('lynx.admin.menus'))->assertSee('in every language');
 });
+
+it('tracks unsaved changes in the menu editor', function (): void {
+    lynx()->menus()->create('top', 'Top');
+
+    Livewire::test(MenuEditor::class, ['menuId' => (int) lynx()->menus()->page('top')?->id])
+        ->assertSeeHtml("saveSettings: ['settings']")
+        ->assertSeeHtml("editItem: ['item']")
+        ->assertSeeHtml('data-unsaved-bar');
+});

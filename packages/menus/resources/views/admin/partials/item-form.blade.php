@@ -162,7 +162,7 @@
     </details>
 
     <div class="flex gap-2 border-t pt-4">
-        <x-lynx-admin::ui.button type="submit">{{ __('lynx-menus::admin.item.save') }}</x-lynx-admin::ui.button>
+        <x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __('lynx-menus::admin.item.save') }}</x-lynx-admin::ui.button>
         <x-lynx-admin::ui.button variant="outline" type="button" wire:click="cancelItem">{{ __('lynx-menus::admin.item.cancel') }}</x-lynx-admin::ui.button>
     </div>
 </form>

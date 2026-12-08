@@ -1,4 +1,4 @@
-<div class="grid gap-6" data-backups @if ($isBusy) wire:poll.5s @endif>
+<div class="grid gap-6" x-data="lynxUnsaved({ saveSettings: ['includeFiles', 'sqliteFormat'] })" data-backups @if ($isBusy) wire:poll.5s @endif>
     <div class="flex flex-wrap items-center justify-between gap-3">
         <dl class="text-muted-foreground flex flex-wrap gap-x-6 gap-y-1 text-sm" data-backup-summary>
             <div class="flex gap-1"><dt>{{ __('lynx-backup::admin.schedule') }}:</dt><dd class="text-foreground">{{ $summary['schedule'] }}</dd></div>
@@ -77,8 +77,9 @@
                 </div>
             @endif
             <div>
-                <x-lynx-admin::ui.button type="submit" variant="outline">{{ __('lynx-backup::admin.save_settings') }}</x-lynx-admin::ui.button>
+                <x-lynx-admin::ui.button type="submit" variant="outline" data-lynx-save>{{ __('lynx-backup::admin.save_settings') }}</x-lynx-admin::ui.button>
             </div>
         </form>
     </x-lynx-admin::section>
+    <x-lynx-admin::unsaved-bar />
 </div>

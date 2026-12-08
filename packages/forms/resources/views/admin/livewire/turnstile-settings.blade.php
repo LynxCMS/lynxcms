@@ -8,7 +8,7 @@
         @if ($isFromEnv)
             <p class="text-sm" data-turnstile-env>{{ __('lynx-forms::admin.turnstile.from_env') }}</p>
         @else
-            <form wire:submit="save" class="grid gap-5">
+            <form wire:submit="save" class="grid gap-5" x-data="lynxUnsaved({ save: ['siteKey', 'secret'] })">
                 <div class="grid gap-1">
                     <label for="turnstile-site-key" class="text-sm font-medium">{{ __('lynx-forms::admin.turnstile.site_key') }}</label>
                     <input id="turnstile-site-key" type="text" class="blat-input max-w-sm font-mono" wire:model="siteKey" autocomplete="off" @error('site_key') aria-invalid="true" @enderror>
@@ -21,11 +21,12 @@
                     @error('secret') <p data-error-for="secret" role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <x-lynx-admin::ui.button type="submit">{{ __('lynx-forms::admin.turnstile.save') }}</x-lynx-admin::ui.button>
+                    <x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __('lynx-forms::admin.turnstile.save') }}</x-lynx-admin::ui.button>
                     @if ($isOn)
                         <x-lynx-admin::ui.button variant="outline" type="button" wire:click="turnOff" data-turnstile-off>{{ __('lynx-forms::admin.turnstile.turn_off') }}</x-lynx-admin::ui.button>
                     @endif
                 </div>
+                <x-lynx-admin::unsaved-bar />
             </form>
         @endif
     </div>

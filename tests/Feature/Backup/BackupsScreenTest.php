@@ -109,3 +109,9 @@ it('refuses to download for users without backup.manage', function (): void {
 
     $this->withSession(['auth.password_confirmed_at' => time()])->get("/lynx/backups/{$backup->id}/download")->assertForbidden();
 });
+
+it('tracks unsaved changes to the settings', function (): void {
+    Livewire::test(BackupsScreen::class)
+        ->assertSeeHtml("x-data=\"lynxUnsaved({ saveSettings: ['includeFiles', 'sqliteFormat'] })\"")
+        ->assertSeeHtml('data-unsaved-bar');
+});

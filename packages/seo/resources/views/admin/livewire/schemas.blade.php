@@ -1,4 +1,4 @@
-<div class="space-y-4">
+<div class="space-y-4" x-data="lynxUnsaved({ save: ['template', 'type', 'sources'], create: ['template', 'type', 'sources'], edit: ['template', 'type', 'sources'], cancel: ['template', 'type', 'sources'] })">
     <p class="text-muted-foreground max-w-prose text-sm">{!! __('lynx-seo::admin.schemas.intro', ['builtin' => '<code>@title</code>', 'fixed' => '<code>=EUR</code>']) !!}</p>
 
     @if ($editing === null)
@@ -76,9 +76,10 @@
             @endif
 
             <div class="flex gap-2">
-                <x-lynx-admin::ui.button type="submit">{{ __('lynx-seo::admin.schemas.save') }}</x-lynx-admin::ui.button>
+                <x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __('lynx-seo::admin.schemas.save') }}</x-lynx-admin::ui.button>
                 <x-lynx-admin::ui.button type="button" variant="outline" wire:click="cancel">{{ __('lynx-seo::admin.schemas.cancel') }}</x-lynx-admin::ui.button>
             </div>
         </form>
     @endif
+    <x-lynx-admin::unsaved-bar />
 </div>
