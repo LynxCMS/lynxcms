@@ -13,10 +13,7 @@
     x-bind:data-unsaved-count="count()"
     class="lynx-unsaved"
 >
-    <p class="flex items-center gap-2 text-sm" role="status">
-        <x-lynx-admin::ui.icon name="circle-alert" class="lynx-unsaved-icon size-5 shrink-0" aria-hidden="true" />
-        <span x-text="label()"></span>
-    </p>
+    <p class="text-sm" role="status" x-text="label()"></p>
     <div class="flex gap-2">
         <x-lynx-admin::ui.button type="button" variant="outline" size="sm" data-unsaved-discard x-on:click="discard()">{{ __('lynx-admin::unsaved.discard') }}</x-lynx-admin::ui.button>
         <template x-if="saveButton()">

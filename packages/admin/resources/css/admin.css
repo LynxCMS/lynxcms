@@ -216,11 +216,6 @@
         box-shadow: 0 10px 30px -10px color-mix(in oklab, black 35%, transparent);
     }
 
-    .lynx-unsaved-icon {
-        color: var(--lynx-notice-warning-foreground);
-        fill: var(--lynx-notice-warning);
-    }
-
     /* Notification bar (components/notifications): full width at the bottom of the viewport. */
     .lynx-notices {
         position: fixed;
