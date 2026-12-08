@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 /*
- * Unsaved changes on the admin's edit screens (issue #294): a bar counts the changes and offers
- * Discard and the screen's own save button, and leaving the screen with changes asks first.
+ * Unsaved changes on the admin's edit screens (issue #294): a bar shows while there are changes,
+ * with Discard and the screen's own save button, and leaving the screen with changes asks first.
  */
 
 /** Whether leaving now would ask first: a beforeunload event the screen cancels. */
@@ -15,14 +15,11 @@ beforeEach(function (): void {
     $this->actingAs(browserUser('ana@example.com'));
 });
 
-it('shows no bar until something changes, then counts the changes', function (): void {
-    $page = visit('/lynx/languages/pt/edit')->assertMissing('[data-unsaved-bar]');
-
-    $page->fill('#language-name', 'Portuguese')
-        ->assertVisible('[data-unsaved-bar]')
-        ->assertAttribute('[data-unsaved-bar]', 'data-unsaved-count', '1')
-        ->fill('#language-label', 'PT')
-        ->assertAttribute('[data-unsaved-bar]', 'data-unsaved-count', '2');
+it('shows no bar until something changes', function (): void {
+    visit('/lynx/languages/pt/edit')
+        ->assertMissing('[data-unsaved-bar]')
+        ->fill('#language-name', 'Portuguese')
+        ->assertVisible('[data-unsaved-bar]');
 });
 
 it('hides the bar when the value is changed back', function (): void {
@@ -74,13 +71,13 @@ it('leaves inside the admin without asking when nothing changed', function (): v
     $page->wait(1)->assertPathIs('/lynx/pages')->assertScript('window.asked', 0);
 });
 
-it('counts a page\'s edits in the editor and names its save button', function (): void {
+it('shows a page\'s edits in the editor and names its save button', function (): void {
     $courses = (int) lynx()->pages->get('/courses/')?->id;
 
     visit("/lynx/pages/{$courses}/edit")
         ->assertMissing('[data-unsaved-bar]')
         ->fill('#input-title-default', 'All courses')
-        ->assertAttribute('[data-unsaved-bar]', 'data-unsaved-count', '1')
+        ->assertVisible('[data-unsaved-bar]')
         ->assertScript("document.querySelector('[data-unsaved-save]').textContent.trim() === document.querySelector('[data-lynx-save] button').textContent.trim()");
 });
 
@@ -88,7 +85,7 @@ it('saves a field through the bar with the header\'s save button', function (): 
     visit('/lynx/fields/summary/edit')
         ->assertMissing('[data-unsaved-bar]')
         ->fill('#field-label', 'Short summary')
-        ->assertAttribute('[data-unsaved-bar]', 'data-unsaved-count', '1')
+        ->assertVisible('[data-unsaved-bar]')
         ->click('[data-unsaved-save]')
         ->assertMissing('[data-unsaved-bar]');
 

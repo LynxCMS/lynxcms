@@ -1,6 +1,6 @@
 /**
- * Alpine component for an edit screen's root: counts the form's unsaved changes, shows them in a
- * bar with Discard and the screen's own save button, and asks before the screen is left with
+ * Alpine component for an edit screen's root: shows a bar with Discard and the screen's own save
+ * button while the form has unsaved changes, and asks before the screen is left with
  * changes (closing the tab, reloading, or wire:navigate inside the admin). Issue #294.
  *
  * Usage: x-data="lynxUnsaved({ save: ['name', 'label'] })", with <x-lynx-admin::unsaved-bar />
@@ -11,7 +11,7 @@
  *
  * Unsaved means a property's value ($wire, which includes edits not sent yet) differs from its
  * starting point. Empty and missing count as the same, and numbers compare as text, as the server
- * does when it works out what changed. Each differing leaf value counts as one change.
+ * does when it works out what changed.
  */
 
 /** Empty text and null are the same value to a form; numbers arrive as text from inputs. */
@@ -23,27 +23,18 @@ function normalize(value) {
     return typeof value === 'number' ? String(value) : value
 }
 
-/** How many leaf values differ between two form states. */
-export function countChanges(a, b) {
+/** Deep comparison of two form states. */
+export function sameValues(a, b) {
     a = normalize(a)
     b = normalize(b)
 
     if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
-        // An object against nothing counts its values that are not empty.
-        if (a !== null && typeof a === 'object') {
-            return countChanges(a, {})
-        }
-
-        if (b !== null && typeof b === 'object') {
-            return countChanges({}, b)
-        }
-
-        return a === b ? 0 : 1
+        return a === b
     }
 
     const keys = new Set([...Object.keys(a), ...Object.keys(b)])
 
-    return [...keys].reduce((total, key) => total + countChanges(a[key], b[key]), 0)
+    return [...keys].every((key) => sameValues(a[key], b[key]))
 }
 
 function copy(value) {
@@ -55,7 +46,7 @@ const guards = new Set()
 let leavingOnPurpose = false
 
 function anyChanges() {
-    return [...guards].some((guard) => guard.isPending() === false && guard.count() > 0)
+    return [...guards].some((guard) => guard.isPending() === false && guard.hasChanges())
 }
 
 window.addEventListener('beforeunload', (event) => {
@@ -70,7 +61,7 @@ document.addEventListener('livewire:navigate', (event) => {
         return
     }
 
-    const message = [...guards].find((guard) => guard.count() > 0)?.leaveMessage ?? ''
+    const message = [...guards].find((guard) => guard.hasChanges())?.leaveMessage ?? ''
 
     if (! window.confirm(message)) {
         event.preventDefault()
@@ -82,15 +73,13 @@ export function lynxUnsaved(saves = {}, against = {}) {
         baseline: {},
         pending: 0,
         leaveMessage: '',
-        wording: {},
 
         init() {
             this.fields = [...new Set([...Object.values(saves).flat(), ...Object.keys(against)])]
             this.fields.filter((field) => ! (field in against)).forEach((field) => {
                 this.baseline[field] = copy(this.$wire[field])
             })
-            this.wording = { ...(this.$root.querySelector('[data-unsaved-bar]')?.dataset ?? {}) }
-            this.leaveMessage = this.wording.unsavedLeave ?? ''
+            this.leaveMessage = this.$root.querySelector('[data-unsaved-bar]')?.dataset.unsavedLeave ?? ''
             this.stopWatching = this.watchCommits()
             guards.add(this)
         },
@@ -135,20 +124,12 @@ export function lynxUnsaved(saves = {}, against = {}) {
             return this.pending > 0
         },
 
-        count() {
-            return this.fields.reduce((total, field) => {
+        hasChanges() {
+            return this.fields.some((field) => {
                 const start = field in against ? this.$wire[against[field]] : this.baseline[field]
 
-                return total + countChanges(this.$wire[field], start)
-            }, 0)
-        },
-
-        /** "1 unsaved change", "3 unsaved changes": the bar's data-unsaved-one and -other. */
-        label() {
-            const count = this.count()
-            const text = count === 1 ? this.wording.unsavedOne : this.wording.unsavedOther
-
-            return (text ?? '').replace(':count', count)
+                return ! sameValues(this.$wire[field], start)
+            })
         },
 
         /** The screen's own save button: the one marked data-lynx-save, or the first inside it. */
