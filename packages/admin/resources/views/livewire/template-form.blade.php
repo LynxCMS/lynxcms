@@ -1,4 +1,10 @@
-<div class="space-y-6">
+@php
+    // The properties each save method stores, for the unsaved changes bar (js/unsaved.js).
+    $unsaved = $template === null
+        ? "{ create: ['name', 'label', 'from'] }"
+        : "{ saveLabel: ['label'], saveFields: ['order', 'rows', 'tabs', 'sections', 'board', 'sectionFields'], saveFamily: ['hasUrl', 'singleton', 'allowChildren', 'childTemplates', 'parentTemplates', 'switchTemplates'] }";
+@endphp
+<div class="space-y-6" @if ($canEdit) x-data="lynxUnsaved({!! $unsaved !!})" @endif>
     @unless ($canEdit)
         <x-lynx-admin::schema-readonly :owner="$owner" />
     @endunless
@@ -28,7 +34,7 @@
                 </select>
                 @error('from') <p data-error-for="from" role="alert" class="text-destructive mt-1 text-sm">{{ $message }}</p> @enderror
             </div>
-            <div><x-lynx-admin::ui.button type="submit">{{ __('lynx-admin::templates.form.create') }}</x-lynx-admin::ui.button></div>
+            <div><x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __('lynx-admin::templates.form.create') }}</x-lynx-admin::ui.button></div>
         </form>
     @else
         <form wire:submit="saveLabel" class="bg-card text-card-foreground rounded-xl border shadow-sm flex flex-wrap items-end gap-3 p-5">
@@ -79,4 +85,7 @@
         @include('lynx-admin::livewire.template-family')
     @endif
     </fieldset>
+    @if ($canEdit)
+        <x-lynx-admin::unsaved-bar />
+    @endif
 </div>

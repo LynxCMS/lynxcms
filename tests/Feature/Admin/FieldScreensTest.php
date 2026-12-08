@@ -172,7 +172,7 @@ it('leaves translation out of the field form on a one-language site', function (
 
     Livewire::test(FieldForm::class)->set('type', 'text')
         ->assertDontSee('Translatable')
-        ->assertDontSee('fallback');
+        ->assertDontSeeHtml('id="field-fallback"');
     Livewire::test(FieldForm::class, ['field' => 'title'])
         ->assertDontSee('Translatable')
         ->assertDontSee('Shared by every language')

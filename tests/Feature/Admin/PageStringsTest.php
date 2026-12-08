@@ -99,3 +99,9 @@ it('shows string keys and the views declaring them only to superusers', function
     $this->actingAs(new GenericUser(['id' => 7]));
     Livewire::test(PageStrings::class, ['pageId' => test()->pageId])->assertSee('Hero title')->assertDontSeeHtml('>hero.title<')->assertDontSee('Declared in this view');
 });
+
+it('tracks unsaved texts against the stored ones', function (): void {
+    Livewire::test(PageStrings::class, ['pageId' => test()->pageId])
+        ->assertSeeHtml("x-data=\"lynxUnsaved({}, { values: 'original' })\"")
+        ->assertSeeHtml('data-unsaved-bar');
+});

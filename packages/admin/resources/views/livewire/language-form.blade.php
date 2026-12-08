@@ -1,4 +1,4 @@
-<form wire:submit="save" class="flex flex-col gap-6">
+<form wire:submit="save" class="flex flex-col gap-6" @if ($canEdit) x-data="lynxUnsaved({ save: ['code', 'name', 'label', 'locale', 'prefix', 'fallback', 'active'] })" @endif>
     @unless ($canEdit)
         <x-lynx-admin::schema-readonly />
     @endunless
@@ -62,7 +62,7 @@
 
     <div class="flex flex-wrap items-center gap-3">
         @if ($canEdit)
-            <x-lynx-admin::ui.button type="submit">{{ __($language === null ? 'lynx-admin::languages.form.create' : 'lynx-admin::languages.form.save') }}</x-lynx-admin::ui.button>
+            <x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __($language === null ? 'lynx-admin::languages.form.create' : 'lynx-admin::languages.form.save') }}</x-lynx-admin::ui.button>
         @endif
         <x-lynx-admin::ui.button variant="outline" :href="route('lynx.admin.languages')">{{ __('lynx-admin::languages.form.back') }}</x-lynx-admin::ui.button>
         @if ($canEdit && $language !== null && ! $isDefault && ! $isConfirmingDelete)
@@ -84,5 +84,8 @@
                 <x-lynx-admin::ui.button variant="outline" type="button" wire:click="cancelDelete">{{ __('lynx-admin::languages.form.cancel') }}</x-lynx-admin::ui.button>
             </div>
         </section>
+    @endif
+    @if ($canEdit)
+        <x-lynx-admin::unsaved-bar />
     @endif
 </form>

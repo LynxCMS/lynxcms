@@ -1,4 +1,4 @@
-<form wire:submit="save" class="flex flex-col gap-6">
+<form wire:submit="save" class="flex flex-col gap-6" x-data="lynxUnsaved({ save: ['name', 'label', 'superuser', 'grants'] })">
 
     <section class="bg-card text-card-foreground rounded-xl border shadow-sm grid gap-5 p-5" aria-labelledby="role-basics">
         <h2 id="role-basics" class="text-base font-semibold">{{ __('lynx-admin::roles.form.heading') }}</h2>
@@ -61,7 +61,7 @@
     @endforeach
 
     <div class="flex flex-wrap items-center gap-3">
-        <x-lynx-admin::ui.button type="submit">{{ __($role === null ? 'lynx-admin::roles.form.create' : 'lynx-admin::roles.form.save') }}</x-lynx-admin::ui.button>
+        <x-lynx-admin::ui.button type="submit" data-lynx-save>{{ __($role === null ? 'lynx-admin::roles.form.create' : 'lynx-admin::roles.form.save') }}</x-lynx-admin::ui.button>
         <x-lynx-admin::ui.button variant="outline" :href="route('lynx.admin.roles')">{{ __('lynx-admin::roles.form.back') }}</x-lynx-admin::ui.button>
         @if ($role !== null && ! $isConfirmingDelete)
             <x-lynx-admin::ui.button variant="outline" type="button" wire:click="confirmDelete" class="ms-auto text-destructive hover:text-destructive">{{ __('lynx-admin::roles.form.delete') }}</x-lynx-admin::ui.button>
@@ -78,4 +78,5 @@
             </div>
         </section>
     @endif
+    <x-lynx-admin::unsaved-bar />
 </form>
