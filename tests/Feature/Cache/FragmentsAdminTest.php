@@ -41,8 +41,8 @@ it('clears one fragment, every copy of a name, or all of them', function (): voi
     $this->actingAs(new GenericUser(['id' => 1]));
     $footer = FragmentEntry::query()->where('name', 'footer')->value('id');
 
-    $list = Livewire::test(FragmentsList::class)->call('clear', $footer)->assertSeeHtml('data-fragments-total="2"');
-    $list->call('clearName', 'menu')->assertSeeHtml('data-fragments-total="0"');
+    $list = Livewire::test(FragmentsList::class)->call('clear', $footer)->assertSeeHtml('data-fragments-total="2"')->assertDispatched('lynx-notify', type: 'success');
+    $list->call('clearName', 'menu')->assertSeeHtml('data-fragments-total="0"')->assertDispatched('lynx-notify', type: 'success');
 
     lynx()->cache()->remember('menu', fn (): string => 'x');
     $list->call('clearAll')->assertSeeHtml('data-fragments-total="0"');

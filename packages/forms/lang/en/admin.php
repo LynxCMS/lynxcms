@@ -28,6 +28,7 @@ return [
         'done' => 'Preview: nothing was sent. The answers are valid; publish the form and pick it on a page to use it.',
     ],
     'submission' => [
+        'deleted' => 'Submission deleted.',
         'title' => 'Submission',
         'received' => 'Received :when',
         'in_language' => 'in :language',
@@ -129,6 +130,7 @@ return [
         'per_page' => 'Per page',
     ],
     'list' => [
+        'created' => 'Form created.',
         'title_label' => 'Title',
         'title_placeholder' => 'Newsletter',
         'name_label' => 'Name (its key)',

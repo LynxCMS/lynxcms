@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'turned_off' => 'Passwords are off for :template.',
+    'turned_on' => 'Passwords are on for :template.',
     'title' => 'Page passwords',
     'nav' => 'Page passwords',
     'description' => 'Pages visitors open only with a password, shared by the pages below them.',

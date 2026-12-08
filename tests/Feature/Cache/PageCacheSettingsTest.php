@@ -96,8 +96,9 @@ it('edits rules, shows stored pages and clears them in the admin', function (): 
     Livewire::test(PageCacheScreen::class)
         ->assertSeeHtml('data-stored-total="1"')->assertSee('localhost')->assertDontSee('value="all"', false)
         ->set('rules.note.lifetime', '120')->set('rules.note.clear', ['self'])->set('rules.note.csrf', true)
-        ->call('save')->assertHasNoErrors()->assertSet('statusFor', 'rules')
-        ->call('clearTemplate', 'note')->assertSeeHtml('data-stored-total="0"')->assertSet('statusFor', 'stored');
+        ->call('save')->assertHasNoErrors()->assertDispatched('lynx-notify', type: 'success')
+        ->call('clearTemplate', 'note')->assertSeeHtml('data-stored-total="0"')->assertDispatched('lynx-notify', type: 'success')
+        ->call('clearAll')->assertDispatched('lynx-notify', type: 'success');
 
     expect(app(TemplateRules::class)->for('note')?->lifetime)->toBe(120)
         ->and(app(TemplateRules::class)->for('note')?->refreshesToken)->toBeTrue();

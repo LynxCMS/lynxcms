@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'created' => 'Modelo criado.',
     'title' => 'Modelos',
     'description' => 'Os modelos decidem que campos uma página tem e onde pode ficar.',
     'new' => 'Novo modelo',

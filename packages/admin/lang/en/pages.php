@@ -117,6 +117,7 @@ return [
         'duplicate_denied' => 'You may not create pages here.',
     ],
     'create' => [
+        'created' => 'Page created.',
         'heading' => 'New page under :page',
         'no_templates' => 'No template can be used under :page. Its template\'s family settings decide which pages it may have.',
         'template' => 'Template',

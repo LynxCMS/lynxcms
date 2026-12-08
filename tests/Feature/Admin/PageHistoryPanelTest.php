@@ -58,6 +58,7 @@ it('deletes an old URL', function (): void {
         ->assertSee('/courses/alpha')
         ->call('deleteRedirect', 'default', 'courses/alpha')
         ->assertHasNoErrors()
+        ->assertDispatched('lynx-notify', type: 'success')
         ->assertSee('No old URLs.')
         ->assertSee('Delete old URL /courses/alpha of page alpha-2');
 });

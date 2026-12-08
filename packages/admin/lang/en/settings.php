@@ -86,6 +86,7 @@ return [
         'saved' => 'Schedule saved.',
     ],
     'redirects' => [
+        'deleted' => 'Old URL deleted.',
         'title' => 'Old URLs',
         'intro' => 'URLs this page had before it was renamed or moved. Visitors and search engines are sent on to its current URL.',
         'redirects' => 'Redirects',

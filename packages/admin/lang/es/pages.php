@@ -117,6 +117,7 @@ return [
         'duplicate_denied' => 'No puedes crear páginas aquí.',
     ],
     'create' => [
+        'created' => 'Página creada.',
         'heading' => 'Nueva página dentro de :page',
         'no_templates' => 'No se puede usar ninguna plantilla dentro de :page. Los ajustes de familia de su plantilla deciden qué páginas puede tener.',
         'template' => 'Plantilla',

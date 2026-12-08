@@ -53,7 +53,6 @@
         </div>
         <div class="flex flex-wrap items-center gap-3">
             <x-lynx-admin::ui.button type="button" variant="outline" wire:click="clearAll">{{ __('lynx-cache::admin.overview.clear_all') }}</x-lynx-admin::ui.button>
-            @if ($statusFor === 'stored') <span role="status" class="text-muted-foreground text-sm">{{ $status }}</span> @endif
         </div>
     </section>
 </div>

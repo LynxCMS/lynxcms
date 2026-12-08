@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'deleted' => 'Language deleted.',
+    'created' => 'Language added.',
     'title' => 'Languages',
     'description' => 'Content languages, their URL prefixes and fallbacks.',
     'new' => 'New language',

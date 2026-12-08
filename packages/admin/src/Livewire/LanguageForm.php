@@ -93,6 +93,7 @@ final class LanguageForm extends Component
 
         if ($this->language === null) {
             lynx()->run(CreateLanguage::class, array_filter($this->input(), fn (mixed $value): bool => $value !== '') + ['active' => $this->active]);
+            $this->notifyAfterRedirect(__('lynx-admin::languages.created'));
             $this->redirectRoute('lynx.admin.languages.edit', trim($this->code));
 
             return;
@@ -101,6 +102,7 @@ final class LanguageForm extends Component
         $language = lynx()->languages->update($this->language, $this->input() + ['active' => $this->active]);
 
         if ($language instanceof Language && $language->code !== $this->language) {
+            $this->notifyAfterRedirect(__('lynx-admin::languages.saved'));
             $this->redirectRoute('lynx.admin.languages.edit', $language->code);
 
             return;
@@ -128,6 +130,7 @@ final class LanguageForm extends Component
     {
         $this->authorizeDelete();
         lynx()->languages->delete((string) $this->language);
+        $this->notifyAfterRedirect(__('lynx-admin::languages.deleted'));
         $this->redirectRoute('lynx.admin.languages');
     }
 

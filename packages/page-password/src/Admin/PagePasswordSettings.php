@@ -7,6 +7,7 @@ namespace LynxCms\PagePassword\Admin;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Core\Models\Template;
 use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Pages\PageLoader;
@@ -26,6 +27,11 @@ use LynxCms\PagePassword\PagePasswordSchema;
  */
 final class PagePasswordSettings extends Component
 {
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
+
     public function boot(AdminAccess $access): void
     {
         $access->authorizeScreen('schema.manage');
@@ -35,12 +41,14 @@ final class PagePasswordSettings extends Component
     {
         abort_unless(app(SchemaEditing::class)->isEnabled(), 403);
         lynx()->run(EnablePagePassword::class, ['template' => $template]);
+        $this->notify(Value::string(__('lynx-page-password::admin.turned_on', ['template' => $this->labelOf($template)])));
     }
 
     public function disable(string $template): void
     {
         abort_unless(app(SchemaEditing::class)->isEnabled(), 403);
         lynx()->run(DisablePagePassword::class, ['template' => $template]);
+        $this->notify(Value::string(__('lynx-page-password::admin.turned_off', ['template' => $this->labelOf($template)])));
     }
 
     public function render(): View
@@ -54,6 +62,11 @@ final class PagePasswordSettings extends Component
             'pages' => $this->protectedPages(),
             'canChange' => app(SchemaEditing::class)->isEnabled(),
         ]);
+    }
+
+    private function labelOf(string $template): string
+    {
+        return lynx()->templates->find($template)->label ?? $template;
     }
 
     /** @return list<array{id: int, title: string, url: string, below: int}> */

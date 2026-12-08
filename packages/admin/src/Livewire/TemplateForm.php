@@ -91,6 +91,7 @@ final class TemplateForm extends Component
     {
         $this->authorizeEditing();
         lynx()->templates->add($this->name, label: LocalizedForm::fromForm($this->label), from: $this->from !== '' ? $this->from : null);
+        $this->notifyAfterRedirect(__('lynx-admin::templates.created'));
         $this->redirectRoute('lynx.admin.templates.edit', $this->name);
     }
 

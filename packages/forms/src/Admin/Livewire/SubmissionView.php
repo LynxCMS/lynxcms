@@ -73,6 +73,7 @@ final class SubmissionView extends Component
     {
         abort_unless(app(AdminAccess::class)->allows('forms.manage'), 403);
         lynx()->run(DeleteSubmission::class, ['submission' => $this->uuid]);
+        $this->notifyAfterRedirect(Value::string(__('lynx-forms::admin.submission.deleted')));
         $this->redirectRoute('lynx.admin.forms');
     }
 

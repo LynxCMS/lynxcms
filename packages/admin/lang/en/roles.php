@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'deleted' => 'Role deleted.',
+    'created' => 'Role created.',
     'title' => 'Roles',
     'description' => 'What each role may do, on which templates and branches.',
     'new' => 'New role',

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'deleted' => 'Idioma eliminado.',
+    'created' => 'Idioma adicionado.',
     'title' => 'Idiomas',
     'description' => 'Idiomas do conteúdo, os seus prefixos de URL e alternativas.',
     'new' => 'Novo idioma',

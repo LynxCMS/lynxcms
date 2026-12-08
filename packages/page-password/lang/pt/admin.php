@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'turned_off' => 'Palavras-passe desligadas para :template.',
+    'turned_on' => 'Palavras-passe ligadas para :template.',
     'title' => 'Palavras-passe de páginas',
     'nav' => 'Palavras-passe',
     'description' => 'Páginas que os visitantes só abrem com uma palavra-passe, partilhada pelas páginas abaixo delas.',

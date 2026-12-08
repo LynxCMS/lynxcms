@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'created' => 'Campo criado.',
     'duplicate' => [
         'title' => 'Duplicar',
         'named' => 'Duplicar :field',

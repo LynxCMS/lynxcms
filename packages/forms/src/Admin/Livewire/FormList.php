@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Pages\PageStatus;
 use LynxCms\Core\Support\Value;
@@ -29,6 +30,10 @@ use LynxCms\Forms\Models\Submission;
 final class FormList extends Component
 {
     use ImportsForms;
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
 
     public string $name = '';
 
@@ -46,6 +51,7 @@ final class FormList extends Component
         $this->name = Str::lower(trim($this->name));
         $page = lynx()->run(CreateForm::class, ['name' => $this->name, 'label' => trim($this->label)])->valueAs(Page::class);
 
+        $this->notifyAfterRedirect(Value::string(__('lynx-forms::admin.list.created')));
         $this->redirectRoute('lynx.admin.pages.edit', ['page' => $page->id]);
     }
 

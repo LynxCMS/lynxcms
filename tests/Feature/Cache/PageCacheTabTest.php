@@ -113,7 +113,8 @@ it('lists the stored URLs once a guest has visited, and clears them', function (
         // Written as the site writes its URLs (lynx.trailing_slash).
         ->assertSeeHtml(">{$url}</td>")
         ->call('clear')
-        ->assertSee('Not stored yet');
+        ->assertSee('Not stored yet')
+        ->assertDispatched('lynx-notify', type: 'success');
 
     expect(PageCacheEntry::query()->where('page_id', cacheTabPage()->id)->count())->toBe(0);
 })->with([

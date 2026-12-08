@@ -7,6 +7,7 @@ namespace LynxCms\Menus\Admin;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Support\Value;
 use LynxCms\Menus\Admin\Forms\MenuForm;
@@ -19,6 +20,11 @@ use LynxCms\Menus\Admin\Forms\MenuForm;
  */
 final class MenuList extends Component
 {
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
+
     public MenuForm $newMenu;
 
     public function boot(AdminAccess $access): void
@@ -44,6 +50,7 @@ final class MenuList extends Component
 
         if ($menu instanceof Page) {
             $this->newMenu->reset();
+            $this->notifyAfterRedirect(Value::string(__('lynx-menus::admin.list.created')));
             $this->redirectRoute('lynx.admin.menus.edit', ['menu' => $menu->id], navigate: true);
         }
     }

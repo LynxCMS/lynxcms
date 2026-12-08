@@ -39,6 +39,7 @@ it('creates a form and opens it in the page editor', function (): void {
     $page = lynx()->pages->findOne('template='.FormSchema::FORM_TEMPLATE.', name=newsletter, include=all');
 
     $component->assertRedirect(route('lynx.admin.pages.edit', $page?->id));
+    expect(session('lynx-notify')['type'] ?? null)->toBe('success');
 });
 
 it('shows the action\'s errors when a name is taken', function (): void {

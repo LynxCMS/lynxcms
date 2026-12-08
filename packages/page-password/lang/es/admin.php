@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'turned_off' => 'Contraseñas desactivadas para :template.',
+    'turned_on' => 'Contraseñas activadas para :template.',
     'title' => 'Contraseñas de página',
     'nav' => 'Contraseñas de página',
     'description' => 'Páginas que los visitantes solo abren con una contraseña, compartida con las páginas que tienen debajo.',

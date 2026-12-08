@@ -12,6 +12,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
 use LynxCms\Admin\Editor\PageSearch;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Support\Value;
 use LynxCms\Menus\Actions\RebuildMenus;
@@ -28,6 +29,11 @@ use LynxCms\Menus\MenuSchema;
  */
 final class MenuEditor extends Component
 {
+    use Notifies;
+
+    /** The last notice, for screen readers and tests. */
+    public ?string $status = null;
+
     private const int SEARCH_MIN_LENGTH = 2;
 
     private const int SEARCH_LIMIT = 8;
@@ -109,6 +115,7 @@ final class MenuEditor extends Component
         if ($saved instanceof Page) {
             $this->dispatch('lynx-tree-refresh', expand: $saved->parentId);
             $this->isEditingItem = false;
+            $this->notify(Value::string(__('lynx-menus::admin.item_saved')));
         }
     }
 
@@ -154,6 +161,7 @@ final class MenuEditor extends Component
             lynx()->pages->delete((int) $menu->id);
         }
 
+        $this->notifyAfterRedirect(Value::string(__('lynx-menus::admin.settings.deleted')));
         $this->redirectRoute('lynx.admin.menus', navigate: true);
     }
 
