@@ -11,7 +11,7 @@
         "league/commonmark": "^2.8",
         "symfony/yaml": "^7.4|^8.0",
         "lynxcms/contracts": "self.version",
-        "symfony/html-sanitizer": "^8.1"
+        "symfony/html-sanitizer": "^8.1.12"
     },
     "suggest": {
         "livewire/livewire": "Enables the UsesLynxPage trait for app components on CMS pages."
