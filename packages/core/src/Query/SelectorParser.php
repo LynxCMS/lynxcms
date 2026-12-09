@@ -13,7 +13,7 @@ use LynxCms\Core\Support\Value;
  *
  * Clauses are separated by commas; "|" separates alternative values (OR); values may be quoted
  * with " or ' to include commas or pipes. Inside quotes, a backslash before a quote or a backslash
- * makes it plain text (ADR-0159), which is how Selector::quote() writes any value. Parenthesised groups are OR alternatives (ADR-0110):
+ * makes it plain text (ADR-0159), which is how Selector::sanitize() writes any value. Parenthesised groups are OR alternatives (ADR-0110):
  * "(price<20), (price>70)" matches either, and "cost=(…), cost=(…)" names a set of them.
  *
  * @internal

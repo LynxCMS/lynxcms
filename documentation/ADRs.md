@@ -1811,10 +1811,10 @@ Staying in English: action descriptions, console output, the change summaries th
 
 **Decision:**
 
-- `LynxCms\Core\Query\Selector` (`@api`) has two static methods. `bind($selector, $values)` replaces each placeholder with its quoted value: `?` takes the next positional value, `:name` a named one, and an array becomes alternatives (`a|b`). `quote($text)` quotes one value for selectors built by hand.
+- `LynxCms\Core\Query\Selector` (`@api`) has two static methods. `bind($selector, $values)` replaces each placeholder with its quoted value: `?` takes the next positional value, `:name` a named one, and an array becomes alternatives (`a|b`). `sanitize($text)` returns one value wrapped in quotes and escaped, for selectors built by hand; it takes a string or a `Stringable`, such as `$request->string('q')`.
 - A placeholder is a whole value: after an operator or a `|`, and before a `,`, a `|`, a `)` or the end. A `?` or a `:` inside quotes or inside a longer value (`10:30`, `https://`) stays text, so existing selectors read as before.
 - Values are strings, numbers, booleans, `Stringable` objects or non-empty lists of them. A placeholder without a value, a value without a placeholder, or another type throws a `SelectorException`.
-- Inside quotes, the parser reads a backslash before a quote or a backslash as an escape. `quote()` relies on this to quote any text. Any other backslash stays as written.
+- Inside quotes, the parser reads a backslash before a quote or a backslash as an escape. `sanitize()` relies on this to quote any text. Any other backslash stays as written.
 - No method signature changes. Every method that takes a selector takes a bound one.
 
 **Consequences:** Text from visitors, APIs and models can go into any selector without stripping characters. A quoted value that held `\"` or `\\` now reads as `"` or `\`. No Lynx code, test or doc wrote one. Writing values in by concatenation still works, and the docs teach `bind()` instead. `SelectorPolicy` still decides what a visitor's selector may reach.

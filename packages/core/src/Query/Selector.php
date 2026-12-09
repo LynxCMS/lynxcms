@@ -13,6 +13,7 @@ use Stringable;
  *
  *   lynx()->pages->find(Selector::bind('template=post, title%=?, limit=30', [$words]));
  *   Selector::bind('template=:template, tags=:tags', ['template' => 'post', 'tags' => ['news', 'events']]);
+ *   lynx()->pages->find('template=post, title%='.Selector::sanitize($request->string('q')));
  *
  * A placeholder is a whole value: "?" for the next positional value, ":name" for a named one. An
  * array becomes alternatives (a|b). A "?" or ":" inside quotes or inside a longer value, such as
@@ -65,10 +66,14 @@ final class Selector
         return $unused === [] ? $out : self::fail('unused', reset($unused));
     }
 
-    /** One value, quoted so the selector reads it as text: commas, pipes and quotes included. */
-    public static function quote(string $text): string
+    /**
+     * One value made safe to write into a selector: wrapped in double quotes, with its quotes and
+     * backslashes escaped, so commas, pipes and quotes in it stay text. The quotes are part of what
+     * it returns, so write it in as it is: 'title%='.Selector::sanitize($request->string('q')).
+     */
+    public static function sanitize(string|Stringable $text): string
     {
-        return '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $text).'"';
+        return '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], (string) $text).'"';
     }
 
     /**
@@ -134,14 +139,14 @@ final class Selector
     private static function value(mixed $value, string $placeholder): string
     {
         if (! is_array($value)) {
-            return self::quote(self::text($value, $placeholder));
+            return self::sanitize(self::text($value, $placeholder));
         }
 
         if ($value === []) {
             self::fail('empty', $placeholder);
         }
 
-        return implode('|', array_map(fn (mixed $item): string => self::quote(self::text($item, $placeholder)), $value));
+        return implode('|', array_map(fn (mixed $item): string => self::sanitize(self::text($item, $placeholder)), $value));
     }
 
     private static function text(mixed $value, string $placeholder): string

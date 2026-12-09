@@ -130,9 +130,17 @@ $query = is_string($query) ? trim(Str::limit($query, 100, '')) : '';
 $results = $query === '' ? null : lynx()->pages->find(Selector::bind('search*=?, limit=30', [$query]));
 ```
 
-A named place (`:words`) takes a value by its key, and an array becomes a list of alternatives: `Selector::bind('category=:categories', ['categories' => ['yoga', 'pilates']])` finds pages in either. `Selector::quote($text)` quotes one value, for selectors you build piece by piece.
+A named place (`:words`) takes a value by its key, and an array becomes a list of alternatives: `Selector::bind('category=:categories', ['categories' => ['yoga', 'pilates']])` finds pages in either.
 
 `is_string()` comes first because a visitor can send an array (`?q[]=dams`), and turning an array into text with `(string)` stops the page with an error. `limit=30` keeps a short word from listing the whole site. [Finding Pages](/basics/selectors#searching-text) explains how `search*=` matches words.
+
+For a selector you build piece by piece, `Selector::sanitize()` makes one value safe to write in. It returns the value with its double quotes added, so write it in as it is:
+
+```php
+$results = lynx()->pages->find('search*='.Selector::sanitize(request()->string('q')).', limit=30');
+```
+
+`request()->string('q')` expects text. A visitor who sends an array (`?q[]=dams`) gets an error page, so validate `q` as `['nullable', 'string', 'max:100']` first, as a controller does in [Filters and pagination](/basics/selectors#filters-and-pagination).
 
 ## Printing what visitors sent
 

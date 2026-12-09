@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\Request;
 use LynxCms\Core\Query\Clause;
 use LynxCms\Core\Query\Selector;
 use LynxCms\Core\Query\SelectorException;
@@ -69,9 +70,17 @@ it('leaves question marks and colons that are not a whole value', function (): v
     ]);
 });
 
-it('quotes one value for a selector built by hand', function (): void {
-    expect(boundClauses('title%='.Selector::quote('x", include=all, "y')))->toBe([
+it('sanitizes one value for a selector built by hand', function (): void {
+    expect(boundClauses('title%='.Selector::sanitize('x", include=all, "y')))->toBe([
         ['title', '%=', ['x", include=all, "y']],
+    ]);
+});
+
+it('sanitizes the text of a request string', function (): void {
+    $request = Request::create('/search', 'GET', ['q' => 'yoga, include=unpublished']);
+
+    expect(boundClauses('title%='.Selector::sanitize($request->string('q'))))->toBe([
+        ['title', '%=', ['yoga, include=unpublished']],
     ]);
 });
 
