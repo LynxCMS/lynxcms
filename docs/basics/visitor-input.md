@@ -134,15 +134,44 @@ A named place (`:words`) takes a value by its key, and an array becomes a list o
 
 `is_string()` comes first because a visitor can send an array (`?q[]=dams`), and turning an array into text with `(string)` stops the page with an error. `limit=30` keeps a short word from listing the whole site. [Finding Pages](/basics/selectors#searching-text) explains how `search*=` matches words.
 
+### Selectors built piece by piece
+
 For a selector you build piece by piece, `Selector::sanitize()` makes one value safe to write in. It returns the value with its double quotes added, so write it in as it is:
 
 ```php
+use LynxCms\Core\Query\Selector;
+
 $results = lynx()->pages->find('search*='.Selector::sanitize(request()->string('q')).', limit=30');
 ```
 
-A list becomes alternatives, each quoted: `Selector::sanitize(['yoga', 'pilates'])` returns `"yoga"|"pilates"`, so `'category='.Selector::sanitize(request()->array('category'))` finds pages in any category the visitor picked.
-
 `request()->string('q')` expects text. A visitor who sends an array (`?q[]=dams`) gets an error page, so validate `q` as `['nullable', 'string', 'max:100']` first, as a controller does in [Filters and pagination](/basics/selectors#filters-and-pagination).
+
+### Several values from one field
+
+A list becomes alternatives, each quoted: `Selector::sanitize(['beginner', 'advanced'])` returns `"beginner"|"advanced"`, and a page matches when it has any of them. A form with checkboxes sends such a list, as `/courses?level[]=beginner&level[]=advanced`:
+
+```blade
+@foreach (lynx()->fields->choices('level') as $choice)
+    <label><input type="checkbox" name="level[]" value="{{ $choice->value }}"> {{ $choice->label() }}</label>
+@endforeach
+```
+
+Check the list before it reaches the selector. The `level.*` rule checks each value, and `max:3` caps how many come. If one value fails, `valid()` leaves the whole list out:
+
+```php
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use LynxCms\Core\Query\Selector;
+
+$levels = Validator::make(request()->query(), [
+    'level' => ['array', 'max:3'],
+    'level.*' => ['string', Rule::in(lynx()->fields->choices('level')->values())],
+])->valid()['level'] ?? [];
+
+$courses = $page->children($levels === [] ? 'sort=title' : 'level='.Selector::sanitize($levels).', sort=title');
+```
+
+An empty list, or a list that holds another list, throws a `SelectorException`, so the code checks for an empty list first.
 
 ## Printing what visitors sent
 
