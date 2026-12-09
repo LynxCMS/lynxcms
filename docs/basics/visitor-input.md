@@ -140,6 +140,8 @@ For a selector you build piece by piece, `Selector::sanitize()` makes one value 
 $results = lynx()->pages->find('search*='.Selector::sanitize(request()->string('q')).', limit=30');
 ```
 
+A list becomes alternatives, each quoted: `Selector::sanitize(['yoga', 'pilates'])` returns `"yoga"|"pilates"`, so `'category='.Selector::sanitize(request()->array('category'))` finds pages in any category the visitor picked.
+
 `request()->string('q')` expects text. A visitor who sends an array (`?q[]=dams`) gets an error page, so validate `q` as `['nullable', 'string', 'max:100']` first, as a controller does in [Filters and pagination](/basics/selectors#filters-and-pagination).
 
 ## Printing what visitors sent

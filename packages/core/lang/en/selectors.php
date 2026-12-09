@@ -41,6 +41,10 @@ return [
         'empty' => 'The placeholder [:placeholder] got an empty list: give it at least one value.',
         'type' => 'The placeholder [:placeholder] takes text, a number, a boolean or a list of them.',
     ],
+    'sanitize' => [
+        'empty' => 'Selector::sanitize() got an empty list: give it at least one value.',
+        'type' => 'Selector::sanitize() takes text, a number, a boolean or a list of them.',
+    ],
     'policy' => [
         'term' => '[:term] is not allowed in this selector.',
         'field' => 'Field [:field] cannot be used in this selector.',

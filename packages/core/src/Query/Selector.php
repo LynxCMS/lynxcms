@@ -67,13 +67,18 @@ final class Selector
     }
 
     /**
-     * One value made safe to write into a selector: wrapped in double quotes, with its quotes and
-     * backslashes escaped, so commas, pipes and quotes in it stay text. The quotes are part of what
-     * it returns, so write it in as it is: 'title%='.Selector::sanitize($request->string('q')).
+     * A value made safe to write into a selector: wrapped in double quotes, with its quotes and
+     * backslashes escaped, so commas, pipes and quotes in it stay text. A list becomes quoted
+     * alternatives ("a"|"b"). The quotes are part of what it returns, so write it in as it is:
+     * 'title%='.Selector::sanitize($request->string('q')).
+     *
+     * @param  string|int|float|bool|Stringable|list<string|int|float|bool|Stringable>  $value
+     *
+     * @throws SelectorException for an empty list, or a list holding something other than text or numbers
      */
-    public static function sanitize(string|Stringable $text): string
+    public static function sanitize(string|int|float|bool|Stringable|array $value): string
     {
-        return '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], (string) $text).'"';
+        return self::value($value, '');
     }
 
     /**
@@ -139,14 +144,14 @@ final class Selector
     private static function value(mixed $value, string $placeholder): string
     {
         if (! is_array($value)) {
-            return self::sanitize(self::text($value, $placeholder));
+            return self::quoted(self::text($value, $placeholder));
         }
 
         if ($value === []) {
             self::fail('empty', $placeholder);
         }
 
-        return implode('|', array_map(fn (mixed $item): string => self::sanitize(self::text($item, $placeholder)), $value));
+        return implode('|', array_map(fn (mixed $item): string => self::quoted(self::text($item, $placeholder)), $value));
     }
 
     private static function text(mixed $value, string $placeholder): string
@@ -159,8 +164,16 @@ final class Selector
         };
     }
 
+    private static function quoted(string $text): string
+    {
+        return '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $text).'"';
+    }
+
+    /** Refuses the call; a value given to sanitize() has no placeholder, so its messages name none. */
     private static function fail(string $reason, string $placeholder = ''): never
     {
-        throw new SelectorException(Value::string(__('lynx::selectors.bind.'.$reason, ['placeholder' => $placeholder])));
+        $group = $placeholder === '' && in_array($reason, ['empty', 'type'], true) ? 'sanitize' : 'bind';
+
+        throw new SelectorException(Value::string(__("lynx::selectors.{$group}.{$reason}", ['placeholder' => $placeholder])));
     }
 }

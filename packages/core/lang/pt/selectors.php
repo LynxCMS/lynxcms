@@ -41,6 +41,10 @@ return [
         'empty' => 'O marcador [:placeholder] recebeu uma lista vazia: dê-lhe pelo menos um valor.',
         'type' => 'O marcador [:placeholder] aceita texto, um número, um booleano ou uma lista deles.',
     ],
+    'sanitize' => [
+        'empty' => 'Selector::sanitize() recebeu uma lista vazia: dê-lhe pelo menos um valor.',
+        'type' => 'Selector::sanitize() aceita texto, um número, um booleano ou uma lista deles.',
+    ],
     'policy' => [
         'term' => '[:term] não é permitido neste seletor.',
         'field' => 'O campo [:field] não pode ser usado neste seletor.',

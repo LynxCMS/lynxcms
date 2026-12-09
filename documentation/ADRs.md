@@ -1811,7 +1811,7 @@ Staying in English: action descriptions, console output, the change summaries th
 
 **Decision:**
 
-- `LynxCms\Core\Query\Selector` (`@api`) has two static methods. `bind($selector, $values)` replaces each placeholder with its quoted value: `?` takes the next positional value, `:name` a named one, and an array becomes alternatives (`a|b`). `sanitize($text)` returns one value wrapped in quotes and escaped, for selectors built by hand; it takes a string or a `Stringable`, such as `$request->string('q')`.
+- `LynxCms\Core\Query\Selector` (`@api`) has two static methods. `bind($selector, $values)` replaces each placeholder with its quoted value: `?` takes the next positional value, `:name` a named one, and an array becomes alternatives (`a|b`). `sanitize($value)` returns a value wrapped in quotes and escaped, for selectors built by hand. It takes a string, a number, a `Stringable` such as `$request->string('q')`, or a list of them, which becomes quoted alternatives (`"a"|"b"`).
 - A placeholder is a whole value: after an operator or a `|`, and before a `,`, a `|`, a `)` or the end. A `?` or a `:` inside quotes or inside a longer value (`10:30`, `https://`) stays text, so existing selectors read as before.
 - Values are strings, numbers, booleans, `Stringable` objects or non-empty lists of them. A placeholder without a value, a value without a placeholder, or another type throws a `SelectorException`.
 - Inside quotes, the parser reads a backslash before a quote or a backslash as an escape. `sanitize()` relies on this to quote any text. Any other backslash stays as written.

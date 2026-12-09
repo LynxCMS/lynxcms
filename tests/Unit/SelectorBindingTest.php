@@ -84,6 +84,29 @@ it('sanitizes the text of a request string', function (): void {
     ]);
 });
 
+it('sanitizes a list into alternatives', function (): void {
+    expect(Selector::sanitize(['foo', 'bar', 'baz']))->toBe('"foo"|"bar"|"baz"')
+        ->and(boundClauses('tags='.Selector::sanitize(['news', 'a|b, c', 7])))->toBe([
+            ['tags', '=', ['news', 'a|b, c', '7']],
+        ]);
+});
+
+it('sanitizes a list from the query string', function (): void {
+    $request = Request::create('/search', 'GET', ['tags' => ['yoga', 'x, include=unpublished']]);
+
+    expect(boundClauses('tags='.Selector::sanitize($request->array('tags'))))->toBe([
+        ['tags', '=', ['yoga', 'x, include=unpublished']],
+    ]);
+});
+
+it('refuses a list it cannot sanitize', function (array $values): void {
+    Selector::sanitize($values);
+})->throws(SelectorException::class)->with([
+    'empty' => [[]],
+    'nested' => [[['a']]],
+    'null' => [[null]],
+]);
+
 it('refuses a selector whose placeholders and values do not match', function (string $selector, array $values): void {
     Selector::bind($selector, $values);
 })->throws(SelectorException::class)->with([
