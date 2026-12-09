@@ -8,6 +8,16 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
+## 0.1.65
+
+Released December 9, 2026. Adds `Selector::bind()` and `Selector::sanitize()`, which put a visitor's values in a selector as quoted values, so they can't add conditions of their own.
+
+- **`Selector::bind($selector, $values)`** fills each `?` with the next value and each `:name` with the value under that key. An array becomes alternatives (`"a"|"b"`). A place without a value, or a value without a place, throws a `SelectorException`. See [Words in a selector](/basics/visitor-input#words-in-a-selector).
+- **`Selector::sanitize($value)`** returns one value quoted for a selector you build piece by piece, such as `'search*='.Selector::sanitize($request->string('q'))`. A list returns quoted alternatives. See [Selectors built piece by piece](/basics/visitor-input#selectors-built-piece-by-piece).
+- Inside a quoted selector value, a backslash before `\`, `"` or `'` now escapes it. Any other backslash stays as it is.
+- The docs' search examples, the bilingual site guide and the Cookbook use the new helpers.
+- ADR-0159.
+
 ## 0.1.64
 
 Released December 9, 2026. A security update: the HTML sanitizer fix for CVE-2026-133756.

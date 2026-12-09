@@ -21,6 +21,10 @@ After `composer update`, Composer lists any Lynx package with database changes w
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
+## From 0.1.64 to 0.1.65
+
+No database changes. In a quoted selector value, `\\`, `\"` and `\'` are now escapes: `title="a\\b"` matches `a\b`. A selector that meant such a backslash literally needs a second one. Code that pastes a visitor's words into a selector can move to `Selector::bind()` or `Selector::sanitize()` (see [Values in a selector](/basics/visitor-input#values-in-a-selector)).
+
 ## From 0.1.63 to 0.1.64
 
 No database changes. Run `composer update "lynxcms/*" --with-all-dependencies` to get symfony/html-sanitizer 8.1.12, the security fix.
