@@ -110,10 +110,11 @@ The search page is a page like any other, created by the seeder at `/search/` (`
 ```blade
 {{-- resources/views/templates/search.blade.php, shortened --}}
 @php
+    use LynxCms\Core\Query\Selector;
+
     $query = request()->query('q');
     $query = is_string($query) ? trim(Str::limit($query, 100, '')) : '';
-    $words = trim(preg_replace('/["\\\\]+/', ' ', $query) ?? '');
-    $results = $words === '' ? null : lynx()->pages->find('search*="'.$words.'", limit=30');
+    $results = $query === '' ? null : lynx()->pages->find(Selector::bind('search*=?, limit=30', [$query]));
 @endphp
 <x-layout :page="$page" robots="noindex, follow">
     <form method="GET" action="{{ $page->url() }}" role="search">
@@ -132,7 +133,7 @@ The search page is a page like any other, created by the seeder at `/search/` (`
 </x-layout>
 ```
 
-- The visitor's words go inside the selector's quotes, so the view first removes double quotes, which would end the quoted value early, and backslashes. Never put a visitor's text into a selector without that step. `is_string()` comes first because a visitor can send an array (`?q[]=dams`), which `(string)` would turn into an error. [Visitor Input](/basics/visitor-input) covers the rest.
+- `Selector::bind()` puts the visitor's words in the selector's `?` as one quoted value, so commas, pipes and quotes in them can't add conditions. Never write a visitor's text into a selector yourself. `is_string()` comes first because a visitor can send an array (`?q[]=dams`), which `(string)` would turn into an error. [Visitor Input](/basics/visitor-input) covers the rest.
 - Search reads the visitor's language: French visitors search the French texts, and pages fall back to English where French is missing.
 - Words match as the start of a word, in any order, ignoring case and accents: *barr* finds *barrage*, and *montreal* finds *Montréal*.
 - `trans_choice()` picks the sentence for the number of results from `lang/en/site.php` and `lang/fr/site.php`.

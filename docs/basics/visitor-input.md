@@ -12,7 +12,7 @@ Any input coming from an HTTP request, such as query parameters (`/courses?categ
 
 | Layer | Handled automatically by Lynx / Laravel | Required in your application code |
 | :--- | :--- | :--- |
-| **Database queries** | Selector values are compiled to bound SQL parameters—input cannot execute arbitrary SQL. | Validate input before interpolating into selector strings so visitors cannot inject extra selector clauses (e.g., `, include=unpublished`). |
+| **Database queries** | Selector values are compiled to bound SQL parameters—input cannot execute arbitrary SQL. | Put visitor values into selectors with `Selector::bind()`, so they cannot add clauses of their own (such as `, include=unpublished`). |
 | **Forms** | `lynxcms/forms` validates field types, required rules, file MIME/extensions, spam checks, and rate limits (5 submissions / 10 min). | Add domain-specific Laravel validation rules where needed. |
 | **Rich text** | HTML fields are sanitized on every write (admin, code, import, or MCP/AI agent) to strip scripts, styles, and unsafe URIs. | None for standard HTML fields. |
 | **Uploads** | Image and file fields reject executable extensions (`.php`, `.html`, `.svg`, etc.). | None for standard file fields. |
@@ -114,21 +114,23 @@ Each rule fits one kind of value:
 | A number | `integer`, `min:0` | Whole numbers. `numeric` takes decimals. |
 | A date | `date_format:Y-m-d` | Dates such as `2026-03-01`. |
 
-`valid()` also returns query values that have no rule, such as `?utm_source=`, so build the selector from the keys you listed only, as the example does. A filter that fails its rule is left out, and the visitor sees the list without it. A single value can be checked without the validator, as [Reading the query string](#reading-the-query-string) shows. Words typed into a search box can't be checked against rules like these; quote them instead ([Words in a selector](#words-in-a-selector)). [Filters and pagination](/basics/selectors#filters-and-pagination) adds paging, and the [training site guide](/guides/training-site/front-end#the-catalog) has a complete catalog built this way.
+`valid()` also returns query values that have no rule, such as `?utm_source=`, so build the selector from the keys you listed only, as the example does. A filter that fails its rule is left out, and the visitor sees the list without it. A single value can be checked without the validator, as [Reading the query string](#reading-the-query-string) shows. Words typed into a search box can't be checked against rules like these; bind them instead ([Words in a selector](#words-in-a-selector)). [Filters and pagination](/basics/selectors#filters-and-pagination) adds paging, and the [training site guide](/guides/training-site/front-end#the-catalog) has a complete catalog built this way.
 
 ### Words in a selector
 
-Search words can't be checked against a list. Make them safe to quote instead: limit their length, remove double quotes, which would end the quoted value early, and put them inside double quotes. Inside double quotes, commas, pipes and single quotes are plain text. This code goes where the search page gets its data, such as a view composer like the one above:
+Search words can't be checked against a list. Bind them instead: `Selector::bind()` puts each value in the selector's place for it, a `?`, as one quoted value. Commas, pipes and quotes in the words stay text, so they can't add conditions. This code goes where the search page gets its data, such as a view composer like the one above:
 
 ```php
 use Illuminate\Support\Str;
+use LynxCms\Core\Query\Selector;
 
 $query = request()->query('q');
 $query = is_string($query) ? trim(Str::limit($query, 100, '')) : '';
-$words = trim(str_replace('"', ' ', $query));
 
-$results = $words === '' ? null : lynx()->pages->find('search*="'.$words.'", limit=30');
+$results = $query === '' ? null : lynx()->pages->find(Selector::bind('search*=?, limit=30', [$query]));
 ```
+
+A named place (`:words`) takes a value by its key, and an array becomes a list of alternatives: `Selector::bind('category=:categories', ['categories' => ['yoga', 'pilates']])` finds pages in either. `Selector::quote($text)` quotes one value, for selectors you build piece by piece.
 
 `is_string()` comes first because a visitor can send an array (`?q[]=dams`), and turning an array into text with `(string)` stops the page with an error. `limit=30` keeps a short word from listing the whole site. [Finding Pages](/basics/selectors#searching-text) explains how `search*=` matches words.
 

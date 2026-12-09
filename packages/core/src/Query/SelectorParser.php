@@ -12,7 +12,8 @@ use LynxCms\Core\Support\Value;
  *   template=course, price<300, title%=Delivery, sort=-title, limit=10
  *
  * Clauses are separated by commas; "|" separates alternative values (OR); values may be quoted
- * with " or ' to include commas or pipes. Parenthesised groups are OR alternatives (ADR-0110):
+ * with " or ' to include commas or pipes. Inside quotes, a backslash before a quote or a backslash
+ * makes it plain text (ADR-0159), which is how Selector::quote() writes any value. Parenthesised groups are OR alternatives (ADR-0110):
  * "(price<20), (price>70)" matches either, and "cost=(…), cost=(…)" names a set of them.
  *
  * @internal
@@ -24,6 +25,9 @@ final class SelectorParser
 
     /** A part that opens a named group: "cost=(". */
     private const string NAMED_GROUP = '/^\s*([a-z_][a-z0-9_]*)\s*=\s*\(/i';
+
+    /** What a backslash inside quotes turns into plain text. */
+    private const array ESCAPABLE = ['\\', '"', "'"];
 
     /**
      * The selector's clauses. A selector with OR groups needs parseSelector(), which keeps them.
@@ -151,7 +155,9 @@ final class SelectorParser
         for ($i = 0; $i < $length; $i++) {
             $char = $raw[$i];
 
-            if ($quote !== null) {
+            if ($quote !== null && $this->escapes($raw, $i)) {
+                $current .= $raw[++$i];
+            } elseif ($quote !== null) {
                 if ($char === $quote) {
                     $quote = null;
                 } else {
@@ -185,7 +191,18 @@ final class SelectorParser
         $quote = null;
         $depth = 0;
 
-        foreach (mb_str_split($selector) as $char) {
+        $chars = mb_str_split($selector);
+        $count = count($chars);
+
+        for ($i = 0; $i < $count; $i++) {
+            $char = $chars[$i];
+
+            if ($quote !== null && $char === '\\' && in_array($chars[$i + 1] ?? '', self::ESCAPABLE, true)) {
+                $current .= $char.$chars[++$i];
+
+                continue;
+            }
+
             if ($quote !== null) {
                 $quote = $char === $quote ? null : $quote;
             } elseif ($char === '"' || $char === "'") {
@@ -213,5 +230,11 @@ final class SelectorParser
     private function opensGroup(string $current): bool
     {
         return trim($current) === '' || preg_match(self::NAMED_GROUP, $current.'(') === 1;
+    }
+
+    /** Whether the backslash at $i, inside quotes, escapes the character after it. */
+    private function escapes(string $raw, int $i): bool
+    {
+        return $raw[$i] === '\\' && in_array($raw[$i + 1] ?? '', self::ESCAPABLE, true);
     }
 }

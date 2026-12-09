@@ -1803,3 +1803,19 @@ Staying in English: action descriptions, console output, the change summaries th
 
 **Consequences:** Every Lynx site can get database backups by installing one module, and other modules ask for one through a contract without depending on it. A backup holds password hashes and two-factor secrets, so it is guarded like a superuser action. PostgreSQL hosts need `pg_dump`, which `lynx:doctor` checks. The module covers only the drivers Lynx supports (SQLite and PostgreSQL) and names no other. SQLite needs none by default, at the cost of a small dumper and restore Lynx maintains itself.
 
+## ADR-0159: Values go into selectors through Selector::bind()
+
+**Status:** Accepted.
+
+**Context:** Selectors are strings. Code that writes a visitor's text into one (`'title%='.$words`) lets that text add terms: `x, include=unpublished` reaches pages the visitor should not see, and a comma or a pipe in a search changes what it means. The SQL stays safe (values are always bound there), but the selector does not. The docs told readers to strip the characters themselves. Placeholders in `find()` were the first idea, but `find()`'s second argument is already `$with`, and six other `@api` methods take selectors.
+
+**Decision:**
+
+- `LynxCms\Core\Query\Selector` (`@api`) has two static methods. `bind($selector, $values)` replaces each placeholder with its quoted value: `?` takes the next positional value, `:name` a named one, and an array becomes alternatives (`a|b`). `quote($text)` quotes one value for selectors built by hand.
+- A placeholder is a whole value: after an operator or a `|`, and before a `,`, a `|`, a `)` or the end. A `?` or a `:` inside quotes or inside a longer value (`10:30`, `https://`) stays text, so existing selectors read as before.
+- Values are strings, numbers, booleans, `Stringable` objects or non-empty lists of them. A placeholder without a value, a value without a placeholder, or another type throws a `SelectorException`.
+- Inside quotes, the parser reads a backslash before a quote or a backslash as an escape. `quote()` relies on this to quote any text. Any other backslash stays as written.
+- No method signature changes. Every method that takes a selector takes a bound one.
+
+**Consequences:** Text from visitors, APIs and models can go into any selector without stripping characters. A quoted value that held `\"` or `\\` now reads as `"` or `\`. No Lynx code, test or doc wrote one. Writing values in by concatenation still works, and the docs teach `bind()` instead. `SelectorPolicy` still decides what a visitor's selector may reach.
+

@@ -34,6 +34,13 @@ return [
     'subfield_list' => 'O subcampo [:field] contém uma lista: use = ou !=.',
     'no_subfield' => 'O campo [:field] não tem o subcampo [:subfield].',
     'search' => 'Pesquise o índice com search*="palavras".',
+    'bind' => [
+        'count' => 'O seletor tem um número de marcadores ? diferente do número de valores por posição.',
+        'missing' => 'Não foi dado valor para o marcador [:placeholder].',
+        'unused' => 'O valor [:placeholder] não tem marcador no seletor.',
+        'empty' => 'O marcador [:placeholder] recebeu uma lista vazia: dê-lhe pelo menos um valor.',
+        'type' => 'O marcador [:placeholder] aceita texto, um número, um booleano ou uma lista deles.',
+    ],
     'policy' => [
         'term' => '[:term] não é permitido neste seletor.',
         'field' => 'O campo [:field] não pode ser usado neste seletor.',

@@ -34,6 +34,13 @@ return [
     'subfield_list' => 'Subfield [:field] holds a list: use = or !=.',
     'no_subfield' => 'Field [:field] has no subfield [:subfield].',
     'search' => 'Search the index with search*="words".',
+    'bind' => [
+        'count' => 'The selector has a different number of ? placeholders than positional values.',
+        'missing' => 'No value given for the placeholder [:placeholder].',
+        'unused' => 'The value [:placeholder] has no placeholder in the selector.',
+        'empty' => 'The placeholder [:placeholder] got an empty list: give it at least one value.',
+        'type' => 'The placeholder [:placeholder] takes text, a number, a boolean or a list of them.',
+    ],
     'policy' => [
         'term' => '[:term] is not allowed in this selector.',
         'field' => 'Field [:field] cannot be used in this selector.',
