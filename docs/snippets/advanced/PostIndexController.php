@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use LynxCms\Core\Query\Selector;
 
 // #region controller
 final class PostIndexController
@@ -28,9 +29,8 @@ final class PostIndexController
         $clauses = ['template=post', 'sort='.self::SORTS[$filters['sort'] ?? 'newest']];
 
         if (($filters['q'] ?? '') !== '') {
-            // Quotes, commas and pipes have a meaning in selectors: keep only the words.
-            $words = trim((string) preg_replace('/["\',|]+/', ' ', $filters['q']));
-            $clauses[] = 'search*="'.$words.'"';
+            // Bound, the words stay one value: their commas and quotes can't add conditions.
+            $clauses[] = Selector::bind('search*=?', [$filters['q']]);
         }
 
         $clauses[] = 'start='.(($page - 1) * self::PER_PAGE);

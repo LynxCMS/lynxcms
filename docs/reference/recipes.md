@@ -30,6 +30,10 @@ Each card lists common tasks, and each task links to the section of the docs tha
 - [Search the text of pages](/basics/selectors#searching-text)
 - [Build filters and pagination from the query string](/basics/selectors#filters-and-pagination)
 - [Put a visitor's input in a selector safely](/basics/visitor-input#values-in-a-selector)
+- [Search pages for the words a visitor typed](/basics/visitor-input#words-in-a-selector)
+- [Bind values into a selector with `Selector::bind()`](/basics/selectors#selectors-from-visitors)
+- [Write one visitor value into a selector with `Selector::sanitize()`](/basics/visitor-input#selectors-built-piece-by-piece)
+- [Filter by several values a visitor ticked](/basics/visitor-input#several-values-from-one-field)
 - [Sort a large site by a translatable field](/basics/selectors#sorting-by-a-translatable-field)
 - [See the SQL a selector runs](/basics/selectors#debugging)
 

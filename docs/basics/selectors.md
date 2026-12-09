@@ -245,7 +245,15 @@ lynx()->pages->find(
 
 `SelectorPolicy::forVisitors()` refuses `include`, `join`, `status`, and the `has_` terms, so the selector only finds published pages. It refuses any field you didn't name, in a condition, in `sort`, or through a page reference (`author.email`). This matters even for fields no template prints: `notes^=a`, then `notes^=b`, would read a value one letter at a time from whether a page is found. It also caps the work a selector asks for: 10 conditions, 20 values, and `start=1000` by default. Add `search` to the list to allow `search*=`. A refused selector throws a `SelectorException`, which your controller can turn into a 422 response.
 
-The usual case is different: your selector, with a visitor's words in it. Never paste those words in as they come, as in `"template=post, title%={$request->q}"`: a visitor could add conditions of their own, such as `include=unpublished` or `status=unpublished` to list unpublished pages. Check them against what you expect (a known category name, digits for an id) before they go in. For free text, remove double quotes and put the text inside double quotes: inside them, commas, pipes and single quotes are plain text. [Visitor Input](/basics/visitor-input#words-in-a-selector) shows the whole step.
+The usual case is different: your selector, with a visitor's words in it. Never paste those words in as they come, as in `"template=post, title%={$request->q}"`: a visitor could add conditions of their own, such as `include=unpublished` or `status=unpublished` to list unpublished pages. Bind them with `Selector::bind()`, which puts each value in its place as one quoted value:
+
+```php
+use LynxCms\Core\Query\Selector;
+
+lynx()->pages->find(Selector::bind('template=post, title%=?, limit=20', [$request->string('q')]));
+```
+
+`?` takes the next value from the list, and `:name` takes the value with that key. An array becomes alternatives, as `a|b` does. A `?` or a `:` inside quotes or inside a longer value, such as `10:30`, stays text. A place without a value, or a value without a place, throws a `SelectorException`. [Visitor Input](/basics/visitor-input#words-in-a-selector) shows a search page that uses it.
 
 ## Filters and pagination
 
