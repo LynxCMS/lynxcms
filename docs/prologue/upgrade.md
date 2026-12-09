@@ -21,6 +21,10 @@ After `composer update`, Composer lists any Lynx package with database changes w
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
+## From 0.1.63 to 0.1.64
+
+No database changes. Run `composer update "lynxcms/*" --with-all-dependencies` to get symfony/html-sanitizer 8.1.12, the security fix.
+
 ## From 0.1.62 to 0.1.63
 
 Insights adds a column, so sites with Insights run `php artisan lynx:migrate`.

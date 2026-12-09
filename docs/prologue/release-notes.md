@@ -8,6 +8,13 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
+## 0.1.64
+
+Released December 9, 2026. A security update: the HTML sanitizer fix for CVE-2026-133756.
+
+- Lynx requires symfony/html-sanitizer 8.1.12 or later. Earlier versions let a `<meta http-equiv="refresh">` URL through when a vertical tab or a Unicode space came before it. Lynx cleans the HTML of textarea fields with it on every save.
+- Laravel Fortify 1.44 in the monorepo. Apps keep `^1.43`.
+
 ## 0.1.63
 
 Released December 8, 2026. Adds Backups, a module that backs up the database every day and before risky changes, the Insights Agent, and a bar that shows unsaved changes on every edit screen. One `@api` constructor changed (see Other changes).
