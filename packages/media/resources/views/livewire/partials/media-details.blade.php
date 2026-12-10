@@ -5,7 +5,7 @@
         <x-lynx-admin::ui.button variant="outline" size="xs" type="button" wire:click="$set('editing', null)">{{ __('lynx-media::admin.close') }}</x-lynx-admin::ui.button>
     </div>
     @if ($isImages)
-        <div class="grid gap-1">
+        <div class="grid content-start gap-1">
             <p class="text-sm font-medium">{{ __('lynx-media::admin.focus') }}</p>
             <p class="text-muted-foreground text-xs">{{ __('lynx-media::admin.focus_help') }}</p>
             <div class="relative cursor-crosshair overflow-hidden rounded-md"
