@@ -30,7 +30,7 @@ return [
     'library' => [
         'folder' => 'La carpeta de la biblioteca no existe.',
         'file' => 'La biblioteca no tiene ese archivo.',
-        'page_file' => 'Este archivo pertenece a una página. Cambia sus detalles en esa página.',
+        'page_file' => 'Este archivo pertenece a una página. Cambia sus detalles en esa página. Aquí solo puedes moverlo a otra carpeta.',
         'used' => 'El archivo se usa en estas páginas: :pages. Eliminarlo las deja sin él. Confirma con confirm_used.',
         'used_hidden' => 'El archivo se usa en páginas que no puedes ver.',
         'folder_name' => 'Ya existe aquí una carpeta llamada [:name].',

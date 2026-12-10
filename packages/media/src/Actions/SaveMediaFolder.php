@@ -50,7 +50,7 @@ final class SaveMediaFolder extends Action
         return [
             'id' => $schema->integer()->description('The folder to rename or move. Leave it out to add a folder.'),
             'name' => $schema->string()->description('The folder\'s name, unique among the folders beside it.')->required(),
-            'parent' => $schema->integer()->description('The folder to put it in. Leave it out for the top of the library.'),
+            'parent' => $schema->integer()->description('The folder to put it in. Leave it out for the Main library, the top level.'),
         ];
     }
 

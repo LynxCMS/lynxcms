@@ -30,7 +30,7 @@ return [
     'library' => [
         'folder' => 'A pasta da biblioteca não existe.',
         'file' => 'A biblioteca não tem esse ficheiro.',
-        'page_file' => 'Este ficheiro pertence a uma página. Altere os detalhes nessa página.',
+        'page_file' => 'Este ficheiro pertence a uma página. Altere os detalhes nessa página. Aqui só o pode mudar de pasta.',
         'used' => 'O ficheiro é usado nestas páginas: :pages. Eliminá-lo deixa-as sem ele. Confirme com confirm_used.',
         'used_hidden' => 'O ficheiro é usado em páginas que não pode ver.',
         'folder_name' => 'Já existe aqui uma pasta com o nome [:name].',

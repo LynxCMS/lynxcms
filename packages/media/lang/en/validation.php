@@ -30,7 +30,7 @@ return [
     'library' => [
         'folder' => 'The library folder does not exist.',
         'file' => 'The library has no such file.',
-        'page_file' => 'This file belongs to a page. Change its details on that page.',
+        'page_file' => 'This file belongs to a page. Change its details on that page. Here you can only move it to another folder.',
         'used' => 'The file is used on these pages: :pages. Deleting it leaves them without it. Confirm with confirm_used.',
         'used_hidden' => 'The file is used on pages you cannot view.',
         'folder_name' => 'A folder named [:name] already exists here.',

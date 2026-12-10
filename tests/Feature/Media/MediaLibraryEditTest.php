@@ -97,6 +97,27 @@ it('refuses a page file, a missing file, a missing folder and a focus outside th
         ->and(fn (): ActionResult => lynx()->run(UpdateMedia::class, ['id' => $this->file['id'], 'focus' => ['x' => 120, 'y' => 0]]))->toThrow(ValidationException::class);
 });
 
+it('moves a page file into a folder and keeps its other details on the page', function (): void {
+    $pageFile = useOnPage($this->alphaId, pageUpload($this->alphaId));
+    $folder = lynx()->run(SaveMediaFolder::class, ['name' => 'Courses'])->value['id'];
+
+    lynx()->run(UpdateMedia::class, ['id' => $pageFile, 'folder' => $folder]);
+
+    expect(DB::table(MediaTables::MEDIA)->where('id', $pageFile)->value('folder_id'))->toBe($folder)
+        ->and(fn (): ActionResult => lynx()->run(UpdateMedia::class, ['id' => $pageFile, 'folder' => null, 'alt' => ['default' => 'x']]))->toThrow(ValidationException::class);
+
+    lynx()->run(SavePage::class, ['id' => $this->alphaId, 'values' => ['title' => 'Alpha again']]);
+
+    expect(DB::table(MediaTables::MEDIA)->where('id', $pageFile)->value('folder_id'))->toBe($folder);
+});
+
+it('refuses to move a page file for a user who cannot view its page', function (): void {
+    $pageFile = useOnPage($this->alphaId, pageUpload($this->alphaId));
+    $editor = mediaActor(8, ['media.view' => [], 'media.manage' => [], 'pages.view' => ['branches' => [$this->betaId]]]);
+
+    expect(fn (): mixed => lynx()->actingAs($editor, fn (): ActionResult => lynx()->run(UpdateMedia::class, ['id' => $pageFile, 'folder' => null])))->toThrow(ValidationException::class);
+});
+
 it('changes nothing on a dry run or a rollback of an update', function (): void {
     lynx()->run(UpdateMedia::class, ['id' => $this->file['id'], 'alt' => ['default' => 'Harbor']], dryRun: true);
     lynx()->hook(UpdateMedia::class)->after(fn (): never => throw new ActionHalted('No.'));

@@ -78,7 +78,7 @@ final class StoreMedia extends Action
         return [
             'page' => $schema->string()->description('Id, default-language path or name of the page. Leave it out to store the file in the media library.'),
             'field' => $schema->string()->description('Name of an images or files field of the page\'s template. Required with page.'),
-            'folder' => $schema->integer()->description('For a library file: the id of the library folder to put it in. Leave it out for the top folder.'),
+            'folder' => $schema->integer()->description('For a library file: the id of the library folder to put it in. Leave it out for the Main library, the top level.'),
             'url' => $schema->string()->description('Download the file from this URL, on a public web server (http or https).'),
             'base64' => $schema->string()->description('Or the file\'s content, base64 encoded.'),
             'filename' => $schema->string()->description('Name to store it under, e.g. "poster.jpg". Defaults to the URL\'s name.'),

@@ -253,13 +253,15 @@ $file = lynx()->run(StoreMedia::class, [
 ])->value;
 ```
 
+Without a `folder`, the file goes in the **Main library**, the library's top level, where every folder starts. Files uploaded for pages start there too.
+
 The result holds the row's `id` and the stored `file`, such as `library/12/logo.png`. An image follows an images field's rules and any other file a files field's. `library.max_kb` in `config/lynx-media.php` caps their size.
 
 These actions manage the library. Each is also a tool of the MCP server and the AI agent:
 
 | Action | Does |
 | --- | --- |
-| `media.update` | Changes a library file's alt text and description per language, its tags, focus point, Decorative switch and folder. A file uploaded for a page keeps these on the page. |
+| `media.update` | Changes a library file's alt text and description per language, its tags, focus point, Decorative switch and folder. A file uploaded for a page can only change folder: its other details stay on the page. |
 | `media.delete` | Deletes a file, its image sizes and its row. A file pages use is refused with a list of those pages until `confirm_used` is true, and always when one of them is a page the user can't view. |
 | `media.folders.save` | Adds a folder, or renames or moves one. Folders nest, and two folders beside each other can't share a name. |
 | `media.folders.delete` | Deletes an empty folder. |

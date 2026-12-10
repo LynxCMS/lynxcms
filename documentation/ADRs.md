@@ -1910,6 +1910,8 @@ Staying in English: action descriptions, console output, the change summaries th
 - The usage index is synced inside the action's transaction by hooks after `pages.save` (which drafts, duplicates, translations, revision restores and imports run), `pages.purge_orphans` and `fields.make_translatable`. A sync reads every media value the page holds, orphaned values included (rule 6), adds the missing row of each public file it finds, and brings the page's usages in line. Foreign keys remove usages with their page, field or language, and set `home_page_id` to null when the uploading page is deleted for good.
 - A field made private takes its files' rows and usages with it; a field made public adds them back.
 - `lynx:media:backfill` syncs every page in chunks.
+- The library's top level is the **Main library**: files with no folder (`folder_id` null) are in it, and top-level folders sit inside it. It is a name in the admin's language files, not a folder row, so it always exists and can't be renamed or deleted.
+- A file uploaded for a page can be moved into a folder with `media.update`. Its other details stay on the page. A sync never changes a row's folder.
 - The check on save stays the one `StoredFileCheck` makes: a file of the page's own folder. PR 4 of the plan lets it accept library files an actor may view.
 
 **Consequences:** No stored value changes for the library. A save of a page with media fields reads its item rows once more. A file whose path changed outside Lynx loses its row's usages until a sync finds it again.
