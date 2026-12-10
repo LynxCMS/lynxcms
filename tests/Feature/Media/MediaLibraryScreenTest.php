@@ -15,6 +15,7 @@ use LynxCms\Media\Actions\SaveMediaFolder;
 use LynxCms\Media\Actions\StoreMedia;
 use LynxCms\Media\Actions\UpdateMedia;
 use LynxCms\Media\Admin\Livewire\MediaLibrary;
+use LynxCms\Media\Images\ImageLimits;
 use LynxCms\Media\MediaTables;
 
 /**
@@ -88,6 +89,13 @@ it('uploads files into the open folder', function (): void {
         ->assertHasNoErrors()->assertDispatched('close-dialog-media-upload');
 
     expect(DB::table(MediaTables::MEDIA)->where('folder_id', $press)->value('name'))->toBe('logo.jpg');
+});
+
+it('scales large images down in the browser before uploading them', function (): void {
+    Livewire::test(MediaLibrary::class)
+        ->assertSeeHtml('data-shrink-max-width="'.ImageLimits::DEFAULT_MAX_SIDE.'"')
+        ->assertSeeHtml('data-shrink-max-height="'.ImageLimits::DEFAULT_MAX_SIDE.'"')
+        ->assertSeeHtml('data-shrink-quality="'.ImageLimits::quality().'"');
 });
 
 it('keeps the upload dialog open to show a refused file', function (): void {

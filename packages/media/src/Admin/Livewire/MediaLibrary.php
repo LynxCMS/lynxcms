@@ -19,6 +19,7 @@ use LynxCms\Media\Admin\LibraryFile;
 use LynxCms\Media\Admin\Livewire\Concerns\ManagesFolders;
 use LynxCms\Media\Fields\FilesType;
 use LynxCms\Media\Fields\ImagesType;
+use LynxCms\Media\Images\ImageLimits;
 use LynxCms\Media\Library\AltTexts;
 use LynxCms\Media\Library\LibraryFilter;
 use LynxCms\Media\Library\LibraryFolders;
@@ -155,6 +156,7 @@ final class MediaLibrary extends Component
             'canUpload' => $access->allows('media.upload'),
             'canManage' => $access->allows('media.manage'),
             'accept' => $this->accept(),
+            'shrink' => $this->shrink(),
         ]);
     }
 
@@ -182,6 +184,19 @@ final class MediaLibrary extends Component
     }
 
     /** The extensions an images or a files field takes by default, for the file picker. */
+    /**
+     * Library images are kept at an images field's default maximum: larger JPEG, PNG and WebP files
+     * are scaled down in the browser first, so a phone's photo fits lynx-media.library.max_kb.
+     *
+     * @return array{maxWidth: int, maxHeight: int, quality: int}
+     */
+    private function shrink(): array
+    {
+        [$maxWidth, $maxHeight] = ImageLimits::maxSides([]);
+
+        return ['maxWidth' => $maxWidth, 'maxHeight' => $maxHeight, 'quality' => ImageLimits::quality()];
+    }
+
     private function accept(): string
     {
         $extensions = array_unique([...app(ImagesType::class)->extensions([]), ...app(FilesType::class)->extensions([])]);
