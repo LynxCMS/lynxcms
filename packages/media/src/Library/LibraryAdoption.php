@@ -63,6 +63,8 @@ final readonly class LibraryAdoption
         foreach ($details['texts'] as $languageId => $text) {
             DB::table(MediaTables::TEXTS)->insert(['media_id' => $mediaId, 'language_id' => $languageId] + $text);
         }
+
+        app(LibraryFallback::class)->forget();
     }
 
     /**
