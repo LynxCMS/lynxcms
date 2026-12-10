@@ -7,6 +7,7 @@ return [
     'type' => 'Os ficheiros do tipo [:type] não são permitidos aqui. Permitidos: :types.',
     'not_media' => 'Este ficheiro não é uma imagem, um vídeo nem um áudio.',
     'content' => 'O conteúdo do ficheiro é de um tipo não permitido, como uma página web.',
+    'private_library' => '{1} Este campo contém um ficheiro da biblioteca. Retire-o das páginas do campo antes de o tornar privado.|[2,*] Este campo contém :count ficheiros da biblioteca. Retire-os das páginas do campo antes de o tornar privado.',
     'too_large' => 'O ficheiro é maior do que este campo permite.',
     'field' => 'O modelo [:template] não tem um campo de imagens ou ficheiros [:field].',
     'source' => 'Indique um url, ou conteúdo em base64 com um nome de ficheiro (filename).',
