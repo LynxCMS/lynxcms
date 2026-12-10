@@ -26,7 +26,7 @@ A role is a set of **grants**. A grant is a permission, optionally limited to so
 | `agent.use` | Use the built-in agent and approve its plans. |
 | `system.manage` | Change system pages. |
 | `menus.manage` | Manage menus (with `lynxcms/menus`). |
-| `media.view` | See the media library's files (with `lynxcms/media`). A file uploaded for a page shows only to users who may view that page. |
+| `media.view` | See the media library's files (with `lynxcms/media`) and choose them in media fields. A file uploaded for a page shows only to users who may view that page. |
 | `media.upload` | Upload files to the media library. Needs `media.view`. |
 | `media.manage` | Change library files' details and folders. Needs `media.view`. |
 | `media.delete` | Delete files from the media library. Needs `media.view`. |

@@ -272,6 +272,29 @@ These actions manage the library. Each is also a tool of the MCP server and the 
 
 The `media.*` permissions decide who sees and changes the library. See [Permissions](/admin/permissions).
 
+### Choosing files from the library
+
+Each upload zone of an images or files field has a **Choose from library** button. It lists the files the editor may see that the field takes: images for an images field, and the field's extensions for a files field. The editor selects files, up to the field's `max_files`, and adds them. In a field with a file per language, a chosen file takes the open tab's language. Private fields have no button, as library files are public.
+
+A page that uses a library file reads its alt text, description, tags, focus point and Decorative switch from its own value first, then from the library. Alt text and description fall back per language, along the language's [fallback chain](/basics/languages#fallback). Changing a library file's alt text changes it on every page that has none of its own, and a page's own text is never overwritten.
+
+The focus point works the same way. The editor shows the library's focus point until the editor clicks the image, which sets the page's own, as each page crops the image for its own template. **Use the library's focus point** goes back to it. From code, `'focus' => null` in the file's values clears the page's own.
+
+Choosing a file that was uploaded for another page makes it a library file. Its details are copied to the library once, and the page it was uploaded for keeps its own. Duplicating a page keeps using the same library files.
+
+From code, an MCP client or the agent, a page's value names a library file by the `file` that `media.store` returned:
+
+```php
+use LynxCms\Core\Actions\Pages\SavePage;
+
+lynx()->run(SavePage::class, [
+    'id' => $page->id,
+    'values' => ['gallery' => [['values' => ['file' => 'library/12/logo.png']]]],
+]);
+```
+
+`pages.save` reads the file's size, type and dimensions from the library. It refuses a library file without `media.view`, and another page's file without `pages.view` on that page. A file the page already holds is kept, whoever saves it.
+
 Sites that saved files before updating run `php artisan lynx:media:backfill` once. It adds a row for every file pages use and records where each one is used. It then queues a thumbnail for each image, so a queue worker makes them before the Media screen first needs them. Images uploaded to the library get their thumbnail when they are uploaded.
 
 ## Cleaning up
