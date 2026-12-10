@@ -20,6 +20,10 @@ Images get alt text and a Decorative switch, and images and files fields can giv
 - **Media library data** (ADR-0161 to ADR-0163, ADR-0165). Files have rows in new `lynx_media` tables, with where each one is used, kept current as pages save. `media.store` without a page uploads to the library, and `media.update`, `media.delete`, `media.folders.save` and `media.folders.delete` manage it, under the new `media.view`, `media.upload`, `media.manage` and `media.delete` permissions. A deleted page's files now stay in the library instead of being deleted with it. Run `php artisan migrate`, then `php artisan lynx:media:backfill` once. See [Media library](/basics/images-and-files#media-library). The admin's **Media** screen lists the library, with folders, search, filters, uploads and each file's details (`g` then `l`).
 - **Language tabs** in the admin name each language in the language the editor reads the admin in, such as "Inglês" for English to a Portuguese editor, unless the language has a `label` (ADR-0164). The line superusers see under a field's label shows its kind in the admin's language, with the type name on hover.
 
+### Breaking changes
+
+- The constructor of `StoreMedia` takes one more argument, and its second one is now an `UploadReader`. Laravel's container builds it as before; code that builds one with `new` resolves it with `app()` instead.
+
 ## 0.1.65
 
 Released December 9, 2026. Adds `Selector::bind()` and `Selector::sanitize()`, which put a visitor's values in a selector as quoted values, so they can't add conditions of their own.
