@@ -1897,3 +1897,22 @@ Staying in English: action descriptions, console output, the change summaries th
 
 **Consequences:** An English editor now reads "Portuguese" where the tab read "Português". An owner who wants a fixed text, such as the endonym or "PT", sets `label`. Tests that compare tab labels set the editor's locale or a label.
 
+## ADR-0165: Library rows are found by their file's path
+
+**Status:** Accepted. Amends ADR-0161 before it was built.
+
+**Context:** ADR-0161 gave values a `media` key with the row's id. Existing sites would then need `lynx:media:backfill` to write that key into every stored media value, drafts and trashed pages included, outside `pages.save` and its revisions. Values already hold the file's path (`42/photo-x.jpg`), which never changes: renaming or moving a page keeps its id, and a library file's path holds its row's id (`library/7/photo.jpg`). ADR-0161 also had `media.store` add a row for every upload, so a file an editor uploaded and removed before saving would never be pruned.
+
+**Decision:**
+
+- `lynx_media` is unique by disk and path. Values keep their `file` and gain no `media` key; the path finds the row.
+- `media.store` adds a row when it stores a library file. A page's upload gets its row at the first save that keeps it, so `media.prune` still deletes uploads never saved.
+- The usage index is synced inside the action's transaction by hooks after `pages.save` (which drafts, duplicates, translations, revision restores and imports run), `pages.purge_orphans` and `fields.make_translatable`. A sync reads every media value the page holds, orphaned values included (rule 6), adds the missing row of each public file it finds, and brings the page's usages in line. Foreign keys remove usages with their page, field or language, and set `home_page_id` to null when the uploading page is deleted for good.
+- A field made private takes its files' rows and usages with it; a field made public adds them back.
+- `lynx:media:backfill` syncs every page in chunks.
+- The library's top level is the **Main library**: files with no folder (`folder_id` null) are in it, and top-level folders sit inside it. It is a name in the admin's language files, not a folder row, so it always exists and can't be renamed or deleted.
+- A file uploaded for a page can be moved into a folder with `media.update`. Its other details stay on the page. A sync never changes a row's folder.
+- The check on save stays the one `StoredFileCheck` makes: a file of the page's own folder. PR 4 of the plan lets it accept library files an actor may view.
+
+**Consequences:** No stored value changes for the library. A save of a page with media fields reads its item rows once more. A file whose path changed outside Lynx loses its row's usages until a sync finds it again.
+

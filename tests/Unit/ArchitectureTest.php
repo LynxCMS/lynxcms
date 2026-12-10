@@ -35,6 +35,7 @@ use LynxCms\Insights\Insight;
 use LynxCms\Insights\InsightSourceRegistry;
 use LynxCms\Insights\InsightText;
 use LynxCms\Insights\PageBasis;
+use LynxCms\Media\DeleteMediaFolders;
 use LynxCms\Media\Fields\StoredFileCheck;
 use LynxCms\Media\MovePrivateMedia;
 use LynxCms\Media\Remote\MediaReferences;
@@ -157,6 +158,10 @@ arch('only actions write page data')
         MovePrivateMedia::class,
         // Reads which files pages' media values name, for lynx:media:pull.
         MediaReferences::class,
+        // The library's rows and usages, kept in step inside the actions that change media values (ADR-0165).
+        'LynxCms\Media\Library',
+        // Only reads: which files of a deleted page's folder the library keeps.
+        DeleteMediaFolders::class,
         // Only defers writing and deleting the admin's logo files until the action commits.
         SaveBranding::class,
         // Only reads: when pages last changed, which pages have a language, and links to them.

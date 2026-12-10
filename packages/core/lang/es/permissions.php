@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'media' => [
+        'view' => 'Ver la biblioteca de medios',
+        'upload' => 'Subir archivos a la biblioteca de medios',
+        'manage' => 'Editar los detalles y las carpetas de la biblioteca de medios',
+        'delete' => 'Eliminar archivos de la biblioteca de medios',
+    ],
     'menus' => [
         'manage' => 'Gestionar los menús',
     ],

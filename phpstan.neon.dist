@@ -47,6 +47,9 @@ parameters:
         - LynxCms\Cache\Pages\
         - LynxCms\Cache\Fragments\
         - LynxCms\Menus\Reading\MenuBuilds
+        # The media library's rows, texts, folders and usages, written inside the media actions and
+        # the actions that change pages' values (ADR-0161, ADR-0165).
+        - LynxCms\Media\Library\
         # The app's users and their sign-in records (invitations, temporary passwords), written
         # by the user actions and by Fortify's PasswordReset event.
         - LynxCms\Admin\Users\EloquentUsers

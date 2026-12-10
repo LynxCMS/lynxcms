@@ -67,7 +67,8 @@ it('lynx:export copies the files with --with-files', function (): void {
 it('brings the files into a site that does not have the page', function (): void {
     app(ContentExporter::class)->export($this->package);
     lynx()->pages->delete('/courses/alpha/');
-    expect(Storage::disk('public')->exists('lynx/'.$this->top['file']))->toBeFalse();
+    // A deleted page's files stay in the library (ADR-0161): clear the disk as another site's would be.
+    Storage::disk('public')->deleteDirectory('lynx');
 
     lynx()->run(ImportContent::class, ['path' => $this->package]);
 
@@ -94,6 +95,7 @@ it('reuses files the page already has when importing again', function (): void {
 it('writes no files on a dry run', function (): void {
     app(ContentExporter::class)->export($this->package);
     lynx()->pages->delete('/courses/alpha/');
+    Storage::disk('public')->deleteDirectory('lynx');
 
     lynx()->run(ImportContent::class, ['path' => $this->package], dryRun: true);
 
