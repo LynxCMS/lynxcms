@@ -250,6 +250,16 @@ app(AdminSlots::class)->addView(AdminSlots::editorTab('seo'), 'my-module::seo-no
 
 The view gets `$page` and `$tab`. It renders again each time the editor does, so after a save it shows the saved page.
 
+### Under a field's settings
+
+`AdminSlots::FIELD_SETTING` shows views under each setting on the Settings tab of the field screen. The media module lists, under **Keep the files private**, the library files that keep a field public:
+
+```php
+app(AdminSlots::class)->addView(AdminSlots::FIELD_SETTING, 'my-module::setting-note');
+```
+
+The view gets `$field` (the field's name, or null while it is created), `$setting` (the setting's key) and `$type` (the field type's name). There is no page to filter by, so the view checks these and renders nothing for the settings it doesn't concern. `viewsOf()` lists a slot's views without a page.
+
 ## The home screen
 
 The admin opens on a home screen: a welcome with buttons for common tasks, a row of stats, then two columns of panels. The main column has the pages with a draft and the next scheduled changes, the side column the recent changes. Modules and your app add to each part through `HomeScreen`, and each entry shows only to the users its `visible` closure accepts:

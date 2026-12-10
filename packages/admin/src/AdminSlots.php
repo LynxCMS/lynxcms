@@ -11,7 +11,8 @@ use LynxCms\Core\Pages\Page;
  * Livewire components and views modules add to named places in the admin (ADR-0101). The
  * page editor's header renders the "editor.header" slot, mounting each component with the page's
  * id (pageId); each field renders the views of "editor.field", and each editor tab those of
- * AdminSlots::editorTab($key). Modules register them in a service provider:
+ * AdminSlots::editorTab($key), and each setting of the field screen those of "field.setting".
+ * Modules register them in a service provider:
  * app(AdminSlots::class)->add('editor.header', 'translate-button', fn (Page $page): bool => ...).
  *
  * @api
@@ -29,6 +30,13 @@ final class AdminSlots
      * field (the field's name), language (the language's code) and isTranslatable (bool).
      */
     public const string EDITOR_FIELD = 'editor.field';
+
+    /**
+     * Under each setting on the field screen's Settings tab: a Blade view given field (the saved
+     * field's name, null while it is created), setting (the setting's key) and type (the field
+     * type's name). Views decide for themselves when they show, as there is no page.
+     */
+    public const string FIELD_SETTING = 'field.setting';
 
     /**
      * Below the fields of one page editor tab, in its main column: the slot for views given page
@@ -74,6 +82,16 @@ final class AdminSlots
     public function addView(string $slot, string $view, ?Closure $visible = null): void
     {
         $this->views[$slot][] = ['view' => $view, 'visible' => $visible];
+    }
+
+    /**
+     * Every view of a slot that has no page, such as FIELD_SETTING, in the order they were added.
+     *
+     * @return list<string>
+     */
+    public function viewsOf(string $slot): array
+    {
+        return array_values(array_map(fn (array $entry): string => $entry['view'], $this->views[$slot] ?? []));
     }
 
     /**
