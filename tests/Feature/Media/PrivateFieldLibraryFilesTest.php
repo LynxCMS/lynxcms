@@ -95,3 +95,40 @@ it('allows changing other settings of a field holding library files', function (
 
     expect(lynx()->fields->get('gallery')->config()['max_files'] ?? null)->toBe(5);
 });
+
+/** The refusal's message for making the gallery private. */
+function privateRefusal(): string
+{
+    try {
+        lynx()->fields->update('gallery', ['settings' => ['max_files' => 3, 'private' => true]]);
+    } catch (ValidationException $exception) {
+        return (string) collect($exception->errors())->flatten()->first();
+    }
+
+    return '';
+}
+
+it('names each library file and the pages that hold it', function (): void {
+    keepGallery($this->alphaId, [$this->library]);
+    keepGallery($this->betaId, [$this->library]);
+
+    expect(privateRefusal())->toContain('harbor.jpg')->toContain('Alpha')->toContain('Beta');
+});
+
+it('names a few files and counts the others', function (): void {
+    $entries = [];
+
+    foreach (['one.jpg', 'two.jpg', 'three.jpg', 'four.jpg', 'five.jpg'] as $name) {
+        $entry = lynx()->run(StoreMedia::class, ['base64' => base64_encode(jpeg(10, 10)), 'filename' => $name])->value;
+        unset($entry['id']);
+        $entries[] = $entry;
+    }
+
+    lynx()->fields->update('gallery', ['settings' => ['max_files' => 5]]);
+    keepGallery($this->alphaId, $entries);
+    $message = privateRefusal();
+
+    // Sorted by name: five, four and one are named; three and two are counted.
+    expect($message)->toContain('five.jpg')->toContain('four.jpg')->toContain('one.jpg')->not->toContain('three.jpg')->not->toContain('two.jpg')
+        ->and($message)->toContain('2');
+});

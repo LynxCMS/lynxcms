@@ -15,6 +15,7 @@ use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Tables;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Fields\MediaFieldType;
+use LynxCms\Media\Library\LibraryFilesInField;
 use LynxCms\Media\Library\MediaUsageIndex;
 
 /**
@@ -36,12 +37,12 @@ final class MovePrivateMedia
 
     public function listen(): void
     {
-        $this->hooks->before(UpdateField::class, function (Input $input): void {
+        $this->hooks->before(UpdateField::class, function (Input $input, ActionContext $context): void {
             $field = lynx()->fields->find((string) $input->string('field'));
 
             if ($field?->fieldType() instanceof MediaFieldType) {
                 $this->wasPrivate[$field->name] = MediaFieldType::isPrivate($field->config());
-                $this->refuseLibraryFiles($field, $input);
+                $this->refuseLibraryFiles($field, $input, $context);
             }
         });
 
@@ -64,7 +65,7 @@ final class MovePrivateMedia
      * become private, or its pages would name files missing from the private disk, and the
      * library, which skips private fields, would count them as unused.
      */
-    private function refuseLibraryFiles(Field $field, Input $input): void
+    private function refuseLibraryFiles(Field $field, Input $input, ActionContext $context): void
     {
         $settings = Value::map($input->all()['settings'] ?? []);
 
@@ -72,12 +73,11 @@ final class MovePrivateMedia
             return;
         }
 
-        $files = DB::table(MediaTables::USAGES)->join(MediaTables::MEDIA, MediaTables::MEDIA.'.id', '=', MediaTables::USAGES.'.media_id')
-            ->where(MediaTables::USAGES.'.field_id', $field->id)->whereNull(MediaTables::MEDIA.'.home_page_id')
-            ->distinct()->count(MediaTables::USAGES.'.media_id');
+        $library = app(LibraryFilesInField::class);
+        $count = $library->count($field->id);
 
-        if ($files > 0) {
-            throw ValidationException::withMessages(['settings.private' => trans_choice('lynx-media::validation.private_library', $files, ['count' => $files])]);
+        if ($count > 0) {
+            throw ValidationException::withMessages(['settings.private' => trans_choice('lynx-media::validation.private_library', $count, ['files' => $library->describe($field->id, $context->actor)])]);
         }
     }
 
