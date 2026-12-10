@@ -40,6 +40,7 @@ Sites need more than a description on a file: a caption, a copyright line, the p
 
 - **The media field set.** Setup › Media lists the fields every file may have, beyond the built-in description and tags. They are ordinary fields made in the Fields screen, so any type that can be a repeater subfield works: text (copyright), textarea (caption), a page field (an author who is a page on a `person` template), a choice (license), a date. Each field's `translatable` setting decides whether it has a value per language, read with fallback, as subfields do. New installs get **Caption** (textarea, translatable) and **Copyright** (text).
 - **Who edits it.** The set is schema: changing it is an action (`media.fields.save`) that needs `fields.manage`, so a role other than superuser can be given it. It travels with `lynx:schema:export` and drafts like other schema.
+- **Alt text is built in on images.** Today an image's description is its alt text: `<x-lynx-image>` prints it in `alt`. Images label it **Alt text** in the page editor and the library, and `Pageimage::alt()` returns it (`description()` stays, as the same value). Files keep the label **Description**, used as link text. No data moves: the stored key stays `description`. A **Decorative** switch per image prints `alt=""`, so screen readers skip it, and the insight leaves it out. Alt text follows the same rule as the rest: the page's own, then the home's, so a page can describe a library photo for its own context.
 - **Each media field picks.** An `images` or `files` field has an `item_fields` setting, the set's fields it shows (default all), so a logo field can leave out Copyright while a gallery shows Photographer.
 - **Storage.** A file's values for these fields sit in its item's data, as a repeater item's subfields do: shared values in the row with language 0, translatable ones in each language's row. A library file stores its own in `lynx_media_items`, which has the shape of an item table keyed by `media_id`. No table per field.
 - **Which value wins.** The same rule as the description: the page's own value, then the home's, per field and per language along the chain.
@@ -123,7 +124,7 @@ A media source for `lynxcms/insights`, registered by the media module when insig
 |---|---|---|---|
 | Unused media | Files no live, draft or trashed page uses, uploaded more than `lynx-media.library.unused_after_days` (30) ago | Count, bytes with sizes, oldest upload, how many only revisions hold | Bytes |
 | Duplicate files | Rows sharing a `hash` | Groups, bytes that one copy each would save | Bytes |
-| Images without a description | Images on published pages with no description in a published language, from the page or its home | Pages, languages | Views of the pages when metrics exist (ADR-0156), else the count |
+| Images without alt text | Images on published pages with no alt text in a published language, from the page or its home, and not marked decorative | Pages, languages | Views of the pages when metrics exist (ADR-0156), else the count |
 | Large originals | Originals over 5 MB used on published pages | Files, pages | Bytes |
 
 - The first three are worth building first; large originals can wait.
@@ -158,7 +159,7 @@ Every write is an action (rule 1), so MCP and the agent get them too.
 4. **Choose from library** in the fields, and the home fallback in selectors.
 5. Library uploads, `media.update`, folders, `media.adopt`, `media.replace`, `media.delete`, Unused, and homes moving to the library.
 6. Page Finder conditions on image and file properties.
-7. The insights source (unused, duplicates, missing descriptions) and `Insight::$url`.
+7. The insights source (unused, duplicates, missing alt text) and `Insight::$url`.
 8. Docs: a Media library section in Images and Files, the actions, the settings, the insights.
 
 ## ADRs to write
