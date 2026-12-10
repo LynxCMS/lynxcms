@@ -44,8 +44,11 @@ Each condition can look at the page itself, or at any field:
 | Choice fields | is, is not (one of the field's options), is blank, is not blank. A field that allows several options matches when one of them is the chosen one. |
 | Page reference fields | is (any of the chosen pages), is not, has at least, is blank, is not blank |
 | Images, files, repeaters and matrices | is not blank, is blank, has at least (items switched off do not count) |
+| A file of an images or files field | its alt text, description, file name, type, width, height, tags, language (with a file per language) and the fields the media field adds, each with its kind's operators |
 
 Fields selectors cannot compare, such as passwords, are not offered. Text comparisons use the value visitors see in the admin's current language, with [fallback](/basics/languages), as selectors do.
+
+A condition on a file, such as **Gallery: Alt text** contains "harbor", matches a page when one of its files does. **Is blank** finds pages with a file that lacks the value, such as an image without alt text. **Is not blank** finds pages whose every file has it, and at least one file. Conditions compare the page's own values, so a library file's alt text that the page reads from the library doesn't count.
 
 A condition on a field only finds pages whose template has the field. Without that, **is not**, **is blank**, and **is off** would also match every page of the other templates, which hold no value for it. The selector shows this as a `template=` clause, such as `kind!=report, template=promo|resource`.
 

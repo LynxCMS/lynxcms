@@ -20,7 +20,8 @@ use LynxCms\Core\Support\Value;
 /**
  * What a finder condition can look at: the page's template, place in the tree, status and dates,
  * then every field selectors can compare (Comparison::None fields, such as passwords, are left
- * out; fields of items, such as images and repeaters, are compared by how many items they hold;
+ * out; fields of items, such as images and repeaters, are compared by how many items they hold,
+ * and media fields by their files' properties too (ItemPropertySubjects);
  * choice fields offer their options). Each comes with the operators its kind offers.
  *
  * @internal
@@ -70,7 +71,7 @@ final class ConditionCatalog
      */
     public function columns(): array
     {
-        return array_values(array_filter($this->fields(), fn (Subject $subject): bool => $subject->kind !== Kind::Items));
+        return array_values(array_filter($this->fields(), fn (Subject $subject): bool => $subject->kind !== Kind::Items && $subject->itemField === null));
     }
 
     /**
@@ -152,7 +153,10 @@ final class ConditionCatalog
 
             if ($kind instanceof Kind) {
                 $templates = count($holders[$name]) < count($searched) ? $holders[$name] : [];
-                $subjects[] = new Subject($name, Value::string($field->label) ?: $name, $kind, $name, $kind === Kind::Choice ? $this->options($field) : [], $templates);
+                $label = Value::string($field->label) ?: $name;
+                $subjects[] = new Subject($name, $label, $kind, $name, $kind === Kind::Choice ? $this->options($field) : [], $templates);
+                // The properties of a media field's files, and the fields they add (ADR-0049).
+                array_push($subjects, ...app(ItemPropertySubjects::class)->of($field, $label, $templates, $this->kindOf(...)));
             }
         }
 

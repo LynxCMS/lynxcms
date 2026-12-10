@@ -30,6 +30,11 @@ final readonly class ConditionWriter
     {
         $clauses = $this->compared($subject, $operator, $condition);
 
+        // A property of items "is filled" when every item has it: there must be an item.
+        if ($clauses !== [] && $subject->itemField !== null && $operator === Operator::Filled) {
+            $clauses[] = $subject->itemField.'.count>0';
+        }
+
         // A page whose template lacks the field holds no value, which "is not" and "is blank" would match.
         if ($clauses !== [] && $subject->templates !== [] && $operator->matchesMissing()) {
             $clauses[] = 'template='.implode('|', $subject->templates);
