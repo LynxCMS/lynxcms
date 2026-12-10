@@ -24,6 +24,8 @@ return [
     'description_language' => 'Descrição (:language)',
     'languages' => 'Idiomas',
     'tags' => 'Etiquetas',
+    'tags_hint_label' => 'Utilidade das etiquetas',
+    'tags_hint' => 'Os modelos usam etiquetas para escolher ficheiros, como a imagem com a etiqueta hero para o topo da página. Também servem para encontrar páginas pelos seus ficheiros. Separe as etiquetas com vírgulas.',
     'tags_placeholder' => 'destaque, galeria',
     'choose_images' => 'Escolha imagens',
     'choose_files' => 'Escolha ficheiros',

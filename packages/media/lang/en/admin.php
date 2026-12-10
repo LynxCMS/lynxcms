@@ -24,6 +24,8 @@ return [
     'description_language' => 'Description (:language)',
     'languages' => 'Languages',
     'tags' => 'Tags',
+    'tags_hint_label' => 'Uses of tags',
+    'tags_hint' => 'Templates use tags to choose files, such as the image tagged hero for the top of the page. They can also find pages by their files. Separate tags with commas.',
     'tags_placeholder' => 'hero, gallery',
     'choose_images' => 'Choose images',
     'choose_files' => 'Choose files',

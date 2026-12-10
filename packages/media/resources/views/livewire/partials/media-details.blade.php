@@ -48,9 +48,13 @@
                 :values="(array) ($item['fields'][$subfield->name()] ?? [])"
                 :disabled="$disabled" :page-id="$pageId" />
         @endforeach
-        <label class="col-span-12 grid content-start gap-1 text-sm sm:col-span-6">
-            <span class="font-medium">{{ __('lynx-media::admin.tags') }}</span>
-            <input type="text" class="blat-input" wire:model="items.{{ $index }}.tags" placeholder="{{ $allowedTags !== [] ? implode(', ', $allowedTags) : __('lynx-media::admin.tags_placeholder') }}">
-        </label>
+        {{-- A div, not a label: a button inside a label would take its clicks from the input. --}}
+        <div class="col-span-12 grid content-start gap-1 text-sm sm:col-span-6">
+            <div class="flex items-center gap-1.5">
+                <label for="media-tags-{{ $item['key'] }}" class="font-medium">{{ __('lynx-media::admin.tags') }}</label>
+                <x-lynx-admin::hint side="top" :label="__('lynx-media::admin.tags_hint_label')" data-tags-hint>{{ __('lynx-media::admin.tags_hint') }}</x-lynx-admin::hint>
+            </div>
+            <input id="media-tags-{{ $item['key'] }}" type="text" class="blat-input" wire:model="items.{{ $index }}.tags" placeholder="{{ $allowedTags !== [] ? implode(', ', $allowedTags) : __('lynx-media::admin.tags_placeholder') }}">
+        </div>
     </div>
 </div>
