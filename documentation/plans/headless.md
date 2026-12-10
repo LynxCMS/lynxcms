@@ -1,6 +1,6 @@
 # Plan: headless Lynx, with an Astro front end
 
-Status: proposed on 2026-11-19, nothing built. Open questions are listed at the end. This plan details the "Headless REST API" and "Webhooks" items of the implementation plan's v2 section.
+Status: parked on 2026-12-10, nothing built. For an Astro site on Cloudflare, EmDash (Cloudflare's CMS for Astro, on Workers, D1 and R2) fits better than a Lynx server beside it, so Lynx keeps to Laravel sites rendered with Blade. A smaller read API may come back when a real need appears, such as a mobile app or another service reading content; webhooks are useful on their own. Proposed on 2026-11-19; open questions are listed at the end. This plan details the "Headless REST API" and "Webhooks" items of the implementation plan's v2 section.
 
 ## Why
 

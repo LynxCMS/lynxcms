@@ -56,7 +56,7 @@ Reviewed on 2026-11-19, after 0.1.52. Every phase before the release is built; w
 13. The private Composer repository and the release of `lynxcms/translate`: with 1.0, or after.
 14. The legal review of the paid modules' terms (ADR-0018). The core stays MIT (ADR-0130); register the name "Lynx CMS" and publish a trademark policy.
 
-Not needed for 1.0: the headless API and webhooks (v2, `documentation/plans/headless.md`) and the agent chat panel (phase 15).
+Not needed for 1.0: the headless API and webhooks (v2, `documentation/plans/headless.md`, parked) and the agent chat panel (phase 15).
 
 **After 1.0**
 
@@ -313,7 +313,7 @@ Planned for the version after 1.0, moved out of phase 12 on 2026-10-08:
 * **Headless REST API:** read and write pages over HTTP for decoupled front ends, with token authentication. Writes go through the actions, like MCP.
 * **Webhooks:** signed HTTP calls to other systems when pages are saved, published, moved, trashed or deleted, queued with retries.
 
-Both are planned in detail, with an Astro front end as the target, in `documentation/plans/headless.md`.
+Both are planned in detail, with an Astro front end as the target, in `documentation/plans/headless.md`. The plan is parked (2026-12-10): EmDash serves Astro sites on Cloudflare better, so Lynx keeps to Blade. Webhooks and a small read API may come back on their own when a real need appears.
 
 Moved here on 2026-11-20 from the road to 1.0:
 
