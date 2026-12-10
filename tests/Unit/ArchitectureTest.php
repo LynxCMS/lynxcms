@@ -167,6 +167,8 @@ arch('only actions write page data')
         // Only reads: when pages last changed, which pages have a language, and links to them.
         PageBasis::class,
         'LynxCms\Insights\Sources',
+        // Only reads: the library's files no page has used for 30 days (ADR-0163).
+        'LynxCms\Media\Insights',
         // Only queues an approval's steps once the approval commits (ADR-0157).
         'LynxCms\Insights\Actions',
         // Only queues a backup, and deletes a backup's files, once the action commits (ADR-0158).
