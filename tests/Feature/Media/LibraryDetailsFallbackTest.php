@@ -52,6 +52,19 @@ it('reads the page\'s own details first', function (): void {
         ->and($image?->focus())->toBe(['x' => 70, 'y' => 60, 'zoom' => 10]);
 });
 
+it('keeps a page\'s own focus point, also in the center', function (): void {
+    expect(galleryImage(['focus' => ['x' => 50, 'y' => 50, 'zoom' => 0]])?->focus())->toBe(['x' => 50, 'y' => 50, 'zoom' => 0]);
+});
+
+it('goes back to the library\'s focus point when the page clears its own', function (): void {
+    galleryImage(['focus' => ['x' => 70, 'y' => 60, 'zoom' => 0]]);
+    $key = array_first(lynx()->pages->get($this->alphaId)->rawValuesOf('gallery'))[0]['key'];
+
+    lynx()->run(SavePage::class, ['id' => $this->alphaId, 'values' => ['gallery' => [['key' => $key, 'values' => ['focus' => null] + $this->library]]]]);
+
+    expect(lynx()->pages->get($this->alphaId)?->gallery->first()?->focus())->toBe(['x' => 20, 'y' => 30, 'zoom' => 0]);
+});
+
 it('falls back per language: the row\'s text for a language the page leaves empty', function (): void {
     galleryImage(['alt' => ['default' => 'Our harbor']]);
 

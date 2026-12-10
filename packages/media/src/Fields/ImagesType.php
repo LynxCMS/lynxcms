@@ -74,7 +74,8 @@ final class ImagesType extends MediaFieldType
             'decorative' => (bool) ($values['decorative'] ?? false) ?: null,
             'width' => Value::int($values['width'] ?? 0),
             'height' => Value::int($values['height'] ?? 0),
-            'focus' => [
+            // Only an editor's own focus point is stored: without one, a library file's applies (ADR-0162).
+            'focus' => $focus === [] ? null : [
                 'x' => $this->percent($focus['x'] ?? 50),
                 'y' => $this->percent($focus['y'] ?? 50),
                 'zoom' => $this->percent($focus['zoom'] ?? 0),

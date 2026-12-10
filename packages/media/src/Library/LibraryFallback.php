@@ -20,9 +20,6 @@ use stdClass;
  */
 final class LibraryFallback
 {
-    /** The focus point of an image nobody placed one on. */
-    private const array CENTER = ['x' => 50, 'y' => 50, 'zoom' => 0];
-
     /** @var array<string, array<string, mixed>> file => its row's details, [] for a page file */
     private array $known = [];
 
@@ -68,7 +65,7 @@ final class LibraryFallback
 
     /**
      * A file's values with its row's details under the page's own: texts per language, tags when
-     * the page has none, a focus point the page left in the center, and decorative when either says so.
+     * the page has none, the focus point when the page has none of its own, and decorative when either says so.
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $row  details()
@@ -86,9 +83,7 @@ final class LibraryFallback
 
         $values['tags'] = Value::list($values['tags'] ?? []) !== [] ? $values['tags'] : $row['tags'];
         $values['decorative'] = (bool) ($values['decorative'] ?? false) || (bool) $row['decorative'];
-        $focus = Value::map($values['focus'] ?? []);
-
-        if (($row['focus'] ?? null) !== null && ($focus === [] || array_intersect_key($focus, self::CENTER) == self::CENTER)) {
+        if (Value::map($values['focus'] ?? []) === [] && ($row['focus'] ?? null) !== null) {
             $values['focus'] = $row['focus'];
         }
 

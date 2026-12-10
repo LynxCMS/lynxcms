@@ -9,8 +9,10 @@ use LynxCms\Core\Actions\Pages\SavePage;
 use LynxCms\Core\Actions\Roles\AssignRoles;
 use LynxCms\Core\Actions\Roles\SaveRole;
 use LynxCms\Media\Actions\StoreMedia;
+use LynxCms\Media\Actions\UpdateMedia;
 use LynxCms\Media\Admin\Livewire\LibraryPicker;
 use LynxCms\Media\Admin\Livewire\MediaField;
+use LynxCms\Media\Admin\MediaConverter;
 
 /**
  * Choose from library: a media field's dialog lists the files the editor may see that the field
@@ -125,4 +127,29 @@ it('adds nothing the editor may not see, of the wrong type, or past the field\'s
 it('offers the library on public fields only', function (): void {
     expect(Livewire::test(MediaField::class, ['pageId' => $this->alphaId, 'field' => 'gallery'])->html())->toContain('data-media-choose')
         ->and(Livewire::test(MediaField::class, ['pageId' => $this->alphaId, 'field' => 'slides'])->html())->not->toContain('data-media-choose');
+});
+
+it('shows the library\'s focus point until the editor sets one, and can go back to it', function (): void {
+    lynx()->run(UpdateMedia::class, ['id' => $this->photo, 'focus' => ['x' => 20, 'y' => 30, 'zoom' => 0]]);
+    $component = Livewire::test(MediaField::class, ['pageId' => $this->alphaId, 'field' => 'gallery'])
+        ->call('chooseFromLibrary', [$this->photo]);
+    $key = $component->get('items')[0]['key'];
+
+    $component->set('editing', $key);
+    expect($component->get('items')[0]['focus'])->toBeNull()
+        ->and($component->html())->toContain('data-media-focus-source="library"');
+
+    $component->call('focus', 0, 50, 50);
+    expect($component->get('items')[0]['focus'])->toBe(['x' => 50, 'y' => 50, 'zoom' => 0])
+        ->and($component->html())->toContain('data-media-focus-source="own"');
+
+    $component->call('inheritFocus', 0);
+    expect($component->get('items')[0]['focus'])->toBeNull();
+});
+
+it('sends a cleared focus point to pages.save so the stored one goes', function (): void {
+    $values = app(MediaConverter::class)->fromForm([['key' => 'a', 'file' => 'library/1/a.jpg', 'focus' => null]]);
+
+    expect($values[0]['values'])->toHaveKey('focus')
+        ->and($values[0]['values']['focus'])->toBeNull();
 });

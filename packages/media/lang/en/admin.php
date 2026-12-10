@@ -15,6 +15,8 @@ return [
     'drag_hint' => 'Drag to reorder, or use the arrows.',
     'focus' => 'Focus point',
     'focus_help' => 'Click what crops must keep in view.',
+    'focus_library' => "Uses the library's focus point. Click the image to set this page's own.",
+    'focus_use_library' => "Use the library's focus point",
     'alt' => 'Alt text',
     'alt_language' => 'Alt text (:language)',
     'alt_help' => 'Read by screen readers and shown when the image does not load. Without it, the description is used.',

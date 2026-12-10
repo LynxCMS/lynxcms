@@ -15,6 +15,8 @@ return [
     'drag_hint' => 'Arraste para reordenar ou use as setas.',
     'focus' => 'Ponto de foco',
     'focus_help' => 'Clique no que os recortes devem manter visível.',
+    'focus_library' => 'Usa o ponto de foco da biblioteca. Clique na imagem para definir o desta página.',
+    'focus_use_library' => 'Usar o ponto de foco da biblioteca',
     'alt' => 'Texto alternativo',
     'alt_language' => 'Texto alternativo (:language)',
     'alt_help' => 'Lido pelos leitores de ecrã e mostrado quando a imagem não carrega. Sem ele, é usada a descrição.',

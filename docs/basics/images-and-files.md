@@ -278,6 +278,8 @@ Each upload zone of an images or files field has a **Choose from library** butto
 
 A page that uses a library file reads its alt text, description, tags, focus point and Decorative switch from its own value first, then from the library. Alt text and description fall back per language, along the language's [fallback chain](/basics/languages#fallback). Changing a library file's alt text changes it on every page that has none of its own, and a page's own text is never overwritten.
 
+The focus point works the same way. The editor shows the library's focus point until the editor clicks the image, which sets the page's own, as each page crops the image for its own template. **Use the library's focus point** goes back to it. From code, `'focus' => null` in the file's values clears the page's own.
+
 Choosing a file that was uploaded for another page makes it a library file. Its details are copied to the library once, and the page it was uploaded for keeps its own. Duplicating a page keeps using the same library files.
 
 From code, an MCP client or the agent, a page's value names a library file by the `file` that `media.store` returned:
