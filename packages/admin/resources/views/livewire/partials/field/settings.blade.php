@@ -1,11 +1,13 @@
 {{--
     The kind's own settings, from its settings schema in words (SettingLabels), then its formatters
     as switches, on the Settings tab. A repeater's or matrix's limits are on their own tab
-    (EditsItemDisplay). FieldFormTabs leaves the tab out when there is nothing to show.
+    (EditsItemDisplay). FieldFormTabs leaves the tab out when there is nothing to show. Modules add
+    views under each setting through AdminSlots::FIELD_SETTING.
 --}}
 @php
     $shown = $hasItemBuilder ? array_diff_key($definitions, array_flip(\LynxCms\Admin\Livewire\FieldForm::ITEM_DISPLAY_SETTINGS)) : $definitions;
     $labels = app(\LynxCms\Admin\Editor\SettingLabels::class);
+    $settingViews = app(\LynxCms\Admin\AdminSlots::class)->viewsOf(\LynxCms\Admin\AdminSlots::FIELD_SETTING);
 @endphp
 @if ($shown !== [] || $availableFormatters !== [])
     <section class="grid gap-5" aria-labelledby="field-settings">
@@ -56,6 +58,9 @@
                     @if ($words['hint'] !== '')<p class="lynx-field-help">{{ $words['hint'] }}</p>@endif
                 @endif
                 @error('settings.'.$setting) <p data-error-for="{{ 'settings.'.$setting }}" role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
+                @foreach ($settingViews as $settingView)
+                    @include($settingView, ['field' => $field, 'setting' => $setting, 'type' => $type])
+                @endforeach
             </div>
         @endforeach
 
