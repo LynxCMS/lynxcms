@@ -46,6 +46,30 @@ function useOnAnotherPage(int $pageId, int $mediaId): void
     lynx()->run(SavePage::class, ['id' => $pageId, 'values' => ['gallery' => [['values' => ['file' => $row->path, 'bytes' => $row->bytes, 'mime' => $row->mime]]]]]);
 }
 
+it('sets a library image\'s focus point and saves it', function (): void {
+    Livewire::test(MediaDetails::class)
+        ->call('open', $this->libraryId)
+        ->assertSeeHtml('data-media-focus')
+        ->call('setFocus', 30.4, 120)
+        ->call('save')->assertHasNoErrors();
+
+    expect(json_decode((string) DB::table(MediaTables::MEDIA)->where('id', $this->libraryId)->value('focus'), true))
+        ->toMatchArray(['x' => 30, 'y' => 100]);
+});
+
+it('offers no focus point for a page file, whose details stay on its page', function (): void {
+    Livewire::test(MediaDetails::class)
+        ->call('open', dialogPageFile($this->alphaId))
+        ->assertDontSeeHtml('data-media-focus');
+});
+
+it('shows an image at full size from the details', function (): void {
+    Livewire::test(MediaDetails::class)
+        ->call('open', $this->libraryId)
+        ->assertSeeHtml('data-media-zoom="'.$this->libraryId.'"')
+        ->assertSeeHtml('data-media-details-viewer');
+});
+
 it('opens a library file and saves its details', function (): void {
     $folder = (int) lynx()->run(SaveMediaFolder::class, ['name' => 'Harbor'])->value['id'];
 

@@ -49,6 +49,9 @@ final class MediaDetails extends Component
 
     public bool $isDecorative = false;
 
+    /** @var array{x: int, y: int, zoom: int} a library image's focus point, in percent */
+    public array $focus = ['x' => 50, 'y' => 50, 'zoom' => 0];
+
     public ?int $folder = null;
 
     /** What the editor typed to delete a used file. */
@@ -66,7 +69,7 @@ final class MediaDetails extends Component
     public function open(int $id): void
     {
         $this->resetErrorBag();
-        $this->reset('alt', 'description', 'tags', 'isDecorative', 'folder', 'confirmation');
+        $this->reset('alt', 'description', 'tags', 'isDecorative', 'focus', 'folder', 'confirmation');
         $row = $this->visibleRow($id);
         $this->mediaId = $row === null ? null : $id;
 
@@ -74,6 +77,12 @@ final class MediaDetails extends Component
             $this->fillFrom($row);
             $this->dispatch('open-dialog-media-details');
         }
+    }
+
+    /** Sets the focus point where the editor clicked the preview, in percent; Save stores it. */
+    public function setFocus(int|float $x, int|float $y): void
+    {
+        $this->focus = ['x' => $this->percent($x), 'y' => $this->percent($y), 'zoom' => $this->focus['zoom']];
     }
 
     public function save(): void
@@ -88,7 +97,7 @@ final class MediaDetails extends Component
         $input = ['id' => $this->mediaId, 'folder' => $this->folder];
 
         if ($row->home_page_id === null) {
-            $input += ['alt' => $this->alt, 'description' => $this->description, 'tags' => $this->tags, 'decorative' => $this->isDecorative];
+            $input += ['alt' => $this->alt, 'description' => $this->description, 'tags' => $this->tags, 'decorative' => $this->isDecorative, 'focus' => $this->focus];
         }
 
         try {
@@ -161,6 +170,8 @@ final class MediaDetails extends Component
         $this->folder = $row->folder_id === null ? null : Value::int($row->folder_id);
         $this->tags = implode(', ', Value::strings(json_decode(Value::string($row->tags ?? '[]'), true)));
         $this->isDecorative = (bool) $row->is_decorative;
+        $focus = Value::map(json_decode(Value::string($row->focus ?? ''), true));
+        $this->focus = ['x' => $this->percent(Value::int($focus['x'] ?? 50)), 'y' => $this->percent(Value::int($focus['y'] ?? 50)), 'zoom' => Value::int($focus['zoom'] ?? 0)];
         $codes = lynx()->languages->all()->mapWithKeys(fn ($language): array => [(int) $language->id => (string) $language->code])->all();
 
         foreach (app(LibraryRows::class)->texts(Value::int($row->id)) as $languageId => $text) {
@@ -171,6 +182,11 @@ final class MediaDetails extends Component
                 $this->description[$code] = $text['description'];
             }
         }
+    }
+
+    private function percent(int|float $value): int
+    {
+        return max(0, min(100, (int) round($value)));
     }
 
     /** The field of the uploading page that holds a page file, for Edit on page. */
