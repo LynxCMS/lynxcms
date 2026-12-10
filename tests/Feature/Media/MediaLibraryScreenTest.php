@@ -91,6 +91,16 @@ it('uploads files into the open folder', function (): void {
     expect(DB::table(MediaTables::MEDIA)->where('folder_id', $press)->value('name'))->toBe('logo.jpg');
 });
 
+it('offers a full-size view of images in the grid and the list', function (string $view): void {
+    $photo = screenFile('harbor.jpg');
+    $document = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode('%PDF-1.4 x'), 'filename' => 'brochure.pdf'])->value['id'];
+
+    Livewire::test(MediaLibrary::class)->set('view', $view)
+        ->assertSeeHtml('data-media-zoom="'.$photo.'"')
+        ->assertDontSeeHtml('data-media-zoom="'.$document.'"')
+        ->assertSeeHtml('data-media-viewer');
+})->with(['grid', 'list']);
+
 it('scales large images down in the browser before uploading them', function (): void {
     Livewire::test(MediaLibrary::class)
         ->assertSeeHtml('data-shrink-max-width="'.ImageLimits::DEFAULT_MAX_SIDE.'"')

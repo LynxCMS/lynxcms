@@ -1,5 +1,5 @@
-{{-- The media library screen (MediaLibrary): toolbar, where the folder sits, its folders, its files, the pager and the upload dialog. --}}
-<div class="space-y-4" data-media-library>
+{{-- The media library screen (MediaLibrary): toolbar, where the folder sits, its folders, its files, the pager, the upload dialog and the full-size view. --}}
+<div class="space-y-4" data-media-library x-data="{ zoom: { url: '', name: '' } }">
     @include('lynx-media::livewire.library.toolbar')
     @include('lynx-media::livewire.library.trail')
 
@@ -36,6 +36,8 @@
     @else
         @include('lynx-media::livewire.library.grid')
     @endif
+
+    @include('lynx-media::livewire.library.zoom-dialog')
 
     @if ($lastPage > 1)
         @include('lynx-media::livewire.library.pager')

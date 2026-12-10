@@ -1,4 +1,4 @@
-{{-- The files as rows: name, type, alt text, size, dimensions and upload date. A row's name opens its details. --}}
+{{-- The files as rows: name, type, alt text, size, dimensions and upload date. A row's name opens its details; an image's thumbnail shows it at full size. --}}
 <x-lynx-admin::ui.table variant="card">
     <x-lynx-admin::ui.table-header>
         <x-lynx-admin::ui.table-row class="hover:bg-transparent">
@@ -15,7 +15,11 @@
             <x-lynx-admin::ui.table-row wire:key="file-{{ $file->id }}" data-media-file="{{ $file->id }}">
                 <x-lynx-admin::ui.table-cell>
                     @if ($file->thumbnail !== null)
-                        <img src="{{ $file->thumbnail }}" alt="" class="bg-muted size-10 rounded object-cover" loading="lazy">
+                        <button type="button" data-media-zoom="{{ $file->id }}" class="focus-visible:ring-ring block cursor-zoom-in rounded focus-visible:ring-2 focus-visible:outline-none"
+                                x-on:click="zoom = { url: {{ Js::from($file->url) }}, name: {{ Js::from($file->name) }} }; $dispatch('open-dialog-media-zoom')"
+                                aria-label="{{ __('lynx-media::admin.zoom', ['file' => $file->name]) }}" title="{{ __('lynx-media::admin.zoom', ['file' => $file->name]) }}">
+                            <img src="{{ $file->thumbnail }}" alt="" class="bg-muted size-10 rounded object-cover" loading="lazy">
+                        </button>
                     @else
                         <span class="bg-muted flex size-10 items-center justify-center rounded text-[0.65rem] font-medium">{{ $file->extension() }}</span>
                     @endif
