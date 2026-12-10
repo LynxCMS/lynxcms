@@ -41,6 +41,9 @@ jobs:
           extensions: sqlite3, pdo_sqlite, intl, gd
           tools: composer:v2
 
+      # Packagist counts every install. CI runs don't report theirs, so the counts show people's installs.
+      - run: composer config --global notify-on-install false
+
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
