@@ -39,11 +39,11 @@ A page reads a file's details in this order: its own value, then the home. A des
 Built first, before the library, on the images and files pages already have (ADR-0160). Sites need more than a description on a file: alt text, a caption, a copyright line, the photographer.
 
 - **Alt text is built in on images**, translatable, beside the description. **Description** stays, for longer text a template shows. `Pageimage::alt()` returns the alt text, else the description for files saved before alt text existed, so no site loses its alt text and no data moves. A **Decorative** switch prints `alt=""`.
-- **Fields of each file, chosen per media field.** An `images` or `files` field gets a `fields` setting, as repeaters have (ADR-0044): existing fields, made in the Fields screen, that every file of the field has. Any type a repeater subfield may be works: text (copyright), textarea (caption), a page field (an author who is a page), a choice (license), a date. Each field's `translatable` setting decides whether it has a value per language, read with fallback. Changing the setting needs `fields.manage`, which roles besides superusers can have, and it travels with the schema export as every field setting does.
+- **One set for the site, and more per field.** Setup › Media lists the fields every file has (`media.fields.save`, needs `fields.manage`, exported as `media.yaml` through a new `SchemaSections` extension point). Each `images` or `files` field shows the set, less its `without` list, plus its own `fields`; an entry naming a set field changes its label or `required` there. The field form lets the editor add fields while creating the media field. Any type a repeater subfield may be works: text (copyright), textarea (caption), a page field (an author who is a page), a choice (license), a date. Each field's `translatable` setting decides whether it has a value per language.
 - **No fields are made on install.** Names such as `caption` would collide with the guides' and starters' own fields; the docs show how to add Caption and Copyright.
 - **Storage.** Values sit in the file's item, as a repeater item's subfields do. No new tables.
 - **Templates** read them on the file: `$image->copyright`, `$image->get('author')`. `<x-lynx-image>` gains an optional `figure`, which prints the caption and the copyright in a `<figcaption>` when the field has fields with those names.
-- **The library** adds its own list of fields for files whose home is the library, and the home fallback (the page's value, then the home's), in ADR-0162.
+- **The library** uses the site's set for its files, with the home fallback (the page's value, then the home's), in ADR-0162.
 - **Field access (ADR-0151)** applies to these fields in the page editor, the Finder and agents.
 - **Searching.** Selectors compare them as item properties (`gallery.copyright%=Reuters`), and the Page Finder offers them.
 
@@ -151,7 +151,7 @@ Every write is an action (rule 1), so MCP and the agent get them too.
 
 ## Pull requests, in order
 
-1. Fields for files (ADR-0160): alt text and Decorative on images, the `fields` setting on media fields, the inputs in the page editor's file details, values on `Pagefile`, selectors and `<x-lynx-image figure>`. Ships on its own, before the library.
+1. Fields for files (ADR-0160): alt text and Decorative on images, Setup › Media with the site's set, `SchemaSections` and `media.yaml`, the `fields` and `without` settings on media fields, the inputs in the page editor's file details, values on `Pagefile`, selectors and `<x-lynx-image figure>`. Ships on its own, before the library.
 2. Tables, rows for new uploads (hash, thumb), the backfill command, the usage index, the `pages.save` check on `media` ids, and values normalized from rows. No screens.
 3. The library screen and the details dialog, read only for page files, with zoom and search.
 4. **Choose from library** in the fields, and the home fallback in selectors.
@@ -162,7 +162,7 @@ Every write is an action (rule 1), so MCP and the agent get them too.
 
 ## ADRs
 
-- ADR-0160: alt text, and fields of each file chosen per media field.
+- ADR-0160: alt text, one set of fields for every file, and what each media field adds.
 - ADR-0161: the library's rows, values pointing to them, usages, deleting and replacing.
 - ADR-0162: a file's details live at its home; the page's own come first.
 - ADR-0163: visibility, the `media` id check on save, the typed confirmation, and the insights (with an amendment to ADR-0155 for `Insight::$url`, written when PR 7 lands).
