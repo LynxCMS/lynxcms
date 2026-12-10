@@ -301,7 +301,7 @@ A view can show a link to the page editor to the people allowed to edit the page
 @endcan
 ```
 
-The `lynx.admin.pages.edit` route comes with `lynxcms/admin`; on a site without the admin, leave the link out. `LynxCms\Admin\Editor\FieldAddress::url($page, 'body')` links to one field instead, opening the editor on its tab and scrolled to it, and takes an `item:` key for a repeater or matrix item and a `language:` code.
+The `lynx.admin.pages.edit` route comes with `lynxcms/admin`; on a site without the admin, leave the link out. `LynxCms\Admin\Editor\FieldAddress::url($page, 'body')` links to one field instead, opening the editor on its tab and scrolled to it, and takes an `item:` key for a repeater or matrix item, or for one file of an images or files field, whose details then open, and a `language:` code.
 
 `@can` is Laravel's Blade directive for authorization checks. Lynx answers it for every permission listed in [Roles and permissions](/admin/permissions), written with a `lynx.` prefix: `lynx.pages.publish`, `lynx.pages.delete`, or a module's own, such as `lynx.forms.view`. `@cannot` and `Gate::allows()` work the same way.
 
