@@ -68,10 +68,10 @@ return [
     'prune_after_hours' => 24,
 
     /*
-    | Files uploaded to the media library itself (ADR-0161) follow an images field's defaults when
-    | their extension is an image's. Other files need an extension listed in extensions (space
-    | separated): documents, video and audio by default. Types a browser runs, such as html or svg,
-    | are never taken. max_kb is the largest file accepted; raise it for video.
+    | The media library holds images, video and audio (ADR-0166). Images uploaded to it follow an
+    | images field's defaults; video and audio need an extension listed in extensions (space
+    | separated). Documents and types a browser runs, such as html or svg, are never taken.
+    | max_kb is the largest file accepted; raise it for video.
     */
     'library' => [
         'max_kb' => (int) env('LYNX_MEDIA_LIBRARY_MAX_KB', 10240),

@@ -1916,3 +1916,20 @@ Staying in English: action descriptions, console output, the change summaries th
 
 **Consequences:** No stored value changes for the library. A save of a page with media fields reads its item rows once more. A file whose path changed outside Lynx loses its row's usages until a sync finds it again.
 
+
+## ADR-0166: The media library holds images, video and audio
+
+**Status:** Accepted. Amends ADR-0161 before its first release.
+
+**Context:** ADR-0161 put every upload in the library, documents included, and the **Media** screen had a Documents filter. Documents are not media: a PDF or a spreadsheet belongs to the page that offers it, has no alt text, focus point or preview, and editors look for it on that page. Uploads to the library also checked anything that was not an image against a files field's defaults, so the library took PDFs and refused video and audio, which the screen filters by.
+
+**Decision:**
+
+- The library holds images, video and audio: files whose MIME type starts with `image/`, `video/` or `audio/` (`LibraryTypes`).
+- A document in a files field belongs to its page, as before the library. The usage index gives it no row and no usages, and drops a row a page's document got earlier. `media.prune` keeps it while a value names it.
+- A files field still takes video and audio. Those files get rows like images, and its **Choose from library** lists them. A files field whose extensions name no video or audio type offers no **Choose from library**.
+- Uploads to the library take an images field's image types and the video and audio types `lynx-media.library.extensions` lists (default `mp4 webm mov m4v mp3 m4a wav ogg`), less any type `FileTypes` refuses. The upload's content decides: a file whose detected type is not media is refused, whatever its name.
+- The **Media** screen, Choose from library and the Unused media insight read only media rows, so a document row from before this decision stays out of sight. The Documents filter goes.
+- Using one document on several pages is left for later, as a choice of another page's file in a files field, without the library.
+
+**Consequences:** Documents get no **Used in**, no Unused report and no listing on the **Media** screen. A page that holds a document the library took before this decision keeps it. The library's own upload limit (`library.max_kb`, 10 MB) is small for video, so sites with video raise it.

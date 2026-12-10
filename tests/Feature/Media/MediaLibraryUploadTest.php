@@ -51,11 +51,11 @@ it('stores a library file in its own folder with a row', function (): void {
         ->and($row)->toMatchObject(['path' => $stored['file'], 'name' => 'Harbor at Dawn.jpg', 'mime' => 'image/jpeg', 'width' => 500, 'height' => 400, 'home_page_id' => null, 'folder_id' => null]);
 });
 
-it('takes a document under a files field\'s rules', function (): void {
-    $stored = uploadToLibrary(['base64' => base64_encode('%PDF-1.4 brochure'), 'filename' => 'brochure.pdf']);
+it('takes an audio file under the library\'s own types', function (): void {
+    $stored = uploadToLibrary(['base64' => base64_encode(mp3Audio()), 'filename' => 'interview.mp3']);
 
-    expect($stored['file'])->toEndWith('/brochure.pdf')
-        ->and(DB::table(MediaTables::MEDIA)->find($stored['id'])?->mime)->toBe('application/pdf');
+    expect($stored['file'])->toEndWith('/interview.mp3')
+        ->and(DB::table(MediaTables::MEDIA)->find($stored['id'])?->mime)->toStartWith('audio/');
 });
 
 it('puts the file in a folder', function (): void {

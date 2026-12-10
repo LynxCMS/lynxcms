@@ -38,6 +38,12 @@ final readonly class LibraryUpload
         $type = $types->typeOf($this->name($input));
         $settings = ['max_kb' => Value::int(config('lynx-media.library.max_kb'), UploadReader::DEFAULT_MAX_KB)] + $types->settingsFor($type);
         $upload = $this->uploads->read($input, $type, $settings);
+
+        // The content decides, so a document named like a video stays out (ADR-0166).
+        if (! LibraryTypes::isMedia(Value::string($upload->values['mime'] ?? ''))) {
+            throw ValidationException::withMessages(['file' => Value::string(__('lynx-media::validation.not_media'))]);
+        }
+
         $now = now();
         $disk = $this->paths->diskName(false);
         $id = (int) DB::table(MediaTables::MEDIA)->insertGetId([

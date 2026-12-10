@@ -34,8 +34,8 @@ it('makes the thumbnail when an image is uploaded to the library', function (): 
     expect(Storage::disk('public')->files('lynx/library/'.$upload['id']))->toHaveCount(2);
 });
 
-it('makes no thumbnail for a document or a dry run', function (): void {
-    $document = thumbUpload('brochure.pdf', '%PDF-1.4 brochure');
+it('makes no thumbnail for an audio file or a dry run', function (): void {
+    $document = thumbUpload('interview.mp3', mp3Audio());
     lynx()->run(StoreMedia::class, ['base64' => base64_encode(jpeg(900, 600)), 'filename' => 'draft.jpg'], dryRun: true);
 
     expect(Storage::disk('public')->files('lynx/library/'.$document['id']))->toHaveCount(1)
@@ -45,7 +45,7 @@ it('makes no thumbnail for a document or a dry run', function (): void {
 it('queues a thumbnail for every image in the library on backfill', function (): void {
     thumbUpload('harbor.jpg', jpeg(900, 600));
     thumbUpload('bridge.jpg', jpeg(900, 600));
-    thumbUpload('brochure.pdf', '%PDF-1.4 brochure');
+    thumbUpload('interview.mp3', mp3Audio());
     Queue::fake();
 
     $this->artisan('lynx:media:backfill')->assertSuccessful();

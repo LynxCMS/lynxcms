@@ -23,15 +23,15 @@ beforeEach(function (): void {
     Storage::fake('local');
     courseSite();
     lynx()->fields->add('gallery', 'images', settings: ['max_files' => 2]);
-    lynx()->fields->add('downloads', 'files', settings: ['extensions' => 'pdf']);
+    lynx()->fields->add('recordings', 'files', settings: ['extensions' => 'mp3']);
     lynx()->fields->add('slides', 'images', settings: ['private' => true]);
     lynx()->fields->add('posters', 'images', settings: ['per_language' => true]);
-    lynx()->templates->update('course', ['add' => ['gallery', 'downloads', 'slides', 'posters']]);
+    lynx()->templates->update('course', ['add' => ['gallery', 'recordings', 'slides', 'posters']]);
     ['alpha' => $alpha, 'beta' => $beta] = createCourses('alpha', 'beta');
     $this->alphaId = (int) $alpha->id;
     $this->betaId = (int) $beta->id;
     $this->photo = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode(jpeg(400, 300)), 'filename' => 'harbor.jpg'])->value['id'];
-    $this->pdf = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode('%PDF-1.4 test'), 'filename' => 'notes.pdf'])->value['id'];
+    $this->audio = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode(mp3Audio()), 'filename' => 'interview.mp3'])->value['id'];
     $this->actingAs(new GenericUser(['id' => 1]));
 });
 
@@ -59,9 +59,9 @@ it('lists only images for an images field', function (): void {
 });
 
 it('lists only the extensions a files field takes', function (): void {
-    $html = Livewire::test(LibraryPicker::class, ['field' => 'downloads', 'owner' => 'f1'])->html();
+    $html = Livewire::test(LibraryPicker::class, ['field' => 'recordings', 'owner' => 'f1'])->html();
 
-    expect(pickerFiles($html))->toBe([$this->pdf]);
+    expect(pickerFiles($html))->toBe([$this->audio]);
 });
 
 it('lists other pages\' files the editor may view and no library files without media.view', function (): void {
@@ -116,7 +116,7 @@ it('adds nothing the editor may not see, of the wrong type, or past the field\'s
     $fourth = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode(jpeg(40, 30)), 'filename' => 'd.jpg'])->value['id'];
 
     $component = Livewire::test(MediaField::class, ['pageId' => $this->alphaId, 'field' => 'gallery'])
-        ->call('chooseFromLibrary', [$this->pdf, $this->photo, $third, $fourth]);
+        ->call('chooseFromLibrary', [$this->audio, $this->photo, $third, $fourth]);
 
     expect(array_column($component->get('items'), 'file'))->toHaveCount(2);
 

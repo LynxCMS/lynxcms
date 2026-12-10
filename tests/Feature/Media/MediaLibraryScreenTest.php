@@ -67,7 +67,7 @@ it('finds files by search, type and Unused', function (): void {
 
     Livewire::test(MediaLibrary::class)
         ->set('search', 'harb')->assertSeeHtml('data-media-file="'.$harbor.'"')->assertDontSeeHtml('data-media-file="'.$bridge.'"')
-        ->set('search', '')->set('type', 'documents')->assertDontSeeHtml('data-media-file="'.$harbor.'"')
+        ->set('search', '')->set('type', 'audio')->assertDontSeeHtml('data-media-file="'.$harbor.'"')
         ->set('type', 'images')->set('isUnused', true)->assertSeeHtml('data-media-file="'.$bridge.'"');
 });
 
@@ -93,7 +93,7 @@ it('uploads files into the open folder', function (): void {
 
 it('offers a full-size view of images in the grid and the list', function (string $view): void {
     $photo = screenFile('harbor.jpg');
-    $document = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode('%PDF-1.4 x'), 'filename' => 'brochure.pdf'])->value['id'];
+    $document = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode(mp3Audio()), 'filename' => 'interview.mp3'])->value['id'];
 
     Livewire::test(MediaLibrary::class)->set('view', $view)
         ->assertSeeHtml('data-media-zoom="'.$photo.'"')
@@ -123,7 +123,7 @@ it('shows in the list whether each image has alt text', function (): void {
     $decorative = screenFile('decorative.jpg');
     lynx()->run(UpdateMedia::class, ['id' => $described, 'alt' => ['pt' => 'Um porto']]);
     lynx()->run(UpdateMedia::class, ['id' => $decorative, 'decorative' => true]);
-    $document = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode('%PDF-1.4 x'), 'filename' => 'brochure.pdf'])->value['id'];
+    $document = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode(mp3Audio()), 'filename' => 'interview.mp3'])->value['id'];
     $entry = lynx()->run(StoreMedia::class, ['page' => $alpha, 'field' => 'gallery', 'base64' => base64_encode(jpeg(20, 20)), 'filename' => 'still.jpg'])->value;
     lynx()->run(SavePage::class, ['id' => $alpha, 'values' => ['gallery' => [['values' => $entry + ['alt' => ['default' => 'A still']]]]]]);
     $pageFile = (int) DB::table(MediaTables::MEDIA)->where('path', $entry['file'])->value('id');
