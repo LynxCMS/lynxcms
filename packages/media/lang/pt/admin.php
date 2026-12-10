@@ -106,4 +106,13 @@ return [
         'alt_none' => 'Não é uma imagem',
         'alt_unknown' => 'Na página',
     ],
+    'picker' => [
+        'open' => 'Escolher da biblioteca',
+        'title' => 'Escolher da biblioteca',
+        'description' => 'Ficheiros que pode ver e que este campo aceita. Selecione-os e adicione-os ao campo.',
+        'select' => 'Selecionar :file',
+        'none' => 'Não há aqui ficheiros que este campo aceite.',
+        'limit' => '{1} Este campo aceita mais 1 ficheiro.|[2,*] Este campo aceita mais :count ficheiros.',
+        'add' => '{0} Adicionar ficheiros|{1} Adicionar 1 ficheiro|[2,*] Adicionar :count ficheiros',
+    ],
 ];

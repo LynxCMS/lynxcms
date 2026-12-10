@@ -106,4 +106,13 @@ return [
         'alt_none' => 'Not an image',
         'alt_unknown' => 'On page',
     ],
+    'picker' => [
+        'open' => 'Choose from library',
+        'title' => 'Choose from library',
+        'description' => 'Files you may see that this field takes. Select them, then add them to the field.',
+        'select' => 'Select :file',
+        'none' => 'No files here that this field takes.',
+        'limit' => '{1} This field takes 1 more file.|[2,*] This field takes :count more files.',
+        'add' => '{0} Add files|{1} Add 1 file|[2,*] Add :count files',
+    ],
 ];

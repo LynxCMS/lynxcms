@@ -16,6 +16,7 @@ use LynxCms\Admin\AdminAccess;
 use LynxCms\Admin\Editor\LocalizedForm;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Actions\StoreMedia;
+use LynxCms\Media\Admin\Livewire\Concerns\ChoosesFromLibrary;
 use LynxCms\Media\Admin\MediaConverter;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
@@ -33,6 +34,7 @@ use LynxCms\Media\Images\ImageLimits;
  */
 final class MediaField extends Component
 {
+    use ChoosesFromLibrary;
     use WithFileUploads;
 
     /** @var list<array<string, mixed>> form items (MediaConverter) */
@@ -183,6 +185,9 @@ final class MediaField extends Component
             'languages' => LocalizedForm::languages(),
             'allowedTags' => Value::strings($settings['tags'] ?? []),
             'subfields' => $type instanceof MediaFieldType ? $type->subfields($settings, null) : [],
+            // Choose from library (ADR-0162): public fields only, as library files are public.
+            'canChoose' => $canUpload && ! MediaFieldType::isPrivate($settings),
+            'pickerRemaining' => $this->picking === null ? 0 : ($this->room($max, $this->picking === 'shared' || $this->language === '' ? null : $this->language) ?? 0),
             'field' => $definition,
         ]);
     }
