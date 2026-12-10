@@ -67,9 +67,9 @@ The Finder compares media fields only by how many files they hold. It gains thei
 ## Pull requests, in order
 
 1. Fields for files: alt text, decorative, `fields` on media fields, the inputs in the file details, values on `Pagefile`, `<x-lynx-image figure>`.
-2. The library's data: tables, rows on upload, `lynx:media:backfill`, usages, the `media` id check on save, `media.delete` with `confirm_used`, folders, prune skipping files with a row.
-3. The library screen: grid, list, search, filters, Unused, folders, upload, zoom, the details dialog with Used in and the typed confirmation.
-4. **Choose from library** in media fields, making a page file a library file when chosen, and the details fallback.
+2. The library's data: tables, rows on upload, `lynx:media:backfill`, usages, `media.delete` with `confirm_used`, folders, prune skipping files with a row.
+3. The library screen: grid, list, search, filters (Unused, Missing alt text), folders, upload, zoom, the details dialog with the focus point, Used in and the typed confirmation, thumbnails made at upload and queued by the backfill.
+4. **Choose from library** in media fields, making a page file a library file when chosen, the details fallback, and the `media` id check on save (choosing is the first way a value gets a file from outside its page).
 5. Page Finder properties of media fields, and the Unused media insight.
 
 Each PR updates the docs it touches.
