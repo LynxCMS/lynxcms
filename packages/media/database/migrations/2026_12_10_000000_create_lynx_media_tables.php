@@ -63,7 +63,9 @@ return new class extends Migration
             $table->char('item_key', 26);
             // A file for one language (ADR-0150); null for every language.
             $table->foreignId('language_id')->nullable()->constrained(Tables::LANGUAGES)->cascadeOnDelete();
-            $table->index('media_id');
+            // By file and page: the library's Missing alt text filter finds a page file's usage on
+            // its home page, which media_id alone left to the page_id index (440 ms at 100,000 files).
+            $table->index(['media_id', 'page_id']);
             $table->index('page_id');
         });
     }
