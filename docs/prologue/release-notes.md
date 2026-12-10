@@ -22,6 +22,7 @@ Images get alt text and a Decorative switch, and images and files fields can giv
 - **Page Finder** compares the files of images and files fields by their alt text, description, file name, type, width, height, tags, language and the fields the media field adds, as **Gallery: Alt text**. A condition matches a page when one of its files does. See [Page Finder](/modules/finder).
 - **Unused media** is a new [Insights](/modules/insights) source: files no live page, draft or page in the trash has used for 30 days, with their count and size. The `lynx_media` table gains an `unused_since` column, so run `php artisan migrate`.
 - The page editor shows a library file's alt text and description as placeholders while the page has none of its own.
+- The media library takes video and audio (`mp4 webm mov m4v mp3 m4a wav ogg`) and OpenDocument files besides images and documents. Uploads to the library refused them before, though the **Media** screen filters by video and audio. `library.extensions` in `config/lynx-media.php` sets the list.
 - **Language tabs** in the admin name each language in the language the editor reads the admin in, such as "Inglês" for English to a Portuguese editor, unless the language has a `label` (ADR-0164). The line superusers see under a field's label shows its kind in the admin's language, with the type name on hover.
 
 ### Breaking changes
