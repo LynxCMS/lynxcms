@@ -61,7 +61,7 @@ The Finder compares media fields only by how many files they hold. It gains thei
 
 - Rendering: unchanged, since values carry their file's facts.
 - A save: a diff of the page's rows in `lynx_media_usages`.
-- The library screen: 60 files a page, indexed on `(folder_id, created_at)` and `mime`; page files filtered by `PageScope` on their uploading page, skipped for superusers. Measured with 100,000 files before the screen merges.
+- The library screen: 60 files a page, indexed on `(folder_id, created_at)` and `mime`; page files filtered by `PageScope` on their uploading page, skipped for superusers. Measured with 100,000 files (20% page files on 50 pages, 44,000 usages) on 2026-12-10: the count and a page of 60 each take under 10 ms on SQLite and under 30 ms on PostgreSQL for a folder, a type, Unused and the last page; a search takes 30 to 50 ms and 70 to 80 ms (LIKE, no index); Missing alt text took 440 ms and 200 ms with usages indexed on `media_id` alone, so the table indexes `(media_id, page_id)` instead: 16 ms and 40 ms. A user with a scoped role adds a few milliseconds.
 - Thumbnails: the `thumb` size is made at upload, and `lynx:media:backfill` queues them for existing files, so opening the library doesn't make 60 sizes at once.
 
 ## Pull requests, in order

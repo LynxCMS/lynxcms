@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use LynxCms\Contracts\Actions\Actor;
 use LynxCms\Core\Actions\Pages\SavePage;
@@ -123,4 +124,10 @@ it('shows a page\'s files only to users who may view the page, and library files
 
     expect(libraryListed(new LibraryFilter, Actor::user(5)))->toEqualCanonicalizing([$beta, $library])
         ->and(libraryListed(new LibraryFilter, Actor::user(6)))->toEqualCanonicalizing([$alpha, $beta]);
+});
+
+it('indexes usages by file and page for the Missing alt text filter', function (): void {
+    $indexes = array_column(Schema::getIndexes(MediaTables::USAGES), 'columns');
+
+    expect($indexes)->toContain(['media_id', 'page_id'])->not->toContain(['media_id']);
 });
