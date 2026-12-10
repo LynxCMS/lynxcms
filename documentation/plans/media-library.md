@@ -16,9 +16,10 @@ Status: agreed on 2026-12-10, nothing built. Roadmap item "A central media libra
 - **`lynx_media_texts`:** `(media_id, language_id, description)`, the description per language of files whose home is the library. Languages are rows (rule 4).
 - **`lynx_media_folders`:** `id`, `parent_id`, `name`, `sort`. One table for nested folders.
 - **`lynx_media_usages`:** `(media_id, page_id, field_id, language_id, item_key)`, kept in step by the value writer in the same transaction, like `lynx_page_references` (ADR-0145). Drafts are not indexed. `lynx:media:usages:rebuild` repairs it.
-- **Values** keep their keys and gain `media`, the row's id. The file's path, type, size and dimensions are read from the row, so replacing a file reaches every value. Values keep their own `focus`, `description`, `tags` and `language`.
+- **Values** keep their keys and gain `media`, the row's id. They keep their copy of the path, type, size and dimensions, so rendering a page reads no extra table (see Performance). Every save takes those facts from the row, and `media.replace` updates them in live values. Values keep their own `focus`, `description`, `tags` and `language`.
+- **Rows** also hold `hash` (SHA-256 of the bytes), `sizes_bytes` (the bytes of its sizes, updated when a size is written or deleted) and `version` (raised by `media.replace`, added to URLs as `?v=` so caches fetch the new file).
 - **Files stay where they are.** Uploads in a page still go to `{root}/{page id}/`; library uploads go to `{root}/library/{media id}/`.
-- **Backfill:** a migration adds a row for every stored file, from values, item tables and revisions, with the page as its home, and writes `media` into the values. `lynx:media:backfill` runs it again for files that were missing on disk during the migration (ADR-0082).
+- **Backfill:** the migration only creates the tables. `lynx:media:backfill` adds a row for every stored file (from item tables, drafts, trashed pages and revisions, the scan `media.prune` already runs daily), with the page as its home, in chunks, and writes `media` into the values. It runs again safely, and also for files that were missing on disk (ADR-0082). Values without `media` keep working: they are matched to rows by `(disk, path)`, unique.
 
 ## Details: where they live and which one wins
 
@@ -33,7 +34,9 @@ A page reads a file's details in this order: its own value, then the home. A des
 
 **A home that goes away.** When the uploading page removes the file, or the page is deleted for good, the row becomes the home: the page's details are copied to the row once, in the same action, and `home_page_id` becomes null. Other pages that use the file keep the same details.
 
-## Visibility
+## Permissions
+
+### Visibility
 
 | File | Who sees it in the library and the picker |
 |---|---|
@@ -44,13 +47,67 @@ A page reads a file's details in this order: its own value, then the home. A des
 - **Add to library** makes the row the home of a public page file (`media.adopt`), so everyone with `media.view` sees it.
 - `lynx-media.library.shared_page_files` (default false) shows every public page file to anyone with `media.view`.
 - **Used in** lists the pages the user may view and counts the others ("Used on 3 more pages you can't open"), without naming them.
+- **Field access (ADR-0151).** A use in a field the user's roles may not view doesn't count toward seeing the file. Fields with managed access are few, so the actor's hidden field ids are read once per request and left out of the usage query.
+- **Trashed pages** count as uses. **Used in** marks them, so a file isn't deleted while a restore could still need it, and they keep it out of **Unused**.
+- **Query.** Visibility is one `EXISTS` on `lynx_media_usages` joined to pages, filtered by `PageScope` for `pages.view` (the closure table makes branches cheap). Superusers, the console and roles with an unlimited `pages.view` skip it.
+
+### Writes
+
+- **Choosing a file is checked like a page reference (ADR-0154).** `pages.save` refuses a value that adds a `media` id the actor can't see in the library, so an editor can't put an id in the form and show a hidden or private file on their page. Files the value already holds are kept.
+- **Private files** (ADR-0077) are never offered by the picker, refused by `pages.save` on another page, and refused by `media.adopt`. The library holds public files only at first.
+- **Library details.** `media.manage` changes the description of a library file, which shows on every page without a description of its own, pages outside the editor's scope included. That is the point of a shared library; folder permissions come later if a site needs them.
+- **Agents and MCP** get the same actions and checks, as their user or the anonymous role. `media.store` keeps its rules for URLs (public hosts only).
+- **URLs.** Library files sit at `{root}/library/{media id}/`, public as page files are today: anyone with the address can open them. The library is for files meant for the site.
+
+### Permissions to add
+
+`media.view`, `media.upload`, `media.manage`, `media.delete`. The installer gives them to the editor role, except `media.delete`.
 
 ## Deleting
 
 - Removing a file from a page keeps the file. It stays in the library and shows under **Unused** when no page uses it.
 - Deleting a page keeps its files, which move to the library as above.
-- `media.delete` (permission `media.delete`) deletes a file and its sizes. It is refused while the file is used on a page the user can't view, and asks for confirmation while it is used on pages they can. Drafts and revisions that hold the file are counted in the confirmation, and show the file as missing after it is gone.
+- `media.delete` (permission `media.delete`) deletes a file and its sizes. It is refused while the file is used on a page the user can't view. Drafts and revisions that hold the file are counted in the confirmation, and show the file as missing after it is gone.
+- **Deleting a file a page uses needs a typed confirmation.** The dialog warns that the file is used, lists the pages (as **Used in** does) and how many drafts and revisions hold it, and enables **Delete** only once the editor types `DELETE` in its field. The word comes from the admin's language files (`DELETE` in English), so editors type it in the language they read. An unused file asks for a plain confirmation.
+- **The action checks it too**, so MCP clients and the agent can't skip it: `media.delete` refuses a used file unless its input has `confirm_used: true`. The admin sends it only after the typed word matched, checked again on the server in the Livewire component. Agents get the refusal with the pages that use the file, and must ask their user.
+- Deleting several files from **Unused** needs no typed word, since none is used; if one became used since the list loaded, the action refuses it and the rest are deleted.
 - `media.prune` keeps deleting what has no row: sizes no longer used and files left by a failed upload. Files with a row are only deleted by `media.delete`.
+
+## Performance
+
+| Path | Cost |
+|---|---|
+| A page render | No change: values carry their file facts, as today. |
+| A save | A diff of the page's rows in `lynx_media_usages`, in the save's transaction, like the reference index. The facts of chosen files come from their rows in one query. |
+| The library screen | 60 files a page, ordered by `created_at` (indexed with `folder_id`), filters on `mime` and `folder_id`, search on `name` and the descriptions in the editor's language. One `EXISTS` for visibility, skipped for superusers. Target: under 100 ms with 100,000 files and 50,000 pages on SQLite and PostgreSQL, measured with `lynx:bench` before PR 2 merges. |
+| Thumbnails | The `thumb` size is made when a file is stored (queued with `queue_sizes`), so opening the library never makes 60 sizes at once. `lynx:media:backfill` queues thumbs of existing files. |
+| Backfill | The same scan as `media.prune`, chunked, as a command, outside the migration. |
+| `media.replace` | Rows of live values from `lynx_media_usages`; a `ContentChanged` for those pages, so the page cache and menus clear. |
+| `media.prune` | Today it lists every file on the disk daily, which is slow and billed per request on S3 or R2 with many files. With rows it lists only the folders of rows changed since the last run, plus the upload folder for failed uploads. |
+
+## Disk usage
+
+- **Reuse.** Today a logo used on 30 pages is 30 copies, each with its sizes. Choosing from the library keeps one.
+- **Duplicates on upload.** `media.store` computes `hash`. An upload equal to a file the user can see offers that file instead; the editor may still upload a copy.
+- **Growth.** Files removed from pages are no longer pruned, so the library grows until someone deletes. **Unused** and the insight below keep that visible.
+- **Sizes.** Each original has its sizes: presets, srcset widths, and a new set after every focus change (the focus is in the size's name), which stays until the file goes. With rows, changing the focus deletes the sizes made for the old focus, and `sizes_bytes` counts what is left.
+- **Limits.** Library uploads use `lynx-media.library.max_kb` and `max_width`/`max_height` (2560), scaled down as fields do.
+- **Report.** The library's header shows the total: originals, sizes, and unused files. Backups with `--files` copy all of it, unused files included.
+
+## Insights
+
+A media source for `lynxcms/insights`, registered by the media module when insights is installed. ADR-0155 refuses plans that delete, which is right for files (a plan approved weeks later, files used only in revisions), so these insights inform and point to the library.
+
+| Insight | Finds | Evidence | Weight |
+|---|---|---|---|
+| Unused media | Files no live, draft or trashed page uses, uploaded more than `lynx-media.library.unused_after_days` (30) ago | Count, bytes with sizes, oldest upload, how many only revisions hold | Bytes |
+| Duplicate files | Rows sharing a `hash` | Groups, bytes that one copy each would save | Bytes |
+| Images without a description | Images on published pages with no description in a published language, from the page or its home | Pages, languages | Views of the pages when metrics exist (ADR-0156), else the count |
+| Large originals | Originals over 5 MB used on published pages | Files, pages | Bytes |
+
+- The first three are worth building first; large originals can wait.
+- **A link to the library.** An insight lists pages, but these are about files. `Insight` gains an optional `url` (a new argument with a default, so existing sources keep working), and the report shows it as a button: **Open in Media library**, with the filter applied.
+- Deleting stays an editor's choice in the library: select files under Unused, **Delete**, confirm.
 
 ## Actions and permissions
 
@@ -73,17 +130,19 @@ Every write is an action (rule 1), so MCP and the agent get them too.
 
 ## Pull requests, in order
 
-1. Tables, rows for new uploads, the backfill, the usage index, and values read through the row. No screens.
+1. Tables, rows for new uploads (hash, thumb), the backfill command, the usage index, the `pages.save` check on `media` ids, and values normalized from rows. No screens.
 2. The library screen and the details dialog, read only for page files.
 3. **Choose from library** in the fields.
 4. Library uploads, `media.update`, folders, `media.adopt`, `media.replace`, `media.delete`, Unused, and homes moving to the library.
-5. Docs: a Media library section in Images and Files, the actions, the setting.
+5. The insights source (unused, duplicates, missing descriptions) and `Insight::$url`.
+6. Docs: a Media library section in Images and Files, the actions, the settings, the insights.
 
 ## ADRs to write
 
 - The library's tables and values pointing to rows (supersedes the part of ADR-0046 that deletes unused files with a row).
 - Details: the home and the order a page reads them in.
-- Visibility of page files in the library.
+- Visibility of page files in the library, and the `media` id check on save.
+- An amendment to ADR-0155 for `Insight::$url`.
 
 ## Later
 
