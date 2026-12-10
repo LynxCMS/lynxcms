@@ -53,7 +53,10 @@ it('opens private PDFs in the browser, sandboxed and never sniffed', function ()
 });
 
 it('downloads other private files instead of opening them', function (): void {
-    $response = $this->get(handoutUrl('grades.csv', "<script>alert(1)</script>\n"))->assertOk();
+    // A file stored before uploads checked content: its content is HTML whatever its name.
+    $url = handoutUrl('grades.csv', "name,grade\nAna,18\n");
+    Storage::disk('local')->put(Storage::disk('local')->allFiles()[0], "<!DOCTYPE html><script>alert(1)</script>\n");
+    $response = $this->get($url)->assertOk();
 
     expect($response->headers->get('Content-Disposition'))->toStartWith('attachment')
         ->and($response->headers->get('X-Content-Type-Options'))->toBe('nosniff');
