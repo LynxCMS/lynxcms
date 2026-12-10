@@ -69,7 +69,7 @@ it('turns form items back into stored items, sending cleared texts so they repla
             'description' => ['default' => null, 'pt' => null],
             'tags' => [],
             'language' => '',
-            'decorative' => false,
+            'decorative' => null,
         ],
     ]]);
 });
