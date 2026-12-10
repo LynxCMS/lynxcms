@@ -96,5 +96,13 @@ return [
         'type_word' => 'Type :word to delete the file.',
         'delete_confirm' => 'Delete :file? This cannot be undone.',
         'deleted' => 'File deleted.',
+        'upload' => 'Upload',
+        'upload_to' => 'Files go to :folder.',
+        'uploaded_count' => '{1} :count file uploaded.|[2,*] :count files uploaded.',
+        'alt_set' => 'Set',
+        'alt_missing' => 'Missing',
+        'alt_decorative' => 'Decorative',
+        'alt_none' => 'Not an image',
+        'alt_unknown' => 'On page',
     ],
 ];

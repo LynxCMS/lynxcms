@@ -96,5 +96,13 @@ return [
         'type_word' => 'Escreva :word para eliminar o ficheiro.',
         'delete_confirm' => 'Eliminar :file? Não é possível desfazer.',
         'deleted' => 'Ficheiro eliminado.',
+        'upload' => 'Carregar',
+        'upload_to' => 'Os ficheiros vão para :folder.',
+        'uploaded_count' => '{1} :count ficheiro carregado.|[2,*] :count ficheiros carregados.',
+        'alt_set' => 'Definido',
+        'alt_missing' => 'Em falta',
+        'alt_decorative' => 'Decorativa',
+        'alt_none' => 'Não é uma imagem',
+        'alt_unknown' => 'Na página',
     ],
 ];

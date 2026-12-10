@@ -257,7 +257,7 @@ Without a `folder`, the file goes in the **Main library**, the library's top lev
 
 The result holds the row's `id` and the stored `file`, such as `library/12/logo.png`. An image follows an images field's rules and any other file a files field's. `library.max_kb` in `config/lynx-media.php` caps their size.
 
-The **Media** screen shows the open folder's folders and files, as a grid or a list, newest first. A search looks through every folder, by file name, alt text, description and tag. **Type** and **Unused** narrow the list, and files dropped on the upload zone go into the open folder. Clicking a file opens its details: its address, alt text and description per language, tags, Decorative switch and folder, and the pages that use it. A file uploaded for a page links to that page instead, where its details are edited. Pages the editor can't view are counted without their names.
+The **Media** screen shows the open folder's folders and files, as a grid or a list, newest first. A search looks through every folder, by file name, alt text, description and tag. **Type** and **Unused** narrow the list. The list view shows whether each image has alt text. **Upload** opens a dialog whose files go into the open folder. Clicking a file opens its details: its address, alt text and description per language, tags, Decorative switch and folder, and the pages that use it. A file uploaded for a page links to that page instead, where its details are edited. Pages the editor can't view are counted without their names.
 
 Deleting a file that pages use asks the editor to type `DELETE`, the same word in every language. An unused file asks for a plain confirmation.
 

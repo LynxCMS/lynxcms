@@ -96,5 +96,13 @@ return [
         'type_word' => 'Escribe :word para eliminar el archivo.',
         'delete_confirm' => '¿Eliminar :file? No se puede deshacer.',
         'deleted' => 'Archivo eliminado.',
+        'upload' => 'Subir',
+        'upload_to' => 'Los archivos van a :folder.',
+        'uploaded_count' => '{1} :count archivo subido.|[2,*] :count archivos subidos.',
+        'alt_set' => 'Definido',
+        'alt_missing' => 'Falta',
+        'alt_decorative' => 'Decorativa',
+        'alt_none' => 'No es una imagen',
+        'alt_unknown' => 'En la página',
     ],
 ];

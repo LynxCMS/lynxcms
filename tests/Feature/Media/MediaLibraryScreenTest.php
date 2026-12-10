@@ -8,10 +8,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use LynxCms\Admin\Navigation;
+use LynxCms\Core\Actions\Pages\SavePage;
 use LynxCms\Core\Actions\Roles\AssignRoles;
 use LynxCms\Core\Actions\Roles\SaveRole;
 use LynxCms\Media\Actions\SaveMediaFolder;
 use LynxCms\Media\Actions\StoreMedia;
+use LynxCms\Media\Actions\UpdateMedia;
 use LynxCms\Media\Admin\Livewire\MediaLibrary;
 use LynxCms\Media\MediaTables;
 
@@ -74,9 +76,37 @@ it('uploads files into the open folder', function (): void {
     Livewire::test(MediaLibrary::class)
         ->call('openFolder', $press)
         ->set('uploads', [UploadedFile::fake()->createWithContent('logo.jpg', jpeg(40, 40))])
-        ->assertHasNoErrors();
+        ->assertHasNoErrors()->assertDispatched('close-dialog-media-upload');
 
     expect(DB::table(MediaTables::MEDIA)->where('folder_id', $press)->value('name'))->toBe('logo.jpg');
+});
+
+it('keeps the upload dialog open to show a refused file', function (): void {
+    Livewire::test(MediaLibrary::class)
+        ->set('uploads', [UploadedFile::fake()->createWithContent('shell.php', '<?php echo 1;')])
+        ->assertHasErrors('uploads')->assertNotDispatched('close-dialog-media-upload');
+});
+
+it('shows in the list whether each image has alt text', function (): void {
+    lynx()->fields->add('gallery', 'images', settings: ['max_files' => 3]);
+    lynx()->templates->update('course', ['add' => ['gallery']]);
+    $alpha = (int) createCourses('alpha')['alpha']->id;
+    $described = screenFile('described.jpg');
+    $bare = screenFile('bare.jpg');
+    $decorative = screenFile('decorative.jpg');
+    lynx()->run(UpdateMedia::class, ['id' => $described, 'alt' => ['pt' => 'Um porto']]);
+    lynx()->run(UpdateMedia::class, ['id' => $decorative, 'decorative' => true]);
+    $document = (int) lynx()->run(StoreMedia::class, ['base64' => base64_encode('%PDF-1.4 x'), 'filename' => 'brochure.pdf'])->value['id'];
+    $entry = lynx()->run(StoreMedia::class, ['page' => $alpha, 'field' => 'gallery', 'base64' => base64_encode(jpeg(20, 20)), 'filename' => 'still.jpg'])->value;
+    lynx()->run(SavePage::class, ['id' => $alpha, 'values' => ['gallery' => [['values' => $entry + ['alt' => ['default' => 'A still']]]]]]);
+    $pageFile = (int) DB::table(MediaTables::MEDIA)->where('path', $entry['file'])->value('id');
+
+    Livewire::test(MediaLibrary::class)->set('view', 'list')
+        ->assertSeeHtml('data-media-alt="'.$described.':set"')
+        ->assertSeeHtml('data-media-alt="'.$bare.':missing"')
+        ->assertSeeHtml('data-media-alt="'.$decorative.':decorative"')
+        ->assertSeeHtml('data-media-alt="'.$pageFile.':set"')
+        ->assertSeeHtml('data-media-alt="'.$document.':none"');
 });
 
 it('adds, renames and deletes folders', function (): void {

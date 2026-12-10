@@ -19,14 +19,17 @@ use LynxCms\Media\Admin\LibraryFile;
 use LynxCms\Media\Admin\Livewire\Concerns\ManagesFolders;
 use LynxCms\Media\Fields\FilesType;
 use LynxCms\Media\Fields\ImagesType;
+use LynxCms\Media\Library\AltTexts;
 use LynxCms\Media\Library\LibraryFilter;
 use LynxCms\Media\Library\LibraryFolders;
 use LynxCms\Media\Library\LibraryQuery;
+use stdClass;
 
 /**
  * The media library screen (ADR-0161): the open folder's folders and files, a grid or a list,
  * newest first, PAGE_SIZE at a time; a search across every folder, a type filter and Unused;
- * uploads into the open folder through media.store; and the folder form (ManagesFolders).
+ * uploads into the open folder through media.store, from the upload dialog; the list view's alt
+ * text column (AltTexts); and the folder form (ManagesFolders).
  * A file's details open in MediaDetails.
  *
  * @internal
@@ -111,11 +114,20 @@ final class MediaLibrary extends Component
     {
         abort_unless(app(AdminAccess::class)->allows('media.upload'), 403);
 
+        $count = count($this->uploads);
+        $isRefused = false;
+
         foreach ($this->uploads as $upload) {
-            $this->storeUpload($upload);
+            $isRefused = ! $this->storeUpload($upload) || $isRefused;
         }
 
         $this->uploads = [];
+
+        // The dialog stays open while it shows a refused file.
+        if (! $isRefused) {
+            $this->notify(trans_choice('lynx-media::admin.library.uploaded_count', $count, ['count' => $count]));
+            $this->dispatch('close-dialog-media-upload');
+        }
     }
 
     public function render(): View
@@ -125,9 +137,11 @@ final class MediaLibrary extends Component
         $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
         $this->page = min($this->page, $lastPage);
         $access = app(AdminAccess::class);
+        $rows = array_values(array_filter($query->forPage($this->page, self::PAGE_SIZE)->get()->all(), fn (mixed $row): bool => $row instanceof stdClass));
 
         return view('lynx-media::livewire.library', [
-            'files' => array_map(LibraryFile::fromRow(...), $query->forPage($this->page, self::PAGE_SIZE)->get()->all()),
+            'files' => array_map(LibraryFile::fromRow(...), $rows),
+            'altTexts' => $this->view === 'list' ? app(AltTexts::class)->statuses($rows) : [],
             'folders' => trim($this->search) === '' ? $this->folders()->children($this->folder) : [],
             'trail' => $this->folder === null ? [] : $this->folders()->trail($this->folder),
             'total' => $total,
@@ -140,14 +154,15 @@ final class MediaLibrary extends Component
         ]);
     }
 
-    private function storeUpload(TemporaryUploadedFile $upload): void
+    /** Stores one upload; false when it was refused, with the reason under uploads. */
+    private function storeUpload(TemporaryUploadedFile $upload): bool
     {
         $contents = $upload->get();
 
         if ($contents === false) {
             $this->addError('uploads', __('lynx-media::admin.unreadable', ['file' => $upload->getClientOriginalName()]));
 
-            return;
+            return false;
         }
 
         try {
@@ -155,7 +170,11 @@ final class MediaLibrary extends Component
             lynx()->run(StoreMedia::class, array_filter(['base64' => base64_encode($contents), 'filename' => $upload->getClientOriginalName(), 'folder' => $this->folder], fn (mixed $value): bool => $value !== null));
         } catch (ValidationException $exception) {
             $this->addError('uploads', $upload->getClientOriginalName().': '.Value::string(collect($exception->errors())->flatten()->first()));
+
+            return false;
         }
+
+        return true;
     }
 
     /** The extensions an images or a files field takes by default, for the file picker. */

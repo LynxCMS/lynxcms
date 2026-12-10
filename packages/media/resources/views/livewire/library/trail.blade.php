@@ -25,14 +25,21 @@
             @endif
         </ol>
     </nav>
-    @if ($canManage && trim($search) === '')
+    @if (($canManage || $canUpload) && trim($search) === '')
         <span class="ms-auto flex flex-wrap gap-2">
-            <x-lynx-admin::ui.button variant="outline" size="sm" type="button" wire:click="newFolder" data-media-new-folder>
-                <x-lucide-folder-plus class="size-4" aria-hidden="true" /> {{ __('lynx-media::admin.library.new_folder') }}
-            </x-lynx-admin::ui.button>
-            @if ($folder !== null)
+            @if ($canManage)
+                <x-lynx-admin::ui.button variant="outline" size="sm" type="button" wire:click="newFolder" data-media-new-folder>
+                    <x-lucide-folder-plus class="size-4" aria-hidden="true" /> {{ __('lynx-media::admin.library.new_folder') }}
+                </x-lynx-admin::ui.button>
+            @endif
+            @if ($canManage && $folder !== null)
                 <x-lynx-admin::ui.button variant="outline" size="sm" type="button" wire:click="editFolder">{{ __('lynx-media::admin.library.rename_folder') }}</x-lynx-admin::ui.button>
                 <x-lynx-admin::ui.button variant="outline" size="sm" type="button" wire:click="deleteFolder" wire:confirm="{{ __('lynx-media::admin.library.delete_folder_confirm') }}">{{ __('lynx-media::admin.library.delete_folder') }}</x-lynx-admin::ui.button>
+            @endif
+            @if ($canUpload)
+                <x-lynx-admin::ui.button size="sm" type="button" x-on:click="$dispatch('open-dialog-media-upload')" data-media-upload-open>
+                    <x-lucide-upload class="size-4" aria-hidden="true" /> {{ __('lynx-media::admin.library.upload') }}
+                </x-lynx-admin::ui.button>
             @endif
         </span>
     @endif

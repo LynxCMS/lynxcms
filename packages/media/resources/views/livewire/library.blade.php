@@ -1,4 +1,4 @@
-{{-- The media library screen (MediaLibrary): toolbar, where the folder sits, its folders, its files and the pager. --}}
+{{-- The media library screen (MediaLibrary): toolbar, where the folder sits, its folders, its files, the pager and the upload dialog. --}}
 <div class="space-y-4" data-media-library>
     @include('lynx-media::livewire.library.toolbar')
     @include('lynx-media::livewire.library.trail')
@@ -7,10 +7,9 @@
         @include('lynx-media::livewire.library.folder-form')
     @endif
 
-    @if ($canUpload && ! $isFiltered)
-        @include('lynx-media::livewire.partials.media-upload', ['model' => 'uploads', 'multiple' => true, 'shrink' => null, 'isImages' => false])
+    @if ($canUpload)
+        @include('lynx-media::livewire.library.upload-dialog')
     @endif
-    @error('uploads') <p data-error-for="uploads" role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
 
     @if ($folders !== [])
         <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label="{{ __('lynx-media::admin.library.folders') }}">
