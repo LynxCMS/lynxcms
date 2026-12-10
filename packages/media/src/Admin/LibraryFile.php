@@ -6,8 +6,9 @@ namespace LynxCms\Media\Admin;
 
 use Illuminate\Support\Carbon;
 use LynxCms\Core\Support\Value;
+use LynxCms\Media\Library\LibraryThumbs;
 use LynxCms\Media\MediaPaths;
-use LynxCms\Media\Values\Pageimage;
+use stdClass;
 use Throwable;
 
 /**
@@ -18,8 +19,6 @@ use Throwable;
  */
 final readonly class LibraryFile
 {
-    private const string THUMB_PRESET = 'thumb';
-
     public function __construct(
         public int $id,
         public string $file,
@@ -41,7 +40,6 @@ final readonly class LibraryFile
         $mime = Value::string($row->mime ?? '');
         $width = isset($row->width) ? Value::int($row->width) : null;
         $height = isset($row->height) ? Value::int($row->height) : null;
-        $focus = Value::map(json_decode(Value::string($row->focus ?? ''), true));
 
         return new self(
             id: Value::int($row->id ?? 0),
@@ -55,7 +53,7 @@ final readonly class LibraryFile
             folder: isset($row->folder_id) ? Value::int($row->folder_id) : null,
             uploadedAt: Carbon::parse(Value::string($row->created_at ?? 'now')),
             url: app(MediaPaths::class)->url($file),
-            thumbnail: str_starts_with($mime, 'image/') ? self::thumbnail($file, $width, $height, $focus) : null,
+            thumbnail: str_starts_with($mime, 'image/') && $row instanceof stdClass ? self::thumbnail($row) : null,
         );
     }
 
@@ -71,21 +69,20 @@ final readonly class LibraryFile
     }
 
     /**
-     * The thumb preset's address, or the original's when the size can't be made (a file missing on
-     * this machine, an image the driver can't read); the failure is reported.
-     *
-     * @param  array<array-key, mixed>  $focus
+     * The thumbnail's address (LibraryThumbs), made here when missing, or the original's when it
+     * can't be made (a file missing on this machine, an image the driver can't read); the failure
+     * is reported.
      */
-    private static function thumbnail(string $file, ?int $width, ?int $height, array $focus): string
+    private static function thumbnail(stdClass $row): string
     {
-        $image = new Pageimage('library', ['file' => $file, 'width' => $width ?? 0, 'height' => $height ?? 0, 'focus' => $focus]);
+        $thumb = app(LibraryThumbs::class)->image($row);
 
         try {
-            return $image->preset(self::THUMB_PRESET)->url();
+            return $thumb->url();
         } catch (Throwable $exception) {
             report($exception);
 
-            return $image->url();
+            return $thumb->original()->url();
         }
     }
 }

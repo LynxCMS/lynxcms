@@ -272,7 +272,7 @@ These actions manage the library. Each is also a tool of the MCP server and the 
 
 The `media.*` permissions decide who sees and changes the library. See [Permissions](/admin/permissions).
 
-Sites that saved files before updating run `php artisan lynx:media:backfill` once. It adds a row for every file pages use and records where each one is used.
+Sites that saved files before updating run `php artisan lynx:media:backfill` once. It adds a row for every file pages use and records where each one is used. It then queues a thumbnail for each image, so a queue worker makes them before the Media screen first needs them. Images uploaded to the library get their thumbnail when they are uploaded.
 
 ## Cleaning up
 

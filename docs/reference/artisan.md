@@ -78,7 +78,7 @@ Each needs its module.
 | Command | Does |
 | --- | --- |
 | `lynx:media:prune --older-than= --dry-run` | Deletes media files that no page, draft or revision uses (the scheduler runs it daily). Needs `lynxcms/media`. |
-| `lynx:media:backfill --dry-run` | Adds the media library's rows for files pages saved before the library existed, and records where each file is used. Run it once after updating. Needs `lynxcms/media`. |
+| `lynx:media:backfill --dry-run` | Adds the media library's rows for files pages saved before the library existed, and records where each file is used, then queues the Media screen's thumbnails. Run it once after updating. Needs `lynxcms/media`. |
 | `lynx:media:pull --page=` | Queues downloads from production for the media files this machine lacks (`LYNX_MEDIA_REMOTE`). Needs `lynxcms/media`. |
 | `lynx:forms:purge --days=` | Deletes old spam and archived form submissions, and submissions older than their form's retention, with their files. Needs `lynxcms/forms`. |
 | `lynx:forms:digest` | Mails the daily summary of new submissions for forms that send one. Scheduled daily at `LYNX_FORMS_DIGEST_AT`. |
