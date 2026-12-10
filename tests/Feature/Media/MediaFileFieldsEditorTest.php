@@ -53,7 +53,7 @@ it('saves alt text, the decorative switch and a file\'s fields from the page edi
     ]);
 });
 
-it('clears alt text, a description, the decorative switch and a file\'s fields', function (): void {
+it('clears alt text, a description and a file\'s fields, and keeps the decorative switch off as the page\'s own', function (): void {
     Livewire::test(PageEditor::class, ['pageId' => $this->alphaId])
         ->set('values.gallery.default.0.alt.default', '')
         ->set('values.gallery.default.0.description.default', '')
@@ -63,7 +63,8 @@ it('clears alt text, a description, the decorative switch and a file\'s fields',
         ->call('save')
         ->assertHasNoErrors();
 
-    expect(editedPicture())->not->toHaveKeys(['alt', 'description', 'decorative', 'copyright'])
+    expect(editedPicture())->not->toHaveKeys(['alt', 'description', 'copyright'])
+        ->and(editedPicture()['decorative'] ?? null)->toBeFalse()
         ->and(editedPicture()['caption'] ?? null)->toBe(['default' => 'Dawn']);
 });
 
@@ -73,7 +74,7 @@ it('shows the inputs of a file\'s fields in its details', function (): void {
     Livewire::test(MediaField::class, ['items' => $items, 'pageId' => $this->alphaId, 'field' => 'gallery'])
         ->set('editing', $items[0]['key'])
         ->assertSeeHtml('wire:model="items.0.alt.default"')
-        ->assertSeeHtml('data-blat-model="items.0.decorative"')
+        ->assertSeeHtml('wire:click="toggleDecorative(0)"')
         ->assertSeeHtml('items.0.fields.copyright.default')
         ->assertSeeHtml('items.0.fields.caption.pt');
 });

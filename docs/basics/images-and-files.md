@@ -280,6 +280,8 @@ A page that uses a library file reads its alt text, description, tags, focus poi
 
 The focus point works the same way. The editor shows the library's focus point until the editor clicks the image, which sets the page's own, as each page crops the image for its own template. **Use the library's focus point** goes back to it. From code, `'focus' => null` in the file's values clears the page's own.
 
+The Decorative switch works the same way. It shows the library's setting until the editor switches it, which sets the page's own, on or off: a pattern decorative in the library can carry meaning on one page. **Use the library's setting** goes back to it, and `'decorative' => null` does so from code.
+
 Choosing a file that was uploaded for another page makes it a library file. Its details are copied to the library once, and the page it was uploaded for keeps its own. Duplicating a page keeps using the same library files.
 
 From code, an MCP client or the agent, a page's value names a library file by the `file` that `media.store` returned:
