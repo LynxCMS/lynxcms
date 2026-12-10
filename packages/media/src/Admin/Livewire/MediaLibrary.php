@@ -27,7 +27,8 @@ use stdClass;
 
 /**
  * The media library screen (ADR-0161): the open folder's folders and files, a grid or a list,
- * newest first, PAGE_SIZE at a time; a search across every folder, a type filter and Unused;
+ * newest first, PAGE_SIZE at a time; a search across every folder, a type filter, Unused and
+ * Missing alt text;
  * uploads into the open folder through media.store, from the upload dialog; the list view's alt
  * text column (AltTexts); and the folder form (ManagesFolders).
  * A file's details open in MediaDetails.
@@ -60,6 +61,9 @@ final class MediaLibrary extends Component
     #[Url(as: 'unused')]
     public bool $isUnused = false;
 
+    #[Url(as: 'no_alt')]
+    public bool $isMissingAlt = false;
+
     #[Url]
     public string $view = 'grid';
 
@@ -86,7 +90,7 @@ final class MediaLibrary extends Component
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['search', 'type', 'isUnused'], true)) {
+        if (in_array($property, ['search', 'type', 'isUnused', 'isMissingAlt'], true)) {
             $this->page = 1;
         }
     }
@@ -147,7 +151,7 @@ final class MediaLibrary extends Component
             'total' => $total,
             'lastPage' => $lastPage,
             'pages' => $this->pageLinks($lastPage),
-            'isFiltered' => trim($this->search) !== '' || $this->type !== '' || $this->isUnused,
+            'isFiltered' => trim($this->search) !== '' || $this->type !== '' || $this->isUnused || $this->isMissingAlt,
             'canUpload' => $access->allows('media.upload'),
             'canManage' => $access->allows('media.manage'),
             'accept' => $this->accept(),
@@ -189,7 +193,7 @@ final class MediaLibrary extends Component
     {
         $type = in_array($this->type, LibraryFilter::TYPES, true) ? $this->type : '';
 
-        return new LibraryFilter($this->folder, $this->search, $type, $this->isUnused);
+        return new LibraryFilter($this->folder, $this->search, $type, $this->isUnused, $this->isMissingAlt);
     }
 
     private function folders(): LibraryFolders

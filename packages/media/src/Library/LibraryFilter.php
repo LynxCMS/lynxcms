@@ -6,7 +6,8 @@ namespace LynxCms\Media\Library;
 
 /**
  * What the library screen lists: a folder (null for the Main library), or with a search every
- * folder; a type (TYPES); and with isUnused only files no page uses.
+ * folder; a type (TYPES); with isUnused only files no page uses; and with isMissingAlt only
+ * images without alt text (AltTexts).
  *
  * @internal
  */
@@ -20,5 +21,6 @@ final readonly class LibraryFilter
         public string $search = '',
         public string $type = '',
         public bool $isUnused = false,
+        public bool $isMissingAlt = false,
     ) {}
 }

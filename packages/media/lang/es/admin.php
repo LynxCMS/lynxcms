@@ -59,6 +59,7 @@ return [
         'type_audio' => 'Audio',
         'type_documents' => 'Documentos',
         'unused' => 'Sin uso',
+        'missing_alt' => 'Sin texto alternativo',
         'view' => 'Vista',
         'view_grid' => 'Cuadrícula',
         'view_list' => 'Lista',

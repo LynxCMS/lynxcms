@@ -43,6 +43,10 @@ final readonly class LibraryQuery
             $query->whereNotExists(fn (Builder $usages) => $usages->selectRaw('1')->from(MediaTables::USAGES)->whereColumn(MediaTables::USAGES.'.media_id', MediaTables::MEDIA.'.id'));
         }
 
+        if ($filter->isMissingAlt) {
+            app(MissingAltTexts::class)->apply($query);
+        }
+
         return $query;
     }
 

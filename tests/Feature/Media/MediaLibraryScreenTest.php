@@ -70,6 +70,15 @@ it('finds files by search, type and Unused', function (): void {
         ->set('type', 'images')->set('isUnused', true)->assertSeeHtml('data-media-file="'.$bridge.'"');
 });
 
+it('narrows the list to images without alt text', function (): void {
+    $described = screenFile('described.jpg');
+    $bare = screenFile('bare.jpg');
+    lynx()->run(UpdateMedia::class, ['id' => $described, 'alt' => ['default' => 'A harbor']]);
+
+    Livewire::test(MediaLibrary::class)->set('isMissingAlt', true)
+        ->assertSeeHtml('data-media-file="'.$bare.'"')->assertDontSeeHtml('data-media-file="'.$described.'"');
+});
+
 it('uploads files into the open folder', function (): void {
     $press = (int) lynx()->run(SaveMediaFolder::class, ['name' => 'Press'])->value['id'];
 

@@ -59,6 +59,7 @@ return [
         'type_audio' => 'Audio',
         'type_documents' => 'Documents',
         'unused' => 'Unused',
+        'missing_alt' => 'Missing alt text',
         'view' => 'View',
         'view_grid' => 'Grid',
         'view_list' => 'List',

@@ -1,4 +1,4 @@
-{{-- Search (every folder), type, Unused, and grid or list. --}}
+{{-- Search (every folder), type, Unused, Missing alt text, and grid or list. --}}
 <div class="flex flex-wrap items-end gap-3">
     <div class="grid gap-1 text-sm">
         <label for="media-search" class="text-muted-foreground">{{ __('lynx-media::admin.library.search') }}</label>
@@ -16,6 +16,10 @@
     <label class="flex h-9 items-center gap-2 text-sm">
         <x-lynx-admin::ui.checkbox wire:model.live="isUnused" data-media-unused />
         <span>{{ __('lynx-media::admin.library.unused') }}</span>
+    </label>
+    <label class="flex h-9 items-center gap-2 text-sm">
+        <x-lynx-admin::ui.checkbox wire:model.live="isMissingAlt" data-media-missing-alt />
+        <span>{{ __('lynx-media::admin.library.missing_alt') }}</span>
     </label>
     <div class="ms-auto flex items-center gap-1" role="group" aria-label="{{ __('lynx-media::admin.library.view') }}">
         @foreach (\LynxCms\Media\Admin\Livewire\MediaLibrary::VIEWS as $option)

@@ -89,6 +89,25 @@ it('lists files no page uses under Unused', function (): void {
         ->and(libraryListed(new LibraryFilter))->toEqualCanonicalizing([$used, $unused]);
 });
 
+it('lists images without alt text under Missing alt text', function (): void {
+    $described = queryLibraryFile('described.jpg');
+    $bare = queryLibraryFile('bare.jpg');
+    $decorative = queryLibraryFile('decorative.jpg');
+    queryLibraryFile('brochure.pdf', '%PDF-1.4 brochure');
+    lynx()->run(UpdateMedia::class, ['id' => $described, 'alt' => ['pt' => 'Um porto']]);
+    lynx()->run(UpdateMedia::class, ['id' => $decorative, 'decorative' => true]);
+    $upload = fn (string $name): array => lynx()->run(StoreMedia::class, ['page' => $this->alphaId, 'field' => 'gallery', 'base64' => base64_encode(jpeg(20, 20)), 'filename' => $name])->value;
+    [$pageBare, $pageDescribed, $pageDecorative] = [$upload('bare-page.jpg'), $upload('described-page.jpg'), $upload('decorative-page.jpg')];
+    lynx()->run(SavePage::class, ['id' => $this->alphaId, 'values' => ['gallery' => [
+        ['values' => $pageBare],
+        ['values' => $pageDescribed + ['alt' => ['default' => 'A still']]],
+        ['values' => $pageDecorative + ['decorative' => true]],
+    ]]]);
+    $pageBareId = (int) DB::table(MediaTables::MEDIA)->where('path', $pageBare['file'])->value('id');
+
+    expect(libraryListed(new LibraryFilter(isMissingAlt: true)))->toEqualCanonicalizing([$bare, $pageBareId]);
+});
+
 it('shows a page\'s files only to users who may view the page, and library files with media.view', function (): void {
     $alpha = libraryPageFile($this->alphaId, 'alpha.jpg');
     $beta = libraryPageFile($this->betaId, 'beta.jpg');
