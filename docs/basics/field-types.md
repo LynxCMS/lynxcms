@@ -331,7 +331,7 @@ These types come with the `lynxcms/media` package. [Images and Files](/basics/im
 
 ### `images`
 
-Images that belong to the page, sortable, each with a focus point, a description per language and tags.
+Images that belong to the page, sortable, each with a focus point, alt text and a description per language, a Decorative switch and tags.
 
 | Setting | Meaning |
 | --- | --- |
@@ -342,10 +342,11 @@ Images that belong to the page, sortable, each with a focus point, a description
 | `max_width`, `max_height` | Larger images are scaled down on upload. Default 2560. |
 | `tags` | Tags editors may choose; empty allows any. |
 | `per_language` | A file per language: templates read the current language's files, with fallback. See [A file per language](/basics/images-and-files#a-file-per-language). |
+| `fields` | Fields each image has besides its own values, listed as a repeater lists its fields. See [Fields of each file](/basics/images-and-files#fields-of-each-file). |
 
 ### `files`
 
-Documents that belong to the page, such as PDFs, sortable, each with a description per language and tags. Its settings are `max_files`, `extensions` (default `pdf doc docx xls xlsx ppt pptx txt csv zip`), `max_kb`, `tags` and `per_language`, as for images.
+Documents that belong to the page, such as PDFs, sortable, each with a description per language and tags. Its settings are `max_files`, `extensions` (default `pdf doc docx xls xlsx ppt pptx txt csv zip`), `max_kb`, `tags`, `per_language` and `fields`, as for images.
 
 ## From modules and apps
 

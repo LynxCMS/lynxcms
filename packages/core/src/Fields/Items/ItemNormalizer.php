@@ -72,11 +72,31 @@ final class ItemNormalizer
     }
 
     /**
+     * One item's subfield values, checked by their own types as in normalize(), for item fields
+     * that build the rest of an item themselves (media files, ADR-0160). Values of other keys are
+     * kept as they are (rule 6). Errors come back keyed "{$index}.{name}", never thrown.
+     *
+     * @param  array<string, mixed>  $values
+     * @param  list<Subfield>  $subfields
+     * @return array{0: array<string, mixed>, 1: array<string, string>}
+     */
+    public function subfieldValues(array $values, array $subfields, string $index, bool $isNew): array
+    {
+        $outer = $this->errors;
+        $this->errors = [];
+        $result = $this->values($isNew ? DefaultValues::fillNewItem($subfields, $values) : $values, $subfields, $index);
+        $errors = $this->errors;
+        $this->errors = $outer;
+
+        return [$result, $errors];
+    }
+
+    /**
      * @param  array<array-key, mixed>  $values
      * @param  list<Subfield>  $subfields
      * @return array<string, mixed>
      */
-    private function values(array $values, array $subfields, int $index): array
+    private function values(array $values, array $subfields, int|string $index): array
     {
         $result = [];
 

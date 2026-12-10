@@ -160,7 +160,7 @@ final class FieldForm extends Component
         $accessRoles = $this->accessRoles();
         $canProtect = $this->canProtect();
         $shownSettings = $this->hasItemBuilder() ? array_diff_key($definitions, array_flip(self::ITEM_DISPLAY_SETTINGS)) : $definitions;
-        $tabs = new FieldFormTabs($this->hasItemBuilder(), $this->field === null, $shownSettings !== [] || $formatters !== [], $accessRoles !== [] && $canProtect);
+        $tabs = new FieldFormTabs($this->hasItemBuilder(), $this->field === null, $shownSettings !== [] || $formatters !== [], $accessRoles !== [] && $canProtect, $this->hasItemLimits());
 
         return view('lynx-admin::livewire.field-form', [
             'title' => $this->field === null ? __('lynx-admin::fields.new') : (LocalizedForm::fromForm($this->label) === null ? $this->field : Value::string(collect($this->label)->filter()->first())),
@@ -179,6 +179,7 @@ final class FieldForm extends Component
             'canEdit' => $this->canEdit(),
             'owner' => $this->field === null ? null : app(SchemaOwners::class)->ownerOfField($this->field),
             'hasItemBuilder' => $this->hasItemBuilder(),
+            'hasItemLimits' => $this->hasItemLimits(),
             'subfieldChoices' => $this->hasItemBuilder() ? $this->subfieldChoices() : [],
             'subfieldTypes' => $this->hasItemBuilder() ? $this->subfieldTypes() : [],
             'typeUsage' => $this->typeUsage(),
