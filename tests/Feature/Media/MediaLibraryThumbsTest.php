@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use LynxCms\Media\Actions\StoreMedia;
+use LynxCms\Media\Actions\UpdateMedia;
+use LynxCms\Media\Admin\LibraryFile;
 use LynxCms\Media\Library\MakeLibraryThumb;
+use LynxCms\Media\MediaTables;
 
 /**
  * The library's thumbnails: made when a library file is uploaded, and queued by
@@ -66,4 +70,14 @@ it('makes a queued thumbnail that is missing', function (): void {
     dispatch_sync(new MakeLibraryThumb($upload['id']));
 
     expect(Storage::disk('public')->files($folder))->toHaveCount(2);
+});
+
+it('makes a new thumbnail when the focus point changes', function (): void {
+    $upload = thumbUpload('harbor.jpg', jpeg(900, 600));
+    $thumbnail = fn (): ?string => LibraryFile::fromRow(DB::table(MediaTables::MEDIA)->find($upload['id']))->thumbnail;
+    $before = $thumbnail();
+
+    lynx()->run(UpdateMedia::class, ['id' => $upload['id'], 'focus' => ['x' => 25, 'y' => 30]]);
+
+    expect($thumbnail())->not->toBe($before)->toContain('-f25x30');
 });
