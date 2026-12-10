@@ -121,6 +121,18 @@ function jpeg(int $width, int $height): string
     return (string) ob_get_clean();
 }
 
+/** The start of an MP3 file (an ID3 tag and a frame header), enough for its type to be read. */
+function mp3Audio(): string
+{
+    return 'ID3'."\x04\x00\x00\x00\x00\x00\x00"."\xFF\xFB\x90\x00".str_repeat("\x00", 256);
+}
+
+/** The start of an MP4 file (an ftyp box), enough for its type to be read. */
+function mp4Video(): string
+{
+    return "\x00\x00\x00\x20ftypisom\x00\x00\x02\x00isomiso2avc1mp41".str_repeat("\x00", 256);
+}
+
 /** An account in the workbench's users table, for tests that need a user who exists; returns its id. */
 function userAccount(string $name = 'Ana'): string
 {

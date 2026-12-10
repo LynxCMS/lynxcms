@@ -240,7 +240,7 @@ The link is signed: changing any part of it, or using it after it expires, gets 
 
 ## Media library
 
-The media library lists the site's files in one place, with where each one is used. In the admin, **Media** in the sidebar opens it. Every file a page saves gets a row in the library, and so does a file uploaded to the library itself. A file stays in the library when a page stops using it or is deleted, so the page's old files can be found and used again.
+The media library lists the site's images, video and audio in one place, with where each one is used. In the admin, **Media** in the sidebar opens it. Every image, video or audio file a page saves gets a row in the library, and so does a file uploaded to the library itself. Documents, such as PDFs and spreadsheets, stay out: a document in a files field belongs to its page. A file stays in the library when a page stops using it or is deleted, so the page's old files can be found and used again.
 
 To upload a file to the library from code, run `media.store` without a page:
 
@@ -255,7 +255,7 @@ $file = lynx()->run(StoreMedia::class, [
 
 Without a `folder`, the file goes in the **Main library**, the library's top level, where every folder starts. Files uploaded for pages start there too.
 
-The result holds the row's `id` and the stored `file`, such as `library/12/logo.png`. An image follows an images field's rules and any other file a files field's. `library.max_kb` in `config/lynx-media.php` caps their size.
+The result holds the row's `id` and the stored `file`, such as `library/12/logo.png`. An image follows an images field's rules. Video and audio need an extension listed in `library.extensions` in `config/lynx-media.php` (or `LYNX_MEDIA_LIBRARY_EXTENSIONS`), which by default lists `mp4 webm mov m4v mp3 m4a wav ogg`. The file's content decides: a document is refused even when its extension is listed or its name ends in `.mp4`. Types a browser runs, such as `html` or `svg`, are refused too. `library.max_kb` caps the size at 10 MB by default (`LYNX_MEDIA_LIBRARY_MAX_KB`), so raise it for video, along with PHP's `upload_max_filesize` and `post_max_size`.
 
 The **Media** screen shows the open folder's folders and files, as a grid or a list, newest first. A search looks through every folder, by file name, alt text, description and tag. **Type**, **Unused** and **Missing alt text** narrow the list. The list view shows whether each image has alt text. An image's zoom button in the grid, or its thumbnail in the list, shows it at full size. **Upload** opens a dialog whose files go into the open folder. Images larger than 2560 pixels on a side are scaled down in the browser before they upload, as in an images field. Clicking a file opens its details: its address, alt text and description per language, tags, Decorative switch, focus point and folder, and the pages that use it. Clicking the preview sets the focus point, which crops keep in view. A file uploaded for a page links to that page instead, where its details are edited. Pages the editor can't view are counted without their names.
 
@@ -274,7 +274,7 @@ The `media.*` permissions decide who sees and changes the library. See [Permissi
 
 ### Choosing files from the library
 
-Each upload zone of an images or files field has a **Choose from library** button. It lists the files the editor may see that the field takes: images for an images field, and the field's extensions for a files field. The editor selects files, up to the field's `max_files`, and adds them. In a field with a file per language, a chosen file takes the open tab's language. Private fields have no button, as library files are public.
+Each upload zone of an images or files field has a **Choose from library** button. It lists the files the editor may see that the field takes: images for an images field, and the video and audio of the field's extensions for a files field. A files field that takes only documents has no button. The editor selects files, up to the field's `max_files`, and adds them. In a field with a file per language, a chosen file takes the open tab's language. Private fields have no button, as library files are public.
 
 A page that uses a library file reads its alt text, description, tags, focus point and Decorative switch from its own value first, then from the library. Alt text and description fall back per language, along the language's [fallback chain](/basics/languages#fallback). Changing a library file's alt text changes it on every page that has none of its own, and a page's own text is never overwritten. In the page editor, the library's text shows in the empty boxes as a placeholder. A language without library text of its own shows the default language's.
 

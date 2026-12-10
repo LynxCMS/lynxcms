@@ -76,10 +76,10 @@ it('searches names, alt text, descriptions and tags in every folder', function (
 
 it('filters by type', function (): void {
     $image = queryLibraryFile('a.jpg');
-    $document = queryLibraryFile('brochure.pdf', '%PDF-1.4 brochure');
+    $audio = queryLibraryFile('interview.mp3', mp3Audio());
 
     expect(libraryListed(new LibraryFilter(type: 'images')))->toBe([$image])
-        ->and(libraryListed(new LibraryFilter(type: 'documents')))->toBe([$document]);
+        ->and(libraryListed(new LibraryFilter(type: 'audio')))->toBe([$audio]);
 });
 
 it('lists files no page uses under Unused', function (): void {
@@ -94,7 +94,7 @@ it('lists images without alt text under Missing alt text', function (): void {
     $described = queryLibraryFile('described.jpg');
     $bare = queryLibraryFile('bare.jpg');
     $decorative = queryLibraryFile('decorative.jpg');
-    queryLibraryFile('brochure.pdf', '%PDF-1.4 brochure');
+    queryLibraryFile('interview.mp3', mp3Audio());
     lynx()->run(UpdateMedia::class, ['id' => $described, 'alt' => ['pt' => 'Um porto']]);
     lynx()->run(UpdateMedia::class, ['id' => $decorative, 'decorative' => true]);
     $upload = fn (string $name): array => lynx()->run(StoreMedia::class, ['page' => $this->alphaId, 'field' => 'gallery', 'base64' => base64_encode(jpeg(20, 20)), 'filename' => $name])->value;
