@@ -172,7 +172,7 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
 
         $facts = [];
 
-        if (preg_match('/^\d+\/(?!\.)[A-Za-z0-9._-]+$/D', $file) !== 1) {
+        if (preg_match(MediaPaths::STORED_NAME, $file) !== 1) {
             $errors["{$index}.file"] = Value::string(__('lynx-media::validation.stored_name'));
         } else {
             // On a save, only this page's own files, with their real size, type and dimensions.
