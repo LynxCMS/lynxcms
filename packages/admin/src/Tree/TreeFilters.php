@@ -48,7 +48,7 @@ final readonly class TreeFilters
         ];
 
         foreach ($this->otherLanguages() as $language) {
-            $name = ['language' => Value::string($language->name)];
+            $name = ['language' => $language->displayName()];
             $filters[self::MISSING.Value::string($language->code)] = [__('lynx-admin::pages.tree.filter_not_in', $name), __('lynx-admin::pages.tree.filter_not_in_hint', $name)];
         }
 

@@ -17,7 +17,7 @@
         @if ($perLanguage)
             @foreach ($languages as $language)
                 @php($code = (string) $language->code)
-                @include('lynx-admin::livewire.partials.schedule-row', ['label' => $language->name, 'model' => "times.{$code}", 'key' => "schedule-{$code}"])
+                @include('lynx-admin::livewire.partials.schedule-row', ['label' => $language->displayName(), 'model' => "times.{$code}", 'key' => "schedule-{$code}"])
             @endforeach
         @else
             @include('lynx-admin::livewire.partials.schedule-row', ['label' => $hasLanguageTimes ? __('lynx-admin::settings.schedule.all_languages') : '', 'model' => 'all', 'key' => 'schedule-all'])

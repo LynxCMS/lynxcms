@@ -180,7 +180,7 @@ final class ActivityDescription
 
         return array_values(lynx()->languages->all()
             ->filter(fn (Language $language): bool => in_array($language->code, $codes, true))
-            ->map(fn (Language $language): array => ['code' => Value::string($language->code), 'name' => Value::string($language->name)])
+            ->map(fn (Language $language): array => ['code' => Value::string($language->code), 'name' => $language->displayName()])
             ->all());
     }
 

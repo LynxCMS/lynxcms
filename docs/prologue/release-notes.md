@@ -17,6 +17,7 @@ Images get alt text and a Decorative switch, and images and files fields can giv
 - **Fields of each file.** The `fields` setting of an `images` or `files` field lists existing fields, as a repeater's does. Editors fill them in each file's details, templates read them as `$image->caption` or `$image->get('copyright')`, and selectors find them (`gallery.copyright=Reuters`). The field form has a **Fields of each file** tab. See [Fields of each file](/basics/images-and-files#fields-of-each-file).
 - **`<x-lynx-image figure>`** wraps the image in a `<figure>` with the file's caption and copyright fields in its `<figcaption>`.
 - Clearing a description, tags or a language in a file's details now clears it. Before, the stored value stayed.
+- **Language tabs** in the admin name each language in the language the editor reads the admin in, such as "Inglês" for English to a Portuguese editor, unless the language has a `label` (ADR-0164). The line superusers see under a field's label shows its kind in the admin's language, with the type name on hover.
 
 ## 0.1.65
 

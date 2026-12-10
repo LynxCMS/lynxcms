@@ -30,24 +30,24 @@
                 @foreach ($languages as $language)
                     @php($code = (string) $language->code)
                     <div class="grid items-start gap-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                        <label for="name-{{ $code }}" class="pt-2 text-sm font-medium">{{ $isMultilingual ? $language->name : __('lynx-admin::settings.url_name') }}</label>
+                        <label for="name-{{ $code }}" class="pt-2 text-sm font-medium">{{ $isMultilingual ? $language->displayName() : __('lynx-admin::settings.url_name') }}</label>
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-3">
                                 <input id="name-{{ $code }}" type="text" class="blat-input max-w-sm" wire:model.live.debounce.300ms="names.{{ $code }}" x-on:blur="$el.value.trim() === '' && $wire.suggestName(@js($code))"
                                        placeholder="{{ $code === $defaultCode ? '' : __('lynx-admin::settings.same_as', ['name' => $names[$defaultCode]]) }}" @error('names.'.$code) aria-invalid="true" @enderror>
                                 @if ($code !== $defaultCode)
-                                    <label class="flex items-center gap-2 text-sm"><input class="blat-checkbox" type="checkbox" wire:model.live="active.{{ $code }}"> {{ __('lynx-admin::settings.published_in', ['language' => $language->name]) }}</label>
+                                    <label class="flex items-center gap-2 text-sm"><input class="blat-checkbox" type="checkbox" wire:model.live="active.{{ $code }}"> {{ __('lynx-admin::settings.published_in', ['language' => $language->displayName()]) }}</label>
                                 @endif
                             </div>
                             @if (($active[$code] ?? true) && $urls[$code])
                                 <div class="flex items-center gap-1.5">
                                     <p class="lynx-field-help">{{ __('lynx-admin::settings.url') }} <span class="text-foreground">{{ $urls[$code] }}</span>@if ($page->path($code) !== null && $page->localUrl($code) !== $urls[$code]) <span data-url-will-redirect>{{ __('lynx-admin::settings.will_redirect') }}</span>@endif</p>
                                     @isset($unpublishedParents[$code])
-                                        <x-lynx-admin::hint side="right" :label="__('lynx-admin::settings.parent_unpublished_label')" data-url-parent-hint="{{ $code }}">{{ __('lynx-admin::settings.parent_unpublished', ['parent' => $unpublishedParents[$code], 'language' => $language->name, 'default' => lynx()->languages->default()->name]) }}</x-lynx-admin::hint>
+                                        <x-lynx-admin::hint side="right" :label="__('lynx-admin::settings.parent_unpublished_label')" data-url-parent-hint="{{ $code }}">{{ __('lynx-admin::settings.parent_unpublished', ['parent' => $unpublishedParents[$code], 'language' => $language->displayName(), 'default' => lynx()->languages->default()->displayName()]) }}</x-lynx-admin::hint>
                                     @endisset
                                 </div>
                             @elseif (! ($active[$code] ?? true))
-                                <p class="lynx-field-help">{{ __('lynx-admin::settings.not_published_in', ['language' => $language->name]) }}</p>
+                                <p class="lynx-field-help">{{ __('lynx-admin::settings.not_published_in', ['language' => $language->displayName()]) }}</p>
                             @endif
                             @error('names.'.$code) <p data-error-for="{{ 'names.'.$code }}" role="alert" class="text-destructive mt-1 text-sm">{{ $message }}</p> @enderror
                         </div>
