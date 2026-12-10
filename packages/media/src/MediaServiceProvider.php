@@ -15,9 +15,14 @@ use LynxCms\Core\Content\PageFiles;
 use LynxCms\Core\Doctor\DoctorChecks;
 use LynxCms\Core\Events\PageDeleted;
 use LynxCms\Core\Fields\FieldTypeRegistry;
+use LynxCms\Core\Permissions\PermissionRegistry;
+use LynxCms\Media\Actions\BackfillMedia;
+use LynxCms\Media\Actions\DeleteMediaFolder;
 use LynxCms\Media\Actions\PruneMedia;
+use LynxCms\Media\Actions\SaveMediaFolder;
 use LynxCms\Media\Actions\StoreMedia;
 use LynxCms\Media\Admin\AdminIntegration;
+use LynxCms\Media\Console\BackfillMediaCommand;
 use LynxCms\Media\Console\PruneMediaCommand;
 use LynxCms\Media\Console\PullMediaCommand;
 use LynxCms\Media\Doctor\QueuedSizes;
@@ -59,7 +64,8 @@ final class MediaServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(FieldTypeRegistry::class)->register(ImagesType::class, FilesType::class);
-        $this->app->make(ActionRegistry::class)->register(StoreMedia::class, PruneMedia::class);
+        $this->app->make(ActionRegistry::class)->register(StoreMedia::class, PruneMedia::class, BackfillMedia::class, SaveMediaFolder::class, DeleteMediaFolder::class);
+        $this->registerPermissions();
         $this->app->make(EventMuting::class)->upkeep(PageDeleted::class, DeleteMediaFolders::class);
         $this->app->make(DoctorChecks::class)->add(StorageLink::class);
         $this->app->make(DoctorChecks::class)->add(QueuedSizes::class);
@@ -82,11 +88,21 @@ final class MediaServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PruneMediaCommand::class, PullMediaCommand::class]);
+            $this->commands([PruneMediaCommand::class, PullMediaCommand::class, BackfillMediaCommand::class]);
             $this->publishes([self::ROOT.'/config/lynx-media.php' => config_path('lynx-media.php')], 'lynx-media-config');
         }
 
         $this->callAfterResolving(Schedule::class, fn (Schedule $schedule) => $schedule->command('lynx:media:prune')->daily()->withoutOverlapping());
+    }
+
+    /** The media library's permissions (ADR-0161); labels come from lynx::permissions.media. */
+    private function registerPermissions(): void
+    {
+        $permissions = $this->app->make(PermissionRegistry::class);
+        $permissions->register('media.view', 'See the media library');
+        $permissions->register('media.upload', 'Upload files to the media library', requires: ['media.view']);
+        $permissions->register('media.manage', "Edit library files' details and folders", requires: ['media.view']);
+        $permissions->register('media.delete', 'Delete files from the media library', requires: ['media.view']);
     }
 
     /**

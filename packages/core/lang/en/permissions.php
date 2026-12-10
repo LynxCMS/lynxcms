@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'media' => [
+        'view' => 'See the media library',
+        'upload' => 'Upload files to the media library',
+        'manage' => "Edit library files' details and folders",
+        'delete' => 'Delete files from the media library',
+    ],
     'menus' => [
         'manage' => 'Manage menus',
     ],
