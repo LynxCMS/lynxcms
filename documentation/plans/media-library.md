@@ -34,6 +34,20 @@ A page reads a file's details in this order: its own value, then the home. A des
 
 **A home that goes away.** When the uploading page removes the file, or the page is deleted for good, the row becomes the home: the page's details are copied to the row once, in the same action, and `home_page_id` becomes null. Other pages that use the file keep the same details.
 
+## Fields for files
+
+Sites need more than a description on a file: a caption, a copyright line, the photographer. ProcessWire lets a site add fields to its images; Lynx does it the way repeaters already list their subfields (ADR-0044).
+
+- **The media field set.** Setup › Media lists the fields every file may have, beyond the built-in description and tags. They are ordinary fields made in the Fields screen, so any type that can be a repeater subfield works: text (copyright), textarea (caption), a page field (an author who is a page on a `person` template), a choice (license), a date. Each field's `translatable` setting decides whether it has a value per language, read with fallback, as subfields do. New installs get **Caption** (textarea, translatable) and **Copyright** (text).
+- **Who edits it.** The set is schema: changing it is an action (`media.fields.save`) that needs `fields.manage`, so a role other than superuser can be given it. It travels with `lynx:schema:export` and drafts like other schema.
+- **Each media field picks.** An `images` or `files` field has an `item_fields` setting, the set's fields it shows (default all), so a logo field can leave out Copyright while a gallery shows Photographer.
+- **Storage.** A file's values for these fields sit in its item's data, as a repeater item's subfields do: shared values in the row with language 0, translatable ones in each language's row. A library file stores its own in `lynx_media_items`, which has the shape of an item table keyed by `media_id`. No table per field.
+- **Which value wins.** The same rule as the description: the page's own value, then the home's, per field and per language along the chain.
+- **Field access (ADR-0151)** applies to these fields in the page editor, the library dialog, the Finder and agents.
+- **Templates read them** on the file: `$image->copyright`, `$image->get('author')` (a page for a page field), and `<x-lynx-image>` gains an optional `figure` that prints the caption and the copyright in a `<figcaption>`.
+- **Searching.** Text values of these fields are searched in the library, compared by selectors (`gallery.copyright%=Reuters`, with the home fallback) and offered in the Page Finder with their type's operators.
+- **Insight.** "Images without copyright" can join the media source when a site marks a field of the set as expected (`required_for_insights`); left for later.
+
 ## Searching
 
 - **The library** searches file names, descriptions in the editor's language (along its fallback chain) and tags.
@@ -133,21 +147,23 @@ Every write is an action (rule 1), so MCP and the agent get them too.
 
 - **Media** in the sidebar: a grid and a list, search by file name and description in the editor's language, a type filter (images, video, audio, documents), the Unused filter, folders, upload with drag and drop, moving files onto a folder.
 - **Zoom.** Grid tiles, list rows, the details dialog and the picker have the zoom button of the media field, which opens the image at full size in a dialog. The field's partial is shared, not copied.
-- **Details dialog:** the preview, file name, size, dimensions, type, upload date and URL; the description per language, tags, folder and focus point when the library is the home, else **Edit on page**; **Used in**; **Replace** and **Delete**.
+- **Details dialog:** the preview, file name, size, dimensions, type, upload date and URL; the description per language, tags, the media field set's fields, folder and focus point when the library is the home, else **Edit on page**; **Used in**; **Replace** and **Delete**.
 - **Fields:** each upload zone, in each language's tab with `per_language`, gets **Choose from library**. A chosen file takes the tab's language, as an upload there does. The picker has the library's search, filters and folders, and offers only files the field accepts (its extensions and limits).
 
 ## Pull requests, in order
 
 1. Tables, rows for new uploads (hash, thumb), the backfill command, the usage index, the `pages.save` check on `media` ids, and values normalized from rows. No screens.
 2. The library screen and the details dialog, read only for page files, with zoom and search.
-3. **Choose from library** in the fields, and the description fallback in selectors.
-4. Library uploads, `media.update`, folders, `media.adopt`, `media.replace`, `media.delete`, Unused, and homes moving to the library.
-5. Page Finder conditions on image and file properties.
-6. The insights source (unused, duplicates, missing descriptions) and `Insight::$url`.
-7. Docs: a Media library section in Images and Files, the actions, the settings, the insights.
+3. The media field set: Setup › Media, `media.fields.save`, `item_fields`, the values in the page editor's file details and on `Pagefile`.
+4. **Choose from library** in the fields, and the home fallback in selectors.
+5. Library uploads, `media.update`, folders, `media.adopt`, `media.replace`, `media.delete`, Unused, and homes moving to the library.
+6. Page Finder conditions on image and file properties.
+7. The insights source (unused, duplicates, missing descriptions) and `Insight::$url`.
+8. Docs: a Media library section in Images and Files, the actions, the settings, the insights.
 
 ## ADRs to write
 
+- The media field set: fields on files, chosen per media field, with the home fallback.
 - The library's tables and values pointing to rows (supersedes the part of ADR-0046 that deletes unused files with a row).
 - Details: the home and the order a page reads them in.
 - Visibility of page files in the library, and the `media` id check on save.
