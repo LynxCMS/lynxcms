@@ -25,7 +25,7 @@ return [
     'languages' => 'Idiomas',
     'tags' => 'Etiquetas',
     'tags_hint_label' => 'Utilidad de las etiquetas',
-    'tags_hint' => 'Las plantillas usan etiquetas para elegir archivos, como la imagen con la etiqueta hero para la parte superior de la página. También sirven para encontrar páginas por sus archivos. Separe las etiquetas con comas.',
+    'tags_hint' => 'Las plantillas usan etiquetas para elegir archivos, como la imagen con la etiqueta portada para la parte superior de la página. También sirven para encontrar páginas por sus archivos. Separe las etiquetas con comas.',
     'tags_placeholder' => 'portada, galería',
     'choose_images' => 'Elegir imágenes',
     'choose_files' => 'Elegir archivos',
