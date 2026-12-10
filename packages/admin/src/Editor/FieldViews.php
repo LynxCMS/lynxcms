@@ -115,7 +115,7 @@ final class FieldViews
             $value = $page->getLanguageValue($fallback, $name);
 
             if ($fallback->id !== $language->id && ! $type->isEmpty($value)) {
-                return new LanguageValue($this->display($templateField, $value), false, Value::string($fallback->name));
+                return new LanguageValue($this->display($templateField, $value), false, $fallback->displayName());
             }
         }
 

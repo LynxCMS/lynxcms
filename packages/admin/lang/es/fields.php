@@ -26,6 +26,7 @@ return [
     'tabs' => [
         'blocks' => 'Tipos de bloque',
         'item_fields' => 'Campos de cada elemento',
+        'file_fields' => 'Campos de cada archivo',
         'preview' => 'Vista previa',
         'field' => 'Básico',
         'limits' => 'Límites y presentación',

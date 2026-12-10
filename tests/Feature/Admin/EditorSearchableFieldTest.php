@@ -39,3 +39,11 @@ it('does not tell other editors', function (): void {
     Livewire::test(PageEditor::class, ['pageId' => $this->alpha->id])
         ->assertDontSeeHtml('data-searchable=');
 });
+
+it('names a field\'s kind in the admin\'s language, with its type name on hover', function (): void {
+    $this->actingAs(new GenericUser(['id' => 1]));
+    app()->setLocale('pt');
+
+    Livewire::test(PageEditor::class, ['pageId' => $this->alpha->id])
+        ->assertSeeHtml('title="textarea" data-field-type="textarea">'.e(__('lynx-admin::kinds.textarea.label', [], 'pt')).'</span>');
+});

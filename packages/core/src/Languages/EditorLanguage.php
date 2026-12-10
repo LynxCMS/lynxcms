@@ -28,6 +28,12 @@ final class EditorLanguage
 
     public function __construct(private readonly LanguageRegistry $languages) {}
 
+    /** The editor's locale, or null outside the admin. */
+    public function locale(): ?string
+    {
+        return $this->locale;
+    }
+
     public function use(?string $locale): void
     {
         $this->locale = $locale;

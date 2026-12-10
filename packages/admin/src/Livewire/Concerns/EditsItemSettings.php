@@ -10,14 +10,17 @@ use LynxCms\Admin\Editor\FieldTypeChoices;
 use LynxCms\Admin\Editor\ItemSettingsForm;
 use LynxCms\Admin\Editor\LocalizedForm;
 use LynxCms\Admin\Editor\SchemaOwners;
+use LynxCms\Admin\Fields\ItemBuilders;
 use LynxCms\Core\Fields\Items\ItemSettingsRules;
+use LynxCms\Core\Fields\Items\StoresItems;
 use LynxCms\Core\Fields\Types\MatrixType;
 use LynxCms\Core\Fields\Types\RepeaterType;
 use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Value;
 
 /**
- * The field form's builder for a repeater's fields and a matrix's block types: add, sort and
+ * The field form's builder for a repeater's fields, a matrix's block types, and the fields of each
+ * file of an images or files field (ADR-0160): add, sort and
  * remove types and fields, or create a field on the spot. A list is "fields" (the repeater's)
  * or "types.{index}" (a block type's). Nothing is stored until Save, except a field created on
  * the spot, which fields.create stores at once.
@@ -72,7 +75,7 @@ trait EditsItemSettings
             return;
         }
 
-        if (ItemSettingsRules::canBeSubfield($field->fieldType())) {
+        if ($this->canList($field)) {
             $this->setSubfieldList($list, [...$fields, ItemSettingsForm::subfieldToForm(['name' => $name])]);
         }
     }
@@ -132,20 +135,36 @@ trait EditsItemSettings
         $this->dispatch('close-dialog-new-subfield');
     }
 
-    /** Whether the field form shows the builder: repeaters and matrices. */
+    /** Whether the field form shows the builder: repeaters, matrices, and the fields of media files. */
     protected function hasItemBuilder(): bool
     {
-        return in_array($this->type, [RepeaterType::name(), MatrixType::name()], true);
+        return $this->hasItemLimits() || $this->listsFileFields();
+    }
+
+    protected function hasItemLimits(): bool
+    {
+        return app(ItemBuilders::class)->hasLimits($this->type);
+    }
+
+    protected function listsFileFields(): bool
+    {
+        return app(ItemBuilders::class)->listsFileFields($this->type);
     }
 
     /** The setting the builder edits, left out of the generic settings form. */
     protected function itemSetting(): ?string
     {
-        return match ($this->type) {
-            MatrixType::name() => 'types',
-            RepeaterType::name() => 'fields',
+        return match (true) {
+            $this->type === MatrixType::name() => 'types',
+            $this->type === RepeaterType::name(), $this->listsFileFields() => 'fields',
             default => null,
         };
+    }
+
+    /** A repeater or matrix lists fields whose items nest in its own; a file's fields store no items at all. */
+    private function canList(Field $field): bool
+    {
+        return $this->listsFileFields() ? ! $field->fieldType() instanceof StoresItems : ItemSettingsRules::canBeSubfield($field->fieldType());
     }
 
     /**
@@ -187,7 +206,7 @@ trait EditsItemSettings
     {
         return lynx()->fields->all()
             ->reject(fn (Field $field): bool => app(SchemaOwners::class)->isSystemField((string) $field->name))
-            ->filter(fn (Field $field): bool => ItemSettingsRules::canBeSubfield($field->fieldType()))
+            ->filter($this->canList(...))
             ->sortBy('name')
             ->mapWithKeys(fn (Field $field): array => [(string) $field->name => ['label' => (string) $field->label, 'type' => (string) $field->type, 'translatable' => $field->isTranslatable()]])
             ->all();

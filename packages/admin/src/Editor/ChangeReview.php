@@ -55,7 +55,7 @@ final readonly class ChangeReview
                 $entries[] = new ReviewEntry(
                     $templateField->name(),
                     $templateField->label(),
-                    $isTranslatable ? Value::string($language->name) : null,
+                    $isTranslatable ? $language->displayName() : null,
                     (string) $templateField->field->type,
                     $this->views->display($templateField, $page->getLanguageValue($language, $templateField->name())),
                     $this->views->display($templateField, $after),

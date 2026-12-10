@@ -6,6 +6,7 @@ namespace LynxCms\Core\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use LynxCms\Core\Languages\LanguageNames;
 use LynxCms\Core\Support\Tables;
 use LynxCms\Core\Support\Value;
 use Override;
@@ -65,10 +66,19 @@ final class Language extends Model
         return $this->locale ?? ($this->code === 'default' ? Value::string(config('lynx.base_locale', 'en'), 'en') : $this->code);
     }
 
-    /** What the admin's language tabs show: the label, else the name. */
+    /**
+     * What the admin's language tabs show: the label, else the language's name in the editor's
+     * language (ADR-0164), else the stored name. Outside the admin, the label or the stored name.
+     */
     public function tabLabel(): string
     {
-        return $this->label ?? $this->name;
+        return $this->label ?? $this->displayName();
+    }
+
+    /** The language's name in the editor's language in the admin (ADR-0164), else the stored name. */
+    public function displayName(): string
+    {
+        return app(LanguageNames::class)->for($this) ?? $this->name;
     }
 
     public function isDefault(): bool

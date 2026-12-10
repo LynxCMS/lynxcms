@@ -42,7 +42,7 @@ final class SubfieldLanguages
             $fallback = Value::string($language->code);
 
             if ($fallback !== $code && $isFilled($fallback)) {
-                return new LanguageValue($values[$fallback], false, Value::string($language->name));
+                return new LanguageValue($values[$fallback], false, $language->displayName());
             }
         }
 

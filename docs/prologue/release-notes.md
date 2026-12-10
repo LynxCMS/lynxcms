@@ -8,6 +8,17 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
+## Unreleased
+
+Images get alt text and a Decorative switch, and images and files fields can give each file fields of their own, such as a caption or a copyright (ADR-0160).
+
+- **Alt text.** Each image has alt text per language, apart from its description. `Pageimage::alt()` returns it in the current language with fallback, or the description for images saved without it. `<x-lynx-image>` prints it. See [Showing images](/basics/images-and-files#showing-images).
+- **Decorative.** A switch in an image's details. A decorative image gets `alt=""` and `isDecorative()` returns true.
+- **Fields of each file.** The `fields` setting of an `images` or `files` field lists existing fields, as a repeater's does. Editors fill them in each file's details, templates read them as `$image->caption` or `$image->get('copyright')`, and selectors find them (`gallery.copyright=Reuters`). The field form has a **Fields of each file** tab. See [Fields of each file](/basics/images-and-files#fields-of-each-file).
+- **`<x-lynx-image figure>`** wraps the image in a `<figure>` with the file's caption and copyright fields in its `<figcaption>`.
+- Clearing a description, tags or a language in a file's details now clears it. Before, the stored value stayed.
+- **Language tabs** in the admin name each language in the language the editor reads the admin in, such as "Inglês" for English to a Portuguese editor, unless the language has a `label` (ADR-0164). The line superusers see under a field's label shows its kind in the admin's language, with the type name on hover.
+
 ## 0.1.65
 
 Released December 9, 2026. Adds `Selector::bind()` and `Selector::sanitize()`, which put a visitor's values in a selector as quoted values, so they can't add conditions of their own.

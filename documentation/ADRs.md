@@ -1886,3 +1886,14 @@ Staying in English: action descriptions, console output, the change summaries th
 - An insights source in the media module reports files no live, draft or trashed page has used for 30 days, with their count and size. Insights may not plan deletions (ADR-0155), so it informs and points to the library's Unused filter in its text.
 
 **Consequences:** Editors limited to a branch see the library's files and the files of pages they may view. Deleting a used file takes a deliberate step in the admin and an explicit flag over MCP.
+
+## ADR-0164: Language tabs name languages in the editor's language
+
+**Status:** Accepted. Extends ADR-0140 to the names of the site's languages.
+
+**Context:** An editor reading the admin in Portuguese saw the default language's tab as "English" beside Portuguese wording. A language's `name` is what the site stores for visitors, such as a language switcher, and its `label` (a short text an owner sets for tabs) is optional. Neither follows the editor's language. Language names are known data, and PHP's `intl` extension has them for every locale.
+
+**Decision:** `Language::tabLabel()` returns, in order: the `label` when set; the language's name in the editor's language from `Locale::getDisplayLanguage()`, with its first letter capitalized; the stored `name`. When two site languages share one language (pt-PT and pt-BR), the name includes the region from `Locale::getDisplayName()`. `Language::displayName()` gives the same name without the label, for places that name a language in full, such as the editor's Languages panel. `LanguageNames` (`@internal`) does this and reads the editor's locale from `EditorLanguage`, which outside the admin has none, so public pages, exports, and console output keep the stored name. A locale `intl` can't name, or a server without `intl`, also keeps it. Language files listing names were rejected: they would need an entry per language and per editor language. In the page editor, the line superusers see under a field's label shows its kind in the admin's language from `FieldKinds` ("Imagens"), with the type name on hover.
+
+**Consequences:** An English editor now reads "Portuguese" where the tab read "Português". An owner who wants a fixed text, such as the endonym or "PT", sets `label`. Tests that compare tab labels set the editor's locale or a label.
+

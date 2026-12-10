@@ -14,7 +14,7 @@
     @endunless
 
     @php
-        $tabLabels = ['builder' => __($type === 'matrix' ? 'lynx-admin::fields.tabs.blocks' : 'lynx-admin::fields.tabs.item_fields'), 'preview' => __('lynx-admin::fields.tabs.preview'), 'field' => __('lynx-admin::fields.tabs.field'), 'limits' => __('lynx-admin::fields.tabs.limits'), 'settings' => __('lynx-admin::fields.tabs.settings'), 'access' => __('lynx-admin::fields.tabs.access'), 'advanced' => __('lynx-admin::fields.tabs.advanced')];
+        $tabLabels = ['builder' => __(match (true) { $type === 'matrix' => 'lynx-admin::fields.tabs.blocks', ! $hasItemLimits => 'lynx-admin::fields.tabs.file_fields', default => 'lynx-admin::fields.tabs.item_fields' }), 'preview' => __('lynx-admin::fields.tabs.preview'), 'field' => __('lynx-admin::fields.tabs.field'), 'limits' => __('lynx-admin::fields.tabs.limits'), 'settings' => __('lynx-admin::fields.tabs.settings'), 'access' => __('lynx-admin::fields.tabs.access'), 'advanced' => __('lynx-admin::fields.tabs.advanced')];
         $errorTabs = collect($errors->keys())->map(fn ($key) => $tabs->forError($key))->unique()->all();
     @endphp
     <nav class="flex gap-5 overflow-x-auto border-b" aria-label="{{ __('lynx-admin::fields.tabs.label') }}">

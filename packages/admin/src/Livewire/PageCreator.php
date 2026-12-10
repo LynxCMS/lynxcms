@@ -109,7 +109,7 @@ final class PageCreator extends Component
             ...$this->visibleFields($form),
             'inputs' => app(FieldInputs::class),
             'isSuperuser' => $this->access->isSuperuser(),
-            'languages' => lynx()->languages->all()->map(fn ($language): array => ['code' => Value::string($language->code), 'name' => Value::string($language->name), 'label' => $language->tabLabel()])->values()->all(),
+            'languages' => lynx()->languages->all()->map(fn ($language): array => ['code' => Value::string($language->code), 'name' => $language->displayName(), 'label' => $language->tabLabel()])->values()->all(),
             'url' => $this->previewUrl(),
             'defaultCode' => Value::string(lynx()->languages->default()->code),
             'addLater' => $this->template === '' ? [] : $form->requiredAfterCreate($this->template),

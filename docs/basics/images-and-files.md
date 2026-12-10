@@ -1,11 +1,11 @@
 ---
 title: Images and Files
-description: Image and file fields, uploads, responsive sizes made on demand, focus points, tags and downloads per language.
+description: Image and file fields, uploads, responsive sizes made on demand, focus points, alt text, fields of each file, tags and downloads per language.
 ---
 
 # Images and Files
 
-The `lynxcms/media` package adds two field types: `images`, for photos and illustrations, and `files`, for documents such as PDFs. Files belong to the page that holds them, each with a description per language and tags. Images also have a focus point, and Lynx makes the sizes your templates ask for on demand, cropped around that point.
+The `lynxcms/media` package adds two field types: `images`, for photos and illustrations, and `files`, for documents such as PDFs. Files belong to the page that holds them, each with a description per language and tags. Images also have alt text, a focus point, and Lynx makes the sizes your templates ask for on demand, cropped around that point.
 
 ## Installation
 
@@ -35,12 +35,13 @@ lynx()->fields->create('downloads', 'files', settings: ['extensions' => 'pdf zip
 | `max_width`, `max_height` | Larger images are scaled down on upload. Default 2560. |
 | `tags` | Tags editors may choose; empty allows any tag. |
 | `private` | Keep the files private: see [Private files](#private-files). |
+| `fields` | Fields each file has, such as a caption or a copyright: see [Fields of each file](#fields-of-each-file). |
 
 [Field Types](/basics/field-types#media) lists the defaults.
 
 ## Uploading in the admin
 
-Editors drop files on the field, then drag them into order (or use the arrow buttons under each file). Each file can be hidden, described in each language and tagged, and each image gets a focus point with a click.
+Editors drop files on the field, then drag them into order (or use the arrow buttons under each file). Each file can be hidden, described in each language and tagged, and each image gets alt text in each language and a focus point with a click.
 
 A photo larger than the field's `max_width` and `max_height` is scaled down in the browser before it uploads, so a 20 MB photo from a phone arrives as a file of a few hundred kilobytes and fits the upload limit. JPEG, PNG and WebP files are scaled; animated images and other types are sent as they are. The server checks every file and scales it again if needed, as files stored through `media.store`, MCP clients or the agent don't pass through the browser.
 
@@ -58,7 +59,11 @@ The `<x-lynx-image>` component prints an `<img>` tag with the size you ask for, 
 @endforeach
 ```
 
-With a width and a height, the image is cropped to exactly that size around its focus point. With only a width, it keeps its proportions. The image's description in the current language becomes the `alt` text, unless you pass `alt`; pass `:lazy="false"` for an image at the top of the page.
+With a width and a height, the image is cropped to exactly that size around its focus point. With only a width, it keeps its proportions. Pass `:lazy="false"` for an image at the top of the page.
+
+The `alt` attribute holds the image's alt text in the current language. An image saved without alt text uses its description instead, and you can pass `alt` to the component yourself. The description is for longer text, such as a caption under the image.
+
+An image that only decorates the page, such as a background pattern, has nothing for a screen reader to read. Editors switch on **Decorative** in its details, and the component prints `alt=""`, so screen readers skip it.
 
 For other markup, an image gives you its sizes directly:
 
@@ -70,6 +75,7 @@ For other markup, an image gives you its sizes directly:
 | `webp()` | A WebP copy. |
 | `preset('card')` | A named size from `config/lynx-media.php` (`thumb`, `card` and `hero` by default). |
 | `srcset([400, 800])` | A `srcset` value. |
+| `alt()`, `isDecorative()` | Its alt text in the current language with fallback, or `''` for a decorative image. |
 | `description()`, `tags()`, `hasTag('hero')` | Its description and tags, in the current language with fallback. |
 
 ```blade
@@ -130,6 +136,38 @@ When one list mixes files for several languages and other tags, such as sheets i
 @endif
 ```
 
+## Fields of each file
+
+A field can give each of its files fields of their own, such as a caption, a copyright line or an author. List existing fields in its `fields` setting, as a [repeater](/basics/field-types#repeater) lists its fields:
+
+```php
+lynx()->fields->create('copyright', 'text');
+lynx()->fields->create('caption', 'textarea', translatable: true);
+lynx()->fields->create('gallery', 'images', settings: ['fields' => [
+    ['name' => 'caption'],
+    ['name' => 'copyright', 'required' => true],
+]]);
+```
+
+In the admin, the field's **Fields of each file** tab does the same. Editors fill the fields in each file's details. A translatable field keeps a value per language.
+
+Templates read them on the file, in the current language with fallback:
+
+```blade
+@foreach ($page->gallery as $image)
+    <x-lynx-image :image="$image" :width="400" :height="300" />
+    <p>{{ $image->caption }} <small>{{ $image->get('copyright') }}</small></p>
+@endforeach
+```
+
+The component does this for you with `figure`. It wraps the image in a `<figure>` and prints the file's `caption` and `copyright` fields in its `<figcaption>`, when the field lists them:
+
+```blade
+<x-lynx-image :image="$page->gallery->first()" :width="1200" figure />
+```
+
+A field can't list fields that hold items themselves (repeaters, matrices, other images), or a field named like a value every file keeps (`alt`, `description`, `tags` and the like). Removing a field from the list keeps its values on the files.
+
 ## Finding pages by their files
 
 Selectors look inside images and files, one item per file. These calls work anywhere in your app: a view, a controller, a job:
@@ -137,6 +175,7 @@ Selectors look inside images and files, one item per file. These calls work anyw
 ```php
 lynx()->pages->find('gallery.tags=hero');
 lynx()->pages->find('cover.width>=1600');
+lynx()->pages->find('gallery.copyright=Reuters');
 lynx()->pages->find('template=project, gallery.count=0'); // projects without images
 ```
 

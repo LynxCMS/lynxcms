@@ -63,7 +63,7 @@ final class EditorPanel
             $code = Value::string($language->code);
             $own = array_filter($translatable, fn (FieldView $field): bool => ($field->values[$code] ?? null)?->isOwn === true);
 
-            return ['code' => $code, 'name' => Value::string($language->name), 'own' => count($own), 'total' => count($translatable)];
+            return ['code' => $code, 'name' => $language->displayName(), 'own' => count($own), 'total' => count($translatable)];
         })->all());
     }
 }

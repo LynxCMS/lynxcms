@@ -13,7 +13,7 @@ use LynxCms\Media\Admin\MediaConverter;
 /*
  * The page editor edits an images field as form items (MediaConverter::toForm) and saves them
  * back (fromForm): descriptions per language, tags typed as a comma list, the focus point, and a
- * picture switched off. Empty descriptions and tags are not stored.
+ * picture switched off. Empty descriptions and tags are not stored, and clearing one replaces the stored one.
  */
 
 beforeEach(function (): void {
@@ -50,7 +50,7 @@ it('saves a picture\'s description, tags and focus from the page editor', functi
     ]);
 });
 
-it('turns form items back into stored items, dropping what is empty', function (): void {
+it('turns form items back into stored items, sending cleared texts so they replace the stored ones', function (): void {
     $converter = app(MediaConverter::class);
     $items = $converter->toForm([['key' => 'k', 'enabled' => false, 'values' => $this->entry]]);
     $items[0]['tags'] = '';
@@ -58,13 +58,24 @@ it('turns form items back into stored items, dropping what is empty', function (
     expect($converter->fromForm($items))->toBe([[
         'key' => 'k',
         'enabled' => false,
-        'values' => array_filter([
+        'values' => [
             'file' => $this->entry['file'],
             'width' => 300,
             'height' => 200,
             'bytes' => $this->entry['bytes'],
             'mime' => 'image/jpeg',
             'focus' => ['x' => 50, 'y' => 50, 'zoom' => 0],
-        ]),
+            'alt' => ['default' => null, 'pt' => null],
+            'description' => ['default' => null, 'pt' => null],
+            'tags' => [],
+            'language' => '',
+            'decorative' => false,
+        ],
     ]]);
+});
+
+it('stores nothing for what the editor left empty', function (): void {
+    Livewire::test(PageEditor::class, ['pageId' => $this->alphaId])->call('save')->assertHasNoErrors();
+
+    expect(storedPicture())->not->toHaveKeys(['alt', 'description', 'tags', 'language', 'decorative']);
 });
