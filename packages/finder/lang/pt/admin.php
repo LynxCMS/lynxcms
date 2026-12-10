@@ -33,6 +33,17 @@ return [
         'fields' => 'Campos',
         'pages_placeholder' => 'Procurar páginas',
     ],
+    'item_property' => ':field: :property',
+    'item_properties' => [
+        'alt' => 'Texto alternativo',
+        'description' => 'Descrição',
+        'tags' => 'Etiquetas',
+        'file' => 'Nome do ficheiro',
+        'mime' => 'Tipo',
+        'width' => 'Largura',
+        'height' => 'Altura',
+        'language' => 'Língua',
+    ],
     'subjects' => [
         'template' => 'Modelo',
         'parent' => 'Abaixo da página',

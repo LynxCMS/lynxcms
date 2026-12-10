@@ -33,6 +33,17 @@ return [
         'fields' => 'Fields',
         'pages_placeholder' => 'Search pages',
     ],
+    'item_property' => ':field: :property',
+    'item_properties' => [
+        'alt' => 'Alt text',
+        'description' => 'Description',
+        'tags' => 'Tags',
+        'file' => 'File name',
+        'mime' => 'Type',
+        'width' => 'Width',
+        'height' => 'Height',
+        'language' => 'Language',
+    ],
     'subjects' => [
         'template' => 'Template',
         'parent' => 'Below the page',
