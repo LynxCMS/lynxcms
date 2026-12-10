@@ -343,7 +343,7 @@ In `LynxCms\Media`.
 
 | Name | Kind | What it is |
 | --- | --- | --- |
-| `Actions\PruneMedia` | class | Deletes media files nothing refers to any more: not a value of any media field (live pages, drafts, trashed pages) nor of a revision. |
+| `Actions\PruneMedia` | class | Deletes media files nothing refers to any more: not a value of any media field (live pages, drafts, trashed pages) nor of a revision, and without a row in the library, which only media.delete removes. |
 | `Actions\StoreMedia` | class | Stores a file for a page's media field and returns the entry to save in it: from a URL (public servers only, see RemoteFile) or base64, which is how the admin sends uploads. |
 | `Values\MediaList` | class | The files of a media field that are switched on, in order. |
 | `Values\Pagefile` | class | A file of a page as templates read it: its URL, name, size, description in the current language (with fallback) and tags, and the fields its media field lists for each file, read like a repeater item's: $file-&gt;copyright. |

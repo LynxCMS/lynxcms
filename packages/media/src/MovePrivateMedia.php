@@ -15,13 +15,14 @@ use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Tables;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Fields\MediaFieldType;
+use LynxCms\Media\Library\MediaUsageIndex;
 
 /**
  * Moves a media field's files to the other disk when its "private" setting changes (ADR-0077):
  * every file its values name, in the field itself, inside repeater and matrix items, and in
  * revisions. Files are copied within fields.update, so a rollback leaves the old disk as it was,
  * and the originals and their image sizes are deleted only once the change commits. Sizes are
- * made again on the new disk when next asked for.
+ * made again on the new disk when next asked for. The library's rows follow (ADR-0165).
  *
  * @internal
  */
@@ -49,6 +50,8 @@ final class MovePrivateMedia
 
                 if ($wasPrivate !== MediaFieldType::isPrivate($field->config())) {
                     $this->move($field, $wasPrivate, $context);
+                    // Private files leave the library; files made public join it (ADR-0165).
+                    app(MediaUsageIndex::class)->syncAll();
                 }
             }
         });

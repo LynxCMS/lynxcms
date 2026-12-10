@@ -1,6 +1,6 @@
 # Plan: a media library
 
-Status: agreed on 2026-12-10 in a lean form, nothing built. ADR-0160 to ADR-0163. Roadmap item "A central media library, shared by pages, next to the per page files". EmDash's media library was the reference for the screens.
+Status: agreed on 2026-12-10 in a lean form. ADR-0160 to ADR-0163, with ADR-0165 amending ADR-0161: values find their row by path and gain no `media` key, and a page upload gets its row when a save keeps it. Roadmap item "A central media library, shared by pages, next to the per page files". EmDash's media library was the reference for the screens.
 
 ## Goals
 

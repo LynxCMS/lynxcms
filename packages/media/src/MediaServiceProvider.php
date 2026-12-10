@@ -31,6 +31,7 @@ use LynxCms\Media\Http\ServePrivateMedia;
 use LynxCms\Media\Http\ServeRemoteMedia;
 use LynxCms\Media\Http\ServeSignedMedia;
 use LynxCms\Media\Images\SizeQueue;
+use LynxCms\Media\Library\LibraryHooks;
 use LynxCms\Media\View\ImageComponent;
 
 /**
@@ -70,6 +71,8 @@ final class MediaServiceProvider extends ServiceProvider
             ->whereNumber('page')->where('file', '(?!\.)[A-Za-z0-9._-]+')->name('lynx.media.signed');
         $this->registerRemoteRoute();
         $this->app->make(MovePrivateMedia::class)->listen();
+        $this->app->make(LibraryHooks::class)->listen();
+        $this->loadMigrationsFrom(self::ROOT.'/database/migrations');
         $this->loadTranslationsFrom(self::ROOT.'/lang', 'lynx-media');
         $this->loadViewsFrom(self::ROOT.'/resources/views', 'lynx-media');
         Blade::component('lynx-image', ImageComponent::class);
