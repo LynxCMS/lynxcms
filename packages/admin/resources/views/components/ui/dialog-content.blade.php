@@ -51,7 +51,8 @@
         <div
             x-show="open"
             x-trap.noscroll.inert="open"
-            @keydown.escape.window="open = false"
+            {{-- Escape closes only the dialog on top: the last one shown, as dialogs are teleported in the order they open over each other. --}}
+            @keydown.escape.window="if (open && [...document.querySelectorAll('[data-slot=dialog-content]')].filter((panel) => panel.getClientRects().length > 0).at(-1) === $el) open = false"
             :id="$id('blat-dialog')"
             x-blat-labelledby="{ label: '[data-slot=dialog-title]', description: '[data-slot=dialog-description]' }"
             role="dialog"

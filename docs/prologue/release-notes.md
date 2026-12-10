@@ -17,8 +17,12 @@ Images get alt text and a Decorative switch, and images and files fields can giv
 - **Fields of each file.** The `fields` setting of an `images` or `files` field lists existing fields, as a repeater's does. Editors fill them in each file's details, templates read them as `$image->caption` or `$image->get('copyright')`, and selectors find them (`gallery.copyright=Reuters`). The field form has a **Fields of each file** tab. See [Fields of each file](/basics/images-and-files#fields-of-each-file).
 - **`<x-lynx-image figure>`** wraps the image in a `<figure>` with the file's caption and copyright fields in its `<figcaption>`.
 - Clearing a description, tags or a language in a file's details now clears it. Before, the stored value stayed.
-- **Media library data** (ADR-0161 to ADR-0163, ADR-0165). Files have rows in new `lynx_media` tables, with where each one is used, kept current as pages save. `media.store` without a page uploads to the library, and `media.update`, `media.delete`, `media.folders.save` and `media.folders.delete` manage it, under the new `media.view`, `media.upload`, `media.manage` and `media.delete` permissions. A deleted page's files now stay in the library instead of being deleted with it. Run `php artisan migrate`, then `php artisan lynx:media:backfill` once. See [Media library](/basics/images-and-files#media-library). The library's admin screen comes in a later release.
+- **Media library data** (ADR-0161 to ADR-0163, ADR-0165). Files have rows in new `lynx_media` tables, with where each one is used, kept current as pages save. `media.store` without a page uploads to the library, and `media.update`, `media.delete`, `media.folders.save` and `media.folders.delete` manage it, under the new `media.view`, `media.upload`, `media.manage` and `media.delete` permissions. A deleted page's files now stay in the library instead of being deleted with it. Run `php artisan migrate`, then `php artisan lynx:media:backfill` once. See [Media library](/basics/images-and-files#media-library). The admin's **Media** screen lists the library, with folders, search, filters, uploads and each file's details (`g` then `l`).
 - **Language tabs** in the admin name each language in the language the editor reads the admin in, such as "Inglês" for English to a Portuguese editor, unless the language has a `label` (ADR-0164). The line superusers see under a field's label shows its kind in the admin's language, with the type name on hover.
+
+### Breaking changes
+
+- The constructor of `StoreMedia` takes one more argument, and its second one is now an `UploadReader`. Laravel's container builds it as before; code that builds one with `new` resolves it with `app()` instead.
 
 ## 0.1.65
 

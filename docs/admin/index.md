@@ -15,6 +15,7 @@ order: 6
 | Home | A welcome with buttons for common tasks, stats, pages with a draft, the next scheduled changes, the pages changed last, and what modules add (new form submissions). | signed in |
 | Pages | The page tree: expand, page, drag to sort or move, quick actions (publish, hide, duplicate, trash), and a Details view with each page's languages, status and last change. | `pages.view` |
 | Page editor | Fields per language, settings, drafts, history, schedule. | `pages.edit` |
+| Media | The media library: folders, a grid or a list, search, filters, uploads, and each file's details, uses and deletion. | `media.view` |
 | Menus | The menu builder. | `menus.manage` |
 | SEO | SEO fields per template, structured data, an audit of titles and descriptions, the site settings. | `seo.manage` |
 | Sitemap | URLs per file, grouping, templates left out, the parts and their cache. | `sitemap.manage` |
@@ -82,7 +83,7 @@ Press `?` anywhere in the admin to list the shortcuts, or choose **Keyboard shor
 | Cmd or Ctrl+K, or `/` | Search pages |
 | `?` | Show the list of shortcuts |
 | `g` then `h`, `p`, `s`, `f` or `t` | Go to Home, Pages, Site texts, Fields or Templates |
-| `g` then `m` or `i` | Go to Menus or Forms, with those modules |
+| `g` then `l`, `m` or `i` | Go to Media, Menus or Forms, with those modules |
 | Cmd or Ctrl+S | Save, in the page editor |
 | `[` and `]` | The previous and next tab, in the page editor |
 

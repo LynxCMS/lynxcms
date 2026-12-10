@@ -5,9 +5,10 @@
 @source "../../src/Tree";
 /* First-party modules whose admin screens use these styles (monorepo build). */
 @source "../../../menus/resources/views/admin";
-/* The media package's admin input. */
+/* The media package's admin input and library screen. */
 @source "../../../media/resources/views/livewire";
 @source "../../../media/resources/views/inputs";
+@source "../../../media/resources/views/admin";
 /* The forms module's inbox. */
 @source "../../../forms/resources/views/admin";
 @source "../../../forms/resources/views/inputs";
