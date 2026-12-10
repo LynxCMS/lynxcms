@@ -13,7 +13,7 @@ Status: agreed on 2026-12-10, nothing built. Roadmap item "A central media libra
 ## Data
 
 - **`lynx_media`:** one row per file: `id`, `disk`, `path`, `name`, `mime`, `bytes`, `width`, `height`, `folder_id` (null is the main library), `home_page_id` (null when the library is its home), `private`, `uploaded_by`, `created_at`, `updated_at`.
-- **`lynx_media_texts`:** `(media_id, language_id, description)`, the description per language of files whose home is the library. Languages are rows (rule 4).
+- **`lynx_media_texts`:** `(media_id, language_id, description)`, the description per language from the file's home. For a library file it is the source. For a page file it is derived data kept in step by the value writer when the home page saves, like the search index (ADR-0054), so the library and selectors read every file's description in one place. Languages are rows (rule 4).
 - **`lynx_media_folders`:** `id`, `parent_id`, `name`, `sort`. One table for nested folders.
 - **`lynx_media_usages`:** `(media_id, page_id, field_id, language_id, item_key)`, kept in step by the value writer in the same transaction, like `lynx_page_references` (ADR-0145). Drafts are not indexed. `lynx:media:usages:rebuild` repairs it.
 - **Values** keep their keys and gain `media`, the row's id. They keep their copy of the path, type, size and dimensions, so rendering a page reads no extra table (see Performance). Every save takes those facts from the row, and `media.replace` updates them in live values. Values keep their own `focus`, `description`, `tags` and `language`.
@@ -33,6 +33,13 @@ A file's details are its description per language, its tags and its focus point.
 A page reads a file's details in this order: its own value, then the home. A description falls back along the language's chain at each step. Nothing is copied: the order is applied when the page is read (rule 5). The library never writes a page's values, so drafts, locks, permissions and revisions keep applying.
 
 **A home that goes away.** When the uploading page removes the file, or the page is deleted for good, the row becomes the home: the page's details are copied to the row once, in the same action, and `home_page_id` becomes null. Other pages that use the file keep the same details.
+
+## Searching
+
+- **The library** searches file names, descriptions in the editor's language (along its fallback chain) and tags.
+- **Selectors** read a file's description as a page shows it. `gallery.description%=harbor` matches the value's own description, or, when it has none in that language, the home's, from `lynx_media_texts`. `ItemPropertyCompiler` (ADR-0049) gains the fallback for values with a `media` id; values without one compare as today. Tags work the same way. Selectors also gain `gallery.media=42`, the pages that use a file, which **Used in** shows too.
+- **Page Finder** compares item fields only by how many items they hold today. For fields whose type names item properties (`HasItemProperties`), it offers the properties: for images and files, description (contains), tags (is), file name (contains), type (images, video, audio, documents), width and height (numbers), and language with `per_language`. Repeater and matrix subfields are not part of this plan.
+- Fields a role may not view stay out of the Finder (ADR-0151), and their properties with them.
 
 ## Permissions
 
@@ -68,7 +75,7 @@ A page reads a file's details in this order: its own value, then the home. A des
 - Removing a file from a page keeps the file. It stays in the library and shows under **Unused** when no page uses it.
 - Deleting a page keeps its files, which move to the library as above.
 - `media.delete` (permission `media.delete`) deletes a file and its sizes. It is refused while the file is used on a page the user can't view. Drafts and revisions that hold the file are counted in the confirmation, and show the file as missing after it is gone.
-- **Deleting a file a page uses needs a typed confirmation.** The dialog warns that the file is used, lists the pages (as **Used in** does) and how many drafts and revisions hold it, and enables **Delete** only once the editor types `DELETE` in its field. The word comes from the admin's language files (`DELETE` in English), so editors type it in the language they read. An unused file asks for a plain confirmation.
+- **Deleting a file a page uses needs a typed confirmation.** The dialog warns that the file is used, lists the pages (as **Used in** does) and how many drafts and revisions hold it, and enables **Delete** only once the editor types `DELETE` in its field. The word is `DELETE` in every language; the sentence around it comes from the language files. An unused file asks for a plain confirmation.
 - **The action checks it too**, so MCP clients and the agent can't skip it: `media.delete` refuses a used file unless its input has `confirm_used: true`. The admin sends it only after the typed word matched, checked again on the server in the Livewire component. Agents get the refusal with the pages that use the file, and must ask their user.
 - Deleting several files from **Unused** needs no typed word, since none is used; if one became used since the list loaded, the action refuses it and the rest are deleted.
 - `media.prune` keeps deleting what has no row: sizes no longer used and files left by a failed upload. Files with a row are only deleted by `media.delete`.
@@ -125,17 +132,19 @@ Every write is an action (rule 1), so MCP and the agent get them too.
 ## Admin
 
 - **Media** in the sidebar: a grid and a list, search by file name and description in the editor's language, a type filter (images, video, audio, documents), the Unused filter, folders, upload with drag and drop, moving files onto a folder.
+- **Zoom.** Grid tiles, list rows, the details dialog and the picker have the zoom button of the media field, which opens the image at full size in a dialog. The field's partial is shared, not copied.
 - **Details dialog:** the preview, file name, size, dimensions, type, upload date and URL; the description per language, tags, folder and focus point when the library is the home, else **Edit on page**; **Used in**; **Replace** and **Delete**.
 - **Fields:** each upload zone, in each language's tab with `per_language`, gets **Choose from library**. A chosen file takes the tab's language, as an upload there does. The picker has the library's search, filters and folders, and offers only files the field accepts (its extensions and limits).
 
 ## Pull requests, in order
 
 1. Tables, rows for new uploads (hash, thumb), the backfill command, the usage index, the `pages.save` check on `media` ids, and values normalized from rows. No screens.
-2. The library screen and the details dialog, read only for page files.
-3. **Choose from library** in the fields.
+2. The library screen and the details dialog, read only for page files, with zoom and search.
+3. **Choose from library** in the fields, and the description fallback in selectors.
 4. Library uploads, `media.update`, folders, `media.adopt`, `media.replace`, `media.delete`, Unused, and homes moving to the library.
-5. The insights source (unused, duplicates, missing descriptions) and `Insight::$url`.
-6. Docs: a Media library section in Images and Files, the actions, the settings, the insights.
+5. Page Finder conditions on image and file properties.
+6. The insights source (unused, duplicates, missing descriptions) and `Insight::$url`.
+7. Docs: a Media library section in Images and Files, the actions, the settings, the insights.
 
 ## ADRs to write
 
