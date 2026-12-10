@@ -1819,3 +1819,70 @@ Staying in English: action descriptions, console output, the change summaries th
 
 **Consequences:** Text from visitors, APIs and models can go into any selector without stripping characters. A quoted value that held `\"` or `\\` now reads as `"` or `\`. No Lynx code, test or doc wrote one. Writing values in by concatenation still works, and the docs teach `bind()` instead. `SelectorPolicy` still decides what a visitor's selector may reach.
 
+
+## ADR-0160: Images have alt text, and media fields list fields of their own for each file
+
+**Status:** Accepted (plan: documentation/plans/media-library.md; builds on ADR-0044 and ADR-0046)
+
+**Context:** A file in an images or files field has a description per language, tags, and on images a focus point. `<x-lynx-image>` prints the description as the image's alt text, so one value serves two jobs: a short text for screen readers and a longer text a template shows. Sites also need a caption, a copyright line, a photographer or a license on each file. ProcessWire lets a site add fields to its images. Two places were considered for those fields: one set for the whole site, or a list on each media field. A list on the field is how repeaters name their subfields, so types, validation, translations and the schema export work without new tables or a new schema section; a set for the whole site is wanted mostly by the media library, which can add its own list (ADR-0162).
+
+**Decision:**
+
+- **Alt text.** Images gain `alt`, translatable, beside `description`, which stays for longer text. `Pageimage::alt()` returns the alt text in the language read, with fallback, else the description, so images saved before alt text existed keep theirs and no data moves. `<x-lynx-image>` prints `alt()`. A `decorative` switch on an image makes `alt()` return an empty string, so screen readers skip it. Files have no alt text.
+- **Fields of each file.** `images` and `files` take a `fields` setting with the shape of a repeater's (`[{name, required, label, description, notes, width}]`): existing fields that every file of the field has. A field that stores items itself may not be one, as in repeaters. Each field's `translatable` setting decides whether it has a value per language. Values sit in the file's item as a repeater item's subfields do (ADR-0044), so drafts, revisions, content packages and exports carry them. The setting is a field setting: changing it needs `fields.manage`, and `lynx:schema:export` writes it.
+- **Reading.** A file reads them by name, `$image->copyright` or `$image->get('author')`, as a repeater item does, page fields included. `<x-lynx-image figure>` wraps the image in a `<figure>` with a `<figcaption>` holding the `caption` and `copyright` fields when the field has them.
+- **Admin.** A file's details in the page editor show alt text (images), the description, the fields, tags, the decorative switch and the focus point. Field access (ADR-0151) applies to the fields.
+- **Selectors and the Finder.** The fields are item properties (ADR-0049) with their types' comparisons: `gallery.copyright%=Reuters`, `gallery.alt=''`. The Page Finder offers a media field's item properties, the built-in ones and these.
+- **No fields are made on install.** Names such as `caption` would collide with fields of the guides and the starters; the docs show how to add Caption and Copyright.
+
+**Consequences:** A site adds a photographer to its gallery images in the Fields screen, without code. A field shared by two media fields is one field, so its label and type are the same in both. Alt text falls back to the description until an editor writes it; the "images without alt text" insight (ADR-0163) counts only `alt`, so editors see which images still rely on the description.
+
+## ADR-0161: A media library: a row for every file, wherever it was uploaded
+
+**Status:** Accepted, not built yet (plan: documentation/plans/media-library.md). Supersedes the part of ADR-0046 that deletes unused files with a row.
+
+**Context:** Files belong to the page that holds them (ADR-0046). Editors want a library: every file in one place, files uploaded once and chosen on many pages, folders, search, and where each file is used. They expect a file uploaded on a page to appear in the library too, and a file removed from a page to stay there. Library items were considered as pages on a hidden branch, which would bring translations, permissions and the trash; it would also move every existing file into a page of its own. A table keeps files where they are and adds existing ones without moving a byte.
+
+**Decision:**
+
+- `lynx_media` holds one row per stored file: disk, path, name, type, bytes, dimensions, `hash` (SHA-256), `sizes_bytes`, `version`, `folder_id`, `home_page_id` (null when the library is its home), `private`, who uploaded it and when. `lynx_media_folders` holds nested folders. Files stay at `{root}/{page id}/`; library uploads go to `{root}/library/{media id}/`.
+- `media.store` adds the row for every upload, on a page or in the library, and makes the `thumb` size. `lynx:media:backfill` adds rows for files stored before, in chunks, from item tables, drafts, trashed pages and revisions.
+- Values gain `media`, the row's id, and keep their copy of the file's path, type, size and dimensions, so rendering reads no extra table. A save takes those facts from the row. Values without `media` are matched by `(disk, path)`, unique.
+- `lynx_media_usages` holds `(media_id, page_id, field_id, language_id, item_key)` for live and trashed pages, kept in step by the value writer in the save's transaction, as `lynx_page_references` is (ADR-0145). `lynx:media:usages:rebuild` repairs it.
+- Files with a row are deleted only by `media.delete`. Removing a file from a page, or deleting the page, keeps it; a file no page uses shows as unused. `media.prune` deletes what has no row: sizes of deleted files and files left by a failed upload, checking only folders of rows changed since its last run.
+- `media.replace` writes new bytes behind a row, keeps its path when the extension matches, raises `version` (added to URLs as `?v=`), deletes the old sizes, updates live values' facts and dispatches `ContentChanged` for the pages that use the file. Changing a focus point deletes the sizes made for the old one.
+- Actions: `media.store`, `media.update`, `media.replace`, `media.adopt`, `media.delete`, `media.folders.save`, `media.folders.delete`. Permissions: `media.view`, `media.upload`, `media.manage`, `media.delete`.
+
+**Consequences:** Existing sites get a library of every file after one command, with no URL changed. The library grows until someone deletes; the unused filter and an insight (ADR-0163) show what could go. A file used on 30 pages is stored once. Rendering costs what it costs today.
+
+## ADR-0162: A file's details live where it was uploaded, and the page's own come first
+
+**Status:** Accepted, not built yet (plan: documentation/plans/media-library.md). Builds on ADR-0160 and ADR-0161.
+
+**Context:** A file chosen on several pages needs one set of details (alt text, description, tags, focus point, the fields of ADR-0160) and still lets a page describe it for its own context. A file uploaded on a page already has its details in that page's value, with the page's drafts, lock, permissions and revisions around them.
+
+**Decision:**
+
+- A file's home is where it was uploaded: the library row, or the value on the uploading page. The library dialog edits details of files whose home is the library (`media.update`), and for page files shows them with **Edit on page**, the field address of ADR-0145. The library never writes a page's values.
+- A page reads each detail from its own value, then from the home, per detail and per language along the language's chain. Nothing is copied (rule 5).
+- The library has its own list of fields for files (a setting changed with `fields.manage`, exported with the schema), and a media field's `fields` decide which a page shows.
+- `lynx_media_texts` and `lynx_media_items` hold the home's translatable texts and field values: the source for library files, and derived data kept in step by the value writer for page files, like the search index (ADR-0054). Selectors read a detail as a page shows it: the value's own, else the home's from these tables (`ItemPropertyCompiler`). `gallery.media=42` finds the pages that use a file.
+- When the uploading page removes a file, or is deleted for good, while other pages use it, the row becomes its home: the page's details are copied to the library once, in the same action.
+
+**Consequences:** Editing the library's alt text of a photo changes it on every page without its own. A page's own text is never overwritten from the library. Pages outside an editor's scope can show a library description that editor wrote, which is what a shared library is for.
+
+## ADR-0163: The library shows a file to those who may view a page that uses it
+
+**Status:** Accepted, not built yet (plan: documentation/plans/media-library.md). Builds on ADR-0151, ADR-0154 and ADR-0161.
+
+**Context:** Every file is in the library, but a file uploaded on an unpublished page, or in a field a role may not view, belongs to content some editors may not see. Showing every file to everyone leaks it; hiding page files from editors limited to a branch makes them upload copies.
+
+**Decision:**
+
+- A file whose home is the library is visible with `media.view`. A public page file is visible to whoever may view (`pages.view`) its home page or a page that uses it, in a field their roles may view (ADR-0151). A file of a private field (ADR-0077) is visible only to whoever may view its page, and is never offered to another page. Superusers, the console and roles with an unlimited `pages.view` see every file, and their queries skip the check.
+- **Add to library** (`media.adopt`) makes the library the home of a public page file, so everyone with `media.view` sees it. `lynx-media.library.shared_page_files` shows every public page file to everyone with `media.view`.
+- `pages.save` refuses a value that adds a `media` id the actor can't see, as it refuses page references outside their view (ADR-0154). Files a value already holds are kept.
+- **Used in** lists the pages the user may view and counts the others without naming them. `media.delete` refuses a file used on a page the user can't view. A file used on pages they can view needs `confirm_used: true`; the admin sends it only after the editor typed `DELETE` (the same word in every language) in the confirmation dialog, checked again on the server. Agents get the refusal with the pages, and ask their user.
+- An insights source in the media module reports unused files (none on live, draft or trashed pages for 30 days), duplicates by hash, and images on published pages without alt text, not decorative. ADR-0155 refuses plans that delete, so these insights only inform; `Insight` gains an optional `url` (amending ADR-0155), shown as a button that opens the library with the filter.
+
+**Consequences:** An editor limited to a branch sees the files of their pages and every library file, and can share a page file on purpose. Visibility is one `EXISTS` through the closure table for limited roles. Deleting a used file takes a deliberate step in the admin and an explicit flag over MCP.

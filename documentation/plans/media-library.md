@@ -1,6 +1,6 @@
 # Plan: a media library
 
-Status: agreed on 2026-12-10, nothing built. Roadmap item "A central media library, shared by pages, next to the per page files". Builds on ADR-0046 (media lives with its page), ADR-0077 (private media), ADR-0145 (field addresses) and ADR-0150 (a file per language). EmDash's media library was the reference for the screens.
+Status: agreed on 2026-12-10, nothing built. ADR-0160 to ADR-0163. Roadmap item "A central media library, shared by pages, next to the per page files". Builds on ADR-0046 (media lives with its page), ADR-0077 (private media), ADR-0145 (field addresses) and ADR-0150 (a file per language). EmDash's media library was the reference for the screens.
 
 ## Goals
 
@@ -36,18 +36,16 @@ A page reads a file's details in this order: its own value, then the home. A des
 
 ## Fields for files
 
-Sites need more than a description on a file: a caption, a copyright line, the photographer. ProcessWire lets a site add fields to its images; Lynx does it the way repeaters already list their subfields (ADR-0044).
+Built first, before the library, on the images and files pages already have (ADR-0160). Sites need more than a description on a file: alt text, a caption, a copyright line, the photographer.
 
-- **The media field set.** Setup › Media lists the fields every file may have, beyond the built-in description and tags. They are ordinary fields made in the Fields screen, so any type that can be a repeater subfield works: text (copyright), textarea (caption), a page field (an author who is a page on a `person` template), a choice (license), a date. Each field's `translatable` setting decides whether it has a value per language, read with fallback, as subfields do. New installs get **Caption** (textarea, translatable) and **Copyright** (text).
-- **Who edits it.** The set is schema: changing it is an action (`media.fields.save`) that needs `fields.manage`, so a role other than superuser can be given it. It travels with `lynx:schema:export` and drafts like other schema.
-- **Alt text is built in on images.** Today an image's description is its alt text: `<x-lynx-image>` prints it in `alt`. Images label it **Alt text** in the page editor and the library, and `Pageimage::alt()` returns it (`description()` stays, as the same value). Files keep the label **Description**, used as link text. No data moves: the stored key stays `description`. A **Decorative** switch per image prints `alt=""`, so screen readers skip it, and the insight leaves it out. Alt text follows the same rule as the rest: the page's own, then the home's, so a page can describe a library photo for its own context.
-- **Each media field picks.** An `images` or `files` field has an `item_fields` setting, the set's fields it shows (default all), so a logo field can leave out Copyright while a gallery shows Photographer.
-- **Storage.** A file's values for these fields sit in its item's data, as a repeater item's subfields do: shared values in the row with language 0, translatable ones in each language's row. A library file stores its own in `lynx_media_items`, which has the shape of an item table keyed by `media_id`. No table per field.
-- **Which value wins.** The same rule as the description: the page's own value, then the home's, per field and per language along the chain.
-- **Field access (ADR-0151)** applies to these fields in the page editor, the library dialog, the Finder and agents.
-- **Templates read them** on the file: `$image->copyright`, `$image->get('author')` (a page for a page field), and `<x-lynx-image>` gains an optional `figure` that prints the caption and the copyright in a `<figcaption>`.
-- **Searching.** Text values of these fields are searched in the library, compared by selectors (`gallery.copyright%=Reuters`, with the home fallback) and offered in the Page Finder with their type's operators.
-- **Insight.** "Images without copyright" can join the media source when a site marks a field of the set as expected (`required_for_insights`); left for later.
+- **Alt text is built in on images**, translatable, beside the description. **Description** stays, for longer text a template shows. `Pageimage::alt()` returns the alt text, else the description for files saved before alt text existed, so no site loses its alt text and no data moves. A **Decorative** switch prints `alt=""`.
+- **Fields of each file, chosen per media field.** An `images` or `files` field gets a `fields` setting, as repeaters have (ADR-0044): existing fields, made in the Fields screen, that every file of the field has. Any type a repeater subfield may be works: text (copyright), textarea (caption), a page field (an author who is a page), a choice (license), a date. Each field's `translatable` setting decides whether it has a value per language, read with fallback. Changing the setting needs `fields.manage`, which roles besides superusers can have, and it travels with the schema export as every field setting does.
+- **No fields are made on install.** Names such as `caption` would collide with the guides' and starters' own fields; the docs show how to add Caption and Copyright.
+- **Storage.** Values sit in the file's item, as a repeater item's subfields do. No new tables.
+- **Templates** read them on the file: `$image->copyright`, `$image->get('author')`. `<x-lynx-image>` gains an optional `figure`, which prints the caption and the copyright in a `<figcaption>` when the field has fields with those names.
+- **The library** adds its own list of fields for files whose home is the library, and the home fallback (the page's value, then the home's), in ADR-0162.
+- **Field access (ADR-0151)** applies to these fields in the page editor, the Finder and agents.
+- **Searching.** Selectors compare them as item properties (`gallery.copyright%=Reuters`), and the Page Finder offers them.
 
 ## Searching
 
@@ -148,27 +146,26 @@ Every write is an action (rule 1), so MCP and the agent get them too.
 
 - **Media** in the sidebar: a grid and a list, search by file name and description in the editor's language, a type filter (images, video, audio, documents), the Unused filter, folders, upload with drag and drop, moving files onto a folder.
 - **Zoom.** Grid tiles, list rows, the details dialog and the picker have the zoom button of the media field, which opens the image at full size in a dialog. The field's partial is shared, not copied.
-- **Details dialog:** the preview, file name, size, dimensions, type, upload date and URL; the description per language, tags, the media field set's fields, folder and focus point when the library is the home, else **Edit on page**; **Used in**; **Replace** and **Delete**.
+- **Details dialog:** the preview, file name, size, dimensions, type, upload date and URL; the description per language, tags, the library's fields for files, folder and focus point when the library is the home, else **Edit on page**; **Used in**; **Replace** and **Delete**.
 - **Fields:** each upload zone, in each language's tab with `per_language`, gets **Choose from library**. A chosen file takes the tab's language, as an upload there does. The picker has the library's search, filters and folders, and offers only files the field accepts (its extensions and limits).
 
 ## Pull requests, in order
 
-1. Tables, rows for new uploads (hash, thumb), the backfill command, the usage index, the `pages.save` check on `media` ids, and values normalized from rows. No screens.
-2. The library screen and the details dialog, read only for page files, with zoom and search.
-3. The media field set: Setup › Media, `media.fields.save`, `item_fields`, the values in the page editor's file details and on `Pagefile`.
+1. Fields for files (ADR-0160): alt text and Decorative on images, the `fields` setting on media fields, the inputs in the page editor's file details, values on `Pagefile`, selectors and `<x-lynx-image figure>`. Ships on its own, before the library.
+2. Tables, rows for new uploads (hash, thumb), the backfill command, the usage index, the `pages.save` check on `media` ids, and values normalized from rows. No screens.
+3. The library screen and the details dialog, read only for page files, with zoom and search.
 4. **Choose from library** in the fields, and the home fallback in selectors.
 5. Library uploads, `media.update`, folders, `media.adopt`, `media.replace`, `media.delete`, Unused, and homes moving to the library.
 6. Page Finder conditions on image and file properties.
 7. The insights source (unused, duplicates, missing alt text) and `Insight::$url`.
 8. Docs: a Media library section in Images and Files, the actions, the settings, the insights.
 
-## ADRs to write
+## ADRs
 
-- The media field set: fields on files, chosen per media field, with the home fallback.
-- The library's tables and values pointing to rows (supersedes the part of ADR-0046 that deletes unused files with a row).
-- Details: the home and the order a page reads them in.
-- Visibility of page files in the library, and the `media` id check on save.
-- An amendment to ADR-0155 for `Insight::$url`.
+- ADR-0160: alt text, and fields of each file chosen per media field.
+- ADR-0161: the library's rows, values pointing to them, usages, deleting and replacing.
+- ADR-0162: a file's details live at its home; the page's own come first.
+- ADR-0163: visibility, the `media` id check on save, the typed confirmation, and the insights (with an amendment to ADR-0155 for `Insight::$url`, written when PR 7 lands).
 
 ## Later
 
