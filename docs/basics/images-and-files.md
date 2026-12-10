@@ -240,7 +240,7 @@ The link is signed: changing any part of it, or using it after it expires, gets 
 
 ## Media library
 
-The media library lists the site's files in one place, with where each one is used. Every file a page saves gets a row in the library, and so does a file uploaded to the library itself. A file stays in the library when a page stops using it or is deleted, so the page's old files can be found and used again.
+The media library lists the site's files in one place, with where each one is used. In the admin, **Media** in the sidebar opens it. Every file a page saves gets a row in the library, and so does a file uploaded to the library itself. A file stays in the library when a page stops using it or is deleted, so the page's old files can be found and used again.
 
 To upload a file to the library from code, run `media.store` without a page:
 
@@ -256,6 +256,10 @@ $file = lynx()->run(StoreMedia::class, [
 Without a `folder`, the file goes in the **Main library**, the library's top level, where every folder starts. Files uploaded for pages start there too.
 
 The result holds the row's `id` and the stored `file`, such as `library/12/logo.png`. An image follows an images field's rules and any other file a files field's. `library.max_kb` in `config/lynx-media.php` caps their size.
+
+The **Media** screen shows the open folder's folders and files, as a grid or a list, newest first. A search looks through every folder, by file name, alt text, description and tag. **Type** and **Unused** narrow the list, and files dropped on the upload zone go into the open folder. Clicking a file opens its details: its address, alt text and description per language, tags, Decorative switch and folder, and the pages that use it. A file uploaded for a page links to that page instead, where its details are edited. Pages the editor can't view are counted without their names.
+
+Deleting a file that pages use asks the editor to type `DELETE`, the same word in every language. An unused file asks for a plain confirmation.
 
 These actions manage the library. Each is also a tool of the MCP server and the AI agent:
 

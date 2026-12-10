@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LynxCms\Media\Admin\Livewire;
+
+use Illuminate\Contracts\View\View;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
+use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Livewire\Concerns\Notifies;
+use LynxCms\Core\Support\Value;
+use LynxCms\Media\Actions\StoreMedia;
+use LynxCms\Media\Admin\LibraryFile;
+use LynxCms\Media\Admin\Livewire\Concerns\ManagesFolders;
+use LynxCms\Media\Fields\FilesType;
+use LynxCms\Media\Fields\ImagesType;
+use LynxCms\Media\Library\LibraryFilter;
+use LynxCms\Media\Library\LibraryFolders;
+use LynxCms\Media\Library\LibraryQuery;
+
+/**
+ * The media library screen (ADR-0161): the open folder's folders and files, a grid or a list,
+ * newest first, PAGE_SIZE at a time; a search across every folder, a type filter and Unused;
+ * uploads into the open folder through media.store; and the folder form (ManagesFolders).
+ * A file's details open in MediaDetails.
+ *
+ * @internal
+ */
+final class MediaLibrary extends Component
+{
+    use ManagesFolders;
+    use Notifies;
+    use WithFileUploads;
+
+    public const int PAGE_SIZE = 60;
+
+    public const array VIEWS = ['grid', 'list'];
+
+    /** Pages linked on either side of the current one. */
+    private const int PAGE_WINDOW = 2;
+
+    /** The open folder; null for the Main library. */
+    #[Url]
+    public ?int $folder = null;
+
+    #[Url(as: 'q')]
+    public string $search = '';
+
+    #[Url]
+    public string $type = '';
+
+    #[Url(as: 'unused')]
+    public bool $isUnused = false;
+
+    #[Url]
+    public string $view = 'grid';
+
+    #[Url]
+    public int $page = 1;
+
+    /** @var list<TemporaryUploadedFile> */
+    public array $uploads = [];
+
+    /** The latest notice, for Notifies. */
+    public ?string $status = null;
+
+    public function boot(AdminAccess $access): void
+    {
+        $access->authorizeScreen('media.view');
+    }
+
+    public function mount(): void
+    {
+        if ($this->folder !== null && ! $this->folders()->exists($this->folder)) {
+            $this->folder = null;
+        }
+    }
+
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['search', 'type', 'isUnused'], true)) {
+            $this->page = 1;
+        }
+    }
+
+    public function openFolder(?int $folder): void
+    {
+        $this->folder = $folder !== null && $this->folders()->exists($folder) ? $folder : null;
+        $this->search = '';
+        $this->page = 1;
+        $this->isFolderFormOpen = false;
+    }
+
+    /** Redraws the list after the details dialog changed or deleted a file. */
+    #[On('media-changed')]
+    #[On('media-deleted')]
+    public function refreshFiles(): void {}
+
+    public function goToPage(int $page): void
+    {
+        $this->page = max(1, $page);
+    }
+
+    /** Livewire hook: each file goes to the open folder through media.store. */
+    public function updatedUploads(): void
+    {
+        abort_unless(app(AdminAccess::class)->allows('media.upload'), 403);
+
+        foreach ($this->uploads as $upload) {
+            $this->storeUpload($upload);
+        }
+
+        $this->uploads = [];
+    }
+
+    public function render(): View
+    {
+        $query = app(LibraryQuery::class)->query(app(AdminAccess::class)->actor(), $this->filter());
+        $total = (clone $query)->count();
+        $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
+        $this->page = min($this->page, $lastPage);
+        $access = app(AdminAccess::class);
+
+        return view('lynx-media::livewire.library', [
+            'files' => array_map(LibraryFile::fromRow(...), $query->forPage($this->page, self::PAGE_SIZE)->get()->all()),
+            'folders' => trim($this->search) === '' ? $this->folders()->children($this->folder) : [],
+            'trail' => $this->folder === null ? [] : $this->folders()->trail($this->folder),
+            'total' => $total,
+            'lastPage' => $lastPage,
+            'pages' => $this->pageLinks($lastPage),
+            'isFiltered' => trim($this->search) !== '' || $this->type !== '' || $this->isUnused,
+            'canUpload' => $access->allows('media.upload'),
+            'canManage' => $access->allows('media.manage'),
+            'accept' => $this->accept(),
+        ]);
+    }
+
+    private function storeUpload(TemporaryUploadedFile $upload): void
+    {
+        $contents = $upload->get();
+
+        if ($contents === false) {
+            $this->addError('uploads', __('lynx-media::admin.unreadable', ['file' => $upload->getClientOriginalName()]));
+
+            return;
+        }
+
+        try {
+            // The contents, never a path: no caller of media.store names a file on the server.
+            lynx()->run(StoreMedia::class, array_filter(['base64' => base64_encode($contents), 'filename' => $upload->getClientOriginalName(), 'folder' => $this->folder], fn (mixed $value): bool => $value !== null));
+        } catch (ValidationException $exception) {
+            $this->addError('uploads', $upload->getClientOriginalName().': '.Value::string(collect($exception->errors())->flatten()->first()));
+        }
+    }
+
+    /** The extensions an images or a files field takes by default, for the file picker. */
+    private function accept(): string
+    {
+        $extensions = array_unique([...app(ImagesType::class)->extensions([]), ...app(FilesType::class)->extensions([])]);
+
+        return implode(',', array_map(fn (string $extension): string => '.'.$extension, $extensions));
+    }
+
+    private function filter(): LibraryFilter
+    {
+        $type = in_array($this->type, LibraryFilter::TYPES, true) ? $this->type : '';
+
+        return new LibraryFilter($this->folder, $this->search, $type, $this->isUnused);
+    }
+
+    private function folders(): LibraryFolders
+    {
+        return app(LibraryFolders::class);
+    }
+
+    /**
+     * The first, the last, and the pages around the current one; null marks a gap.
+     *
+     * @return list<int|null>
+     */
+    private function pageLinks(int $lastPage): array
+    {
+        $links = [];
+
+        foreach (range(1, $lastPage) as $page) {
+            if ($page === 1 || $page === $lastPage || abs($page - $this->page) <= self::PAGE_WINDOW) {
+                $links[] = $page;
+            } elseif (end($links) !== null) {
+                $links[] = null;
+            }
+        }
+
+        return $links;
+    }
+}
