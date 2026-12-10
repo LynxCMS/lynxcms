@@ -36,6 +36,5 @@ return [
         'folder_name' => 'A folder named [:name] already exists here.',
         'folder_cycle' => 'A folder cannot go inside itself or one of its folders.',
         'folder_not_empty' => 'Move or delete the folder\'s files and folders first.',
-        'focus' => 'The focus point must be between 0 and 100.',
     ],
 ];

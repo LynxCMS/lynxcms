@@ -36,6 +36,5 @@ return [
         'folder_name' => 'Já existe aqui uma pasta com o nome [:name].',
         'folder_cycle' => 'Uma pasta não pode ficar dentro de si própria nem de uma das suas pastas.',
         'folder_not_empty' => 'Mova ou elimine primeiro os ficheiros e as pastas desta pasta.',
-        'focus' => 'O ponto de foco tem de estar entre 0 e 100.',
     ],
 ];

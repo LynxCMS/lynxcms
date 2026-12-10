@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace LynxCms\Media;
 
-use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
 use LynxCms\Core\Actions\Fields\UpdateField;
 use LynxCms\Core\Actions\Runner\ActionContext;
@@ -76,7 +75,7 @@ final class MovePrivateMedia
             if ($source->exists($path)) {
                 $target->put($path, (string) $source->get($path));
                 DB::afterRollBack(fn () => $target->delete($path));
-                DB::afterCommit(fn () => $source->delete([$path, ...$this->sizes($source, $file)]));
+                DB::afterCommit(fn () => $source->delete([$path, ...$this->paths->variations($source, $file)]));
             }
         }
     }
@@ -135,19 +134,6 @@ final class MovePrivateMedia
                 $this->collect($value, $name, $folders, $files);
             }
         }
-    }
-
-    /**
-     * The image sizes made from a file ("42/photo.800x600.jpg" for "42/photo.jpg").
-     *
-     * @return list<string>
-     */
-    private function sizes(Filesystem $disk, string $file): array
-    {
-        $folder = $this->paths->path(dirname($file));
-        $stem = pathinfo($file, PATHINFO_FILENAME).'.';
-
-        return array_values(array_filter($disk->files($folder), fn (string $path): bool => str_starts_with(basename($path), $stem)));
     }
 
     /** @param  list<string>  $files */

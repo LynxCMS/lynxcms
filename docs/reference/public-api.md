@@ -7,7 +7,7 @@ description: Every class marked @api, the code apps and modules may rely on.
 
 Classes marked `@api` are the ones apps and modules may rely on. From 1.0 on, a minor release does not change them in a way that breaks code that uses them ([Versioning](/prologue/versioning)). Every other class is `@internal`: Lynx's own packages use it, and it may change in any release. Your IDE shows the marker on each class's docblock.
 
-This page lists the 301 `@api` classes, interfaces, traits and enums by package. It is written from the code by `composer docs:api`, and a test fails when it falls behind.
+This page lists the 303 `@api` classes, interfaces, traits and enums by package. It is written from the code by `composer docs:api`, and a test fails when it falls behind.
 
 ## lynxcms/contracts
 
@@ -344,10 +344,12 @@ In `LynxCms\Media`.
 | Name | Kind | What it is |
 | --- | --- | --- |
 | `Actions\BackfillMedia` | class | Adds the library's rows and usages for files pages hold: what a site stored before the library existed, or anything the index missed. |
+| `Actions\DeleteMedia` | class | Deletes a file from the media library, with its row, texts, usages and image sizes. |
 | `Actions\DeleteMediaFolder` | class | Deletes an empty media library folder. |
 | `Actions\PruneMedia` | class | Deletes media files nothing refers to any more: not a value of any media field (live pages, drafts, trashed pages) nor of a revision, and without a row in the library, which only media.delete removes. |
 | `Actions\SaveMediaFolder` | class | Adds a folder to the media library, or renames and moves one. |
 | `Actions\StoreMedia` | class | Stores a file for a page's media field and returns the entry to save in it: from a URL (public servers only, see RemoteFile) or base64, which is how the admin sends uploads. |
+| `Actions\UpdateMedia` | class | Changes a library file's details: alt text and description per language, tags, focus point, decorative switch and folder. |
 | `Values\MediaList` | class | The files of a media field that are switched on, in order. |
 | `Values\Pagefile` | class | A file of a page as templates read it: its URL, name, size, description in the current language (with fallback) and tags, and the fields its media field lists for each file, read like a repeater item's: $file-&gt;copyright. |
 | `Values\Pageimage` | class | An image of a page. |

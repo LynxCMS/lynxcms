@@ -17,10 +17,12 @@ use LynxCms\Core\Events\PageDeleted;
 use LynxCms\Core\Fields\FieldTypeRegistry;
 use LynxCms\Core\Permissions\PermissionRegistry;
 use LynxCms\Media\Actions\BackfillMedia;
+use LynxCms\Media\Actions\DeleteMedia;
 use LynxCms\Media\Actions\DeleteMediaFolder;
 use LynxCms\Media\Actions\PruneMedia;
 use LynxCms\Media\Actions\SaveMediaFolder;
 use LynxCms\Media\Actions\StoreMedia;
+use LynxCms\Media\Actions\UpdateMedia;
 use LynxCms\Media\Admin\AdminIntegration;
 use LynxCms\Media\Console\BackfillMediaCommand;
 use LynxCms\Media\Console\PruneMediaCommand;
@@ -64,7 +66,7 @@ final class MediaServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(FieldTypeRegistry::class)->register(ImagesType::class, FilesType::class);
-        $this->app->make(ActionRegistry::class)->register(StoreMedia::class, PruneMedia::class, BackfillMedia::class, SaveMediaFolder::class, DeleteMediaFolder::class);
+        $this->app->make(ActionRegistry::class)->register(StoreMedia::class, PruneMedia::class, BackfillMedia::class, SaveMediaFolder::class, DeleteMediaFolder::class, UpdateMedia::class, DeleteMedia::class);
         $this->registerPermissions();
         $this->app->make(EventMuting::class)->upkeep(PageDeleted::class, DeleteMediaFolders::class);
         $this->app->make(DoctorChecks::class)->add(StorageLink::class);

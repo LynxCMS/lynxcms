@@ -238,6 +238,36 @@ $url = $file->temporaryUrl(now()->addDay());
 
 The link is signed: changing any part of it, or using it after it expires, gets a 403 answer. The file always downloads, with `Cache-Control: private, no-store` and `noindex`, so no cache or search engine keeps it. Links work for public files too. Anyone you give a link to can pass it on until it expires, so keep the time short and send a new link instead of a long one.
 
+## Media library
+
+The media library lists the site's files in one place, with where each one is used. Every file a page saves gets a row in the library, and so does a file uploaded to the library itself. A file stays in the library when a page stops using it or is deleted, so the page's old files can be found and used again.
+
+To upload a file to the library from code, run `media.store` without a page:
+
+```php
+use LynxCms\Media\Actions\StoreMedia;
+
+$file = lynx()->run(StoreMedia::class, [
+    'url' => 'https://example.com/press/logo.png',
+    'folder' => $pressFolderId,
+])->value;
+```
+
+The result holds the row's `id` and the stored `file`, such as `library/12/logo.png`. An image follows an images field's rules and any other file a files field's. `library.max_kb` in `config/lynx-media.php` caps their size.
+
+These actions manage the library. Each is also a tool of the MCP server and the AI agent:
+
+| Action | Does |
+| --- | --- |
+| `media.update` | Changes a library file's alt text and description per language, its tags, focus point, Decorative switch and folder. A file uploaded for a page keeps these on the page. |
+| `media.delete` | Deletes a file, its image sizes and its row. A file pages use is refused with a list of those pages until `confirm_used` is true, and always when one of them is a page the user can't view. |
+| `media.folders.save` | Adds a folder, or renames or moves one. Folders nest, and two folders beside each other can't share a name. |
+| `media.folders.delete` | Deletes an empty folder. |
+
+The `media.*` permissions decide who sees and changes the library. See [Permissions](/admin/permissions).
+
+Sites that saved files before updating run `php artisan lynx:media:backfill` once. It adds a row for every file pages use and records where each one is used.
+
 ## Cleaning up
 
-Files that no page, draft or revision uses, on the public and the private disk, are deleted by `php artisan lynx:media:prune`, which the scheduler runs daily, once they are a day old. [Content packages](/deeper/schema-and-content) carry the files of the pages they hold.
+Files that no page, draft or revision uses, on the public and the private disk, are deleted by `php artisan lynx:media:prune`, which the scheduler runs daily, once they are a day old. Files in the media library stay until someone deletes them with `media.delete`. [Content packages](/deeper/schema-and-content) carry the files of the pages they hold.

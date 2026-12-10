@@ -36,6 +36,5 @@ return [
         'folder_name' => 'Ya existe aquí una carpeta llamada [:name].',
         'folder_cycle' => 'Una carpeta no puede ir dentro de sí misma ni de una de sus carpetas.',
         'folder_not_empty' => 'Mueve o elimina primero los archivos y las carpetas de esta carpeta.',
-        'focus' => 'El punto de enfoque debe estar entre 0 y 100.',
     ],
 ];
