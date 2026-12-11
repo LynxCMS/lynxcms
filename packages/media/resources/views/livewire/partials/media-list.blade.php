@@ -21,6 +21,11 @@
                         <x-lucide-zoom-in class="size-4" aria-hidden="true" />
                     </button>
                 </div>
+            @elseif ($isVideos && ($item['poster'] ?? '') !== '')
+                <div @class(['relative aspect-[4/3] bg-muted', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
+                    <img src="{{ app(\LynxCms\Media\MediaPaths::class)->url((string) $item['poster']) }}" alt="" class="size-full object-cover" loading="lazy">
+                    <x-lucide-play class="text-background absolute inset-0 m-auto size-8 drop-shadow" aria-hidden="true" />
+                </div>
             @else
                 <div @class(['flex aspect-[4/3] items-center justify-center bg-muted p-3 text-center text-sm font-medium', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
                     {{ strtoupper(pathinfo((string) $item['file'], PATHINFO_EXTENSION)) }}
@@ -29,6 +34,9 @@
             <div class="grid gap-1 p-2 text-xs">
                 <span class="truncate font-medium" title="{{ (string) $item['name'] }}">{{ (string) $item['name'] }}</span>
                 <span class="text-muted-foreground">{{ $isImages ? ($item['width'] ?? 0).' × '.($item['height'] ?? 0).' · ' : '' }}{{ \LynxCms\Core\Support\LocalizedNumber::fileSize((int) ($item['bytes'] ?? 0)) }}</span>
+                @if ($isVideos && array_filter((array) ($item['captions'] ?? [])) === [])
+                    <span class="text-destructive flex items-center gap-1" data-media-no-captions><x-lucide-captions-off class="size-3.5" aria-hidden="true" />{{ __('lynx-media::admin.video.no_captions') }}</span>
+                @endif
                 @unless ($disabled)
                     <span class="flex flex-wrap gap-2">
                         <button type="button" class="text-primary underline-offset-4 hover:underline" wire:click="$set('editing', {{ ($editing === $item['key']) ? 'null' : Js::from($item['key']) }})">{{ __($editing === $item['key'] ? 'lynx-media::admin.close' : 'lynx-media::admin.edit') }}</button>

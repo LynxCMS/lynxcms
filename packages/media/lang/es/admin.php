@@ -47,6 +47,12 @@ return [
     'language_images' => '{1} Imagen en :language|[0,*] Imágenes en :language',
     'shared_files' => 'Compartidos por todos los idiomas',
     'uses_shared' => 'Aún no hay archivo para este idioma. Los visitantes ven los compartidos.',
+    'kinds' => [
+        'videos' => [
+            'label' => 'Vídeos',
+            'description' => 'Con imagen de portada y subtítulos por idioma.',
+        ],
+    ],
     'library' => [
         'alt_blank' => 'Texto alternativo vacío',
         'details_tab' => 'Detalles',
@@ -112,6 +118,22 @@ return [
         'alt_decorative' => 'Decorativa',
         'alt_none' => 'No es una imagen',
         'alt_unknown' => 'En la página',
+    ],
+    'video' => [
+        'poster' => 'Imagen de portada',
+        'poster_help' => 'Se muestra antes de que empiece el vídeo. Elija una imagen de la biblioteca de medios.',
+        'choose_poster' => 'Elegir imagen de portada',
+        'remove_poster' => 'Quitar imagen de portada',
+        'upload_poster' => 'Subir una imagen a la biblioteca',
+        'poster_title' => 'Elegir la imagen de portada',
+        'poster_description' => 'Una imagen de la biblioteca de medios, que se muestra antes de que empiece el vídeo.',
+        'captions' => 'Subtítulos',
+        'captions_help' => 'Un archivo WebVTT (.vtt) por idioma. Quien mira los activa en el reproductor.',
+        'no_captions' => 'Sin subtítulos',
+        'upload_captions' => 'Subir subtítulos',
+        'upload_captions_for' => 'Subir subtítulos en :language',
+        'remove_captions' => 'Quitar subtítulos en :language',
+        'use_poster' => 'Usar como imagen de portada',
     ],
     'picker' => [
         'open' => 'Elegir de la biblioteca',

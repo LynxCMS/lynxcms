@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 use LynxCms\Core\Actions\Runner\Input;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Downloads\RemoteFile;
+use LynxCms\Media\Fields\Captions;
 use LynxCms\Media\Fields\FileTypes;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
@@ -59,12 +60,16 @@ final readonly class UploadReader
     {
         $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
 
-        if (! in_array($extension, $type->extensions($settings), true)) {
-            throw ValidationException::withMessages(['filename' => Value::string(__('lynx-media::validation.type', ['type' => $extension, 'types' => implode(', ', $type->extensions($settings))]))]);
+        if (! in_array($extension, $type->uploadExtensions($settings), true)) {
+            throw ValidationException::withMessages(['filename' => Value::string(__('lynx-media::validation.type', ['type' => $extension, 'types' => implode(', ', $type->uploadExtensions($settings))]))]);
         }
 
         if (strlen($contents) > $maxBytes) {
             throw ValidationException::withMessages(['file' => Value::string(__('lynx-media::validation.too_large'))]);
+        }
+
+        if ($extension === Captions::EXTENSION) {
+            return new Upload(Captions::checked($contents), $name, $extension, ['bytes' => strlen($contents), 'mime' => Captions::MIME]);
         }
 
         if ($type instanceof ImagesType) {

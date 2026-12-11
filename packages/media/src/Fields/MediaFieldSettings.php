@@ -75,4 +75,16 @@ trait MediaFieldSettings
     {
         return FileTypes::allowed(array_values(array_filter(explode(' ', Value::string($settings['extensions'] ?? '', $this->defaultExtensions()) ?: $this->defaultExtensions()))));
     }
+
+    /**
+     * The extensions media.store takes for the field: its own, and for a videos field captions
+     * (ADR-0167), which are never a file of the field themselves.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return list<string>
+     */
+    public function uploadExtensions(array $settings): array
+    {
+        return $this->extensions($settings);
+    }
 }

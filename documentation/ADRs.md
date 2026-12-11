@@ -1933,3 +1933,22 @@ Staying in English: action descriptions, console output, the change summaries th
 - Using one document on several pages is left for later, as a choice of another page's file in a files field, without the library.
 
 **Consequences:** Documents get no **Used in**, no Unused report and no listing on the **Media** screen. A page that holds a document the library took before this decision keeps it. The library's own upload limit (`library.max_kb`, 10 MB) is small for video, so sites with video raise it.
+
+
+## ADR-0167: Video and audio field types
+
+**Status:** Accepted.
+
+**Context:** A page's video or audio file goes into a files field set to take `mp4` or `mp3`. Nothing in that field knows the file is a video: it has no poster, no captions and no transcript, and templates write their own `<video>` or `<audio>` tags. Captions for recorded video and a transcript for recorded audio are what WCAG 2.2 asks for (1.2.1, 1.2.2), so a site that skips them is not accessible, and an editor has nowhere to add them.
+
+**Decision:**
+
+- Two field types join `images` and `files` on `MediaFieldType`: `videos` (default extensions `mp4 webm mov m4v`) and `audio` (`mp3 m4a wav ogg`). Each file keeps what every media file has: description per language, tags, a language (ADR-0150) and the fields its field lists (ADR-0160). Files of both types get library rows (ADR-0166) and **Choose from library**.
+- A video file has a `poster`, the path of an image in the media library, and `captions`, a WebVTT file per language (`{"default": "42/subtitles-….vtt"}`). Captions are uploaded with `media.store` to the video's field: a `videos` field takes `vtt` uploads besides its own types, only as captions, and a file whose content does not start with `WEBVTT` is refused. Captions live in the page's folder, under the field's disk, and count as the field's files for pruning, content packages and private serving. The poster is a library file, so the usage index records it as used by the video.
+- An audio file has a `transcript` per language, plain text written in the editor.
+- `Pagevideo` and `Pageaudio` extend `Pagefile`: `$video->poster()` is a `Pageimage` (sizes and focus work), `$video->captions()` the caption files by language, `$audio->transcript()` the text in the current language with fallback. `<x-lynx-video>` writes `<video controls preload="metadata" playsinline>` with its poster, `<source>` and a `<track kind="captions">` per language, the current language's on by default; `autoplay` adds `muted`, as browsers require. `<x-lynx-audio>` writes `<audio controls preload="metadata">` and the transcript in a `<details>`.
+- The editor marks a video without captions and an audio file without a transcript, as it marks an image without alt text.
+- A files field that already holds video or audio keeps working. Changing a field's type is not offered.
+- Poster, captions and transcript stay on the page for now. Keeping them on library files, read under the page's own as alt text is (ADR-0162), comes later.
+
+**Consequences:** Templates get accessible players without writing their own markup. Web servers must send `.vtt` files as `text/vtt` for browsers to show them. A video's poster can't be private: library files are public.

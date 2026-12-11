@@ -1,11 +1,11 @@
 ---
 title: Images and Files
-description: Image and file fields, uploads, responsive sizes made on demand, focus points, alt text, fields of each file, tags and downloads per language.
+description: Image, file and video fields, uploads, responsive sizes made on demand, focus points, alt text, video posters and captions, fields of each file, tags and downloads per language.
 ---
 
 # Images and Files
 
-The `lynxcms/media` package adds two field types: `images`, for photos and illustrations, and `files`, for documents such as PDFs. Files belong to the page that holds them, each with a description per language and tags. Images also have alt text, a focus point, and Lynx makes the sizes your templates ask for on demand, cropped around that point.
+The `lynxcms/media` package adds three field types: `images`, for photos and illustrations, `files`, for documents such as PDFs, and `videos`. Files belong to the page that holds them, each with a description per language and tags. Images also have alt text, a focus point, and Lynx makes the sizes your templates ask for on demand, cropped around that point.
 
 ## Installation
 
@@ -137,6 +137,28 @@ When one list mixes files for several languages and other tags, such as sheets i
 ```
 
 `name()` is the name the file was uploaded with, such as `Price list 2027.pdf`. The address uses a stored name made from it, such as `price-list-2027-k3j9w2m8q4z7x1v5.pdf`. A file saved before Lynx kept the uploaded name gives its stored name.
+
+## Videos
+
+A `videos` field holds video files, `mp4 webm mov m4v` by default. Each video can have a poster, the image shown before it plays, and captions in each of the site's languages:
+
+```php
+lynx()->fields->create('intro', 'videos', settings: ['max_files' => 1]);
+```
+
+In the page editor, **Choose poster** picks an image from the [media library](#media-library) or uploads one to it. Captions are WebVTT files (`.vtt`), uploaded for each language in the video's details. A video without captions is marked in the editor, as captions are what people who can't hear the sound need to follow it.
+
+In a template's view, `<x-lynx-video>` shows the video with its poster, its controls and a captions track for each language:
+
+```blade
+<x-lynx-video :video="$page->intro" />
+```
+
+The captions of the language the page is shown in are on by default, or those of the next language along its [fallback chain](/basics/languages#fallback). `autoplay`, `loop` and `muted` add those attributes, and a video that plays by itself is muted, as browsers require: `<x-lynx-video :video="$page->intro" autoplay loop />`. Other attributes, such as `class`, go on the `<video>` tag.
+
+`$video->poster()` is the poster as an image, with its sizes and focus point, or `null`. `$video->captions()` gives the caption files by language code, each with its `url()`.
+
+To store captions from code, pass the `.vtt` file to `media.store` with the video's field, then set the returned `file` under the language's code in the video's `captions`: `'captions' => ['en' => $stored['file']]`. A file that doesn't start with `WEBVTT` is refused. The `poster` is the `file` of a library image. Web servers must send `.vtt` files as `text/vtt` for browsers to show them, so check that yours maps the extension.
 
 ## Fields of each file
 

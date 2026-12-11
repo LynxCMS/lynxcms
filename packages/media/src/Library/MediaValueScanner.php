@@ -111,6 +111,12 @@ final readonly class MediaValueScanner
         $languageId = $language === '' ? null : $this->languages->find($language)?->id;
         $facts = array_intersect_key($values, array_flip(['name', 'bytes', 'mime', 'width', 'height']));
         $uses[] = new MediaUse($context->pageId, $file, (int) $context->field->id, $key, $languageId, $isPrivate, $facts);
+        $poster = Value::string($values['poster'] ?? '');
+
+        // A video's poster is a library image the video uses (ADR-0167).
+        if ($poster !== '') {
+            $uses[] = new MediaUse($context->pageId, $poster, (int) $context->field->id, $key, $languageId, false, []);
+        }
     }
 
     /**

@@ -84,6 +84,25 @@
             </x-lynx-admin::ui.dialog-content>
         </x-lynx-admin::ui.dialog>
     @endif
+    @if ($isVideos && ! $disabled)
+        {{-- A video's poster: an image chosen from the library, or uploaded to it (ADR-0167). --}}
+        <x-lynx-admin::ui.dialog :id="$this->posterDialog()" data-media-poster-picker>
+            <x-lynx-admin::ui.dialog-content class="max-w-[calc(100vw-2rem)] gap-3 sm:max-w-4xl">
+                <x-lynx-admin::ui.dialog-header>
+                    <x-lynx-admin::ui.dialog-title>{{ __('lynx-media::admin.video.poster_title') }}</x-lynx-admin::ui.dialog-title>
+                    <x-lynx-admin::ui.dialog-description>{{ __('lynx-media::admin.video.poster_description') }}</x-lynx-admin::ui.dialog-description>
+                </x-lynx-admin::ui.dialog-header>
+                <label class="text-primary cursor-pointer text-sm underline-offset-4 hover:underline justify-self-start">
+                    {{ __('lynx-media::admin.video.upload_poster') }}
+                    <input type="file" accept="image/*" class="sr-only" wire:model="posterUpload">
+                </label>
+                @error('posterUpload') <p role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
+                @if ($posterFor !== null)
+                    <livewire:lynx-media.picker :field="$this->field" :owner="'poster-'.$this->getId()" kind="poster" :remaining="1" :wire:key="'poster-picker-'.$posterFor" />
+                @endif
+            </x-lynx-admin::ui.dialog-content>
+        </x-lynx-admin::ui.dialog>
+    @endif
     @error('uploads') <p data-error-for="uploads" role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
     @error('sharedUploads') <p data-error-for="sharedUploads" role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
 </div>
