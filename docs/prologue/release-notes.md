@@ -10,6 +10,7 @@ Every `lynxcms/*` package shares one version number, and only classes marked `@a
 
 ## Unreleased
 
+- **Posters, captions and transcripts in the library** (ADR-0167). A library video keeps a poster and captions per language, and a library audio file a transcript per language, set in its details on the **Media library** screen or with `media.update`. Pages read them while they have none of their own. Run `php artisan lynx:migrate`: `lynx_media` gains `poster_id`, and `lynx_media_texts` gains `captions` and `transcript`. See [Posters and captions in the library](/basics/images-and-files#posters-and-captions-in-the-library).
 - **Audio** (ADR-0167). The new `audio` field type holds audio files, each with a transcript per language. `<x-lynx-audio>` shows the player and the transcript in a `<details>` element below it. The page editor plays a file from its card and marks one without a transcript. See [Audio](/basics/images-and-files#audio).
 
 ## 0.1.66

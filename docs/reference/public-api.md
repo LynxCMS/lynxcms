@@ -349,12 +349,12 @@ In `LynxCms\Media`.
 | `Actions\PruneMedia` | class | Deletes media files nothing refers to any more: not a value of any media field (live pages, drafts, trashed pages) nor of a revision, and without a row in the library, which only media.delete removes. |
 | `Actions\SaveMediaFolder` | class | Adds a folder to the media library, or renames and moves one. |
 | `Actions\StoreMedia` | class | Stores a file for a page's media field and returns the entry to save in it: from a URL (public servers only, see RemoteFile) or base64, which is how the admin sends uploads. |
-| `Actions\UpdateMedia` | class | Changes a library file's details: alt text and description per language, tags, focus point, decorative switch and folder. |
+| `Actions\UpdateMedia` | class | Changes a library file's details: alt text and description per language, tags, focus point, decorative switch and folder; a video's poster and captions, an audio file's transcript. |
 | `Values\MediaList` | class | The files of a media field that are switched on, in order. |
-| `Values\Pageaudio` | class | An audio file of a page as templates read it: a file with a transcript per language. |
+| `Values\Pageaudio` | class | An audio file of a page as templates read it: a file with a transcript per language, its own or, for a language it has none in, its library file's. |
 | `Values\Pagefile` | class | A file of a page as templates read it: its URL, name, size, description in the current language (with fallback) and tags, and the fields its media field lists for each file, read like a repeater item's: $file-&gt;copyright. |
 | `Values\Pageimage` | class | An image of a page. |
-| `Values\Pagevideo` | class | A video of a page as templates read it: a file with a poster (a media library image or a frame of the video) and captions per language. |
+| `Values\Pagevideo` | class | A video of a page as templates read it: a file with a poster (a media library image or a frame of the video) and captions per language, its own or, where it has none, its library file's. |
 
 ## lynxcms/menus
 
