@@ -72,4 +72,5 @@ return [
         'add' => 'Añadir',
         'save_first' => 'Guarda primero la página para añadir elementos.',
     ],
+    'video_preview' => 'Vista previa del vídeo',
 ];

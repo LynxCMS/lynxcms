@@ -72,4 +72,5 @@ return [
         'add' => 'Add',
         'save_first' => 'Save the page first to add items.',
     ],
+    'video_preview' => 'Video preview',
 ];

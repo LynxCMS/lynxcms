@@ -15,6 +15,7 @@ import { keepFieldErrorsLinked } from './field-errors.js'
 import { lynxNotices } from './notices.js'
 import { lynxUploadZone } from './upload-zone.js'
 import { lynxVideoFrame } from './video-frame.js'
+import { lynxVideoPreview } from './video-embeds.js'
 import { shrinkImage } from './image-shrink.js'
 import { TOOLS, TOOL_EXTENSIONS } from './rich-text-tools.js'
 
@@ -312,6 +313,7 @@ document.addEventListener('alpine:init', () => {
     window.Alpine.data('lynxNotices', lynxNotices)
     window.Alpine.data('lynxUploadZone', lynxUploadZone)
     window.Alpine.data('lynxVideoFrame', lynxVideoFrame)
+    window.Alpine.data('lynxVideoPreview', lynxVideoPreview)
 })
 
 /** A field name made from a label, as the New field screen suggests it: "Opening hours" becomes "opening_hours". */
