@@ -8,9 +8,9 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
-## Unreleased
+## 0.1.66
 
-Images get alt text and a Decorative switch, and images and files fields can give each file fields of their own, such as a caption or a copyright (ADR-0160).
+Released December 11, 2026. Adds the media library, a `videos` field type, videos from other sites and alt text for images (ADR-0160 to ADR-0168). Images and files fields can give each file fields of their own, such as a caption or a copyright. Run `php artisan lynx:migrate`, then `php artisan lynx:media:backfill` once, as the [upgrade guide](/prologue/upgrade#from-0-1-65-to-0-1-66) says.
 
 - **Alt text.** Each image has alt text per language, apart from its description. `Pageimage::alt()` returns it in the current language with fallback, or the description for images saved without it. `<x-lynx-image>` prints it. See [Showing images](/basics/images-and-files#showing-images).
 - **Decorative.** A switch in an image's details. A decorative image gets `alt=""` and `isDecorative()` returns true.
@@ -37,7 +37,7 @@ Images get alt text and a Decorative switch, and images and files fields can giv
 
 ### Breaking changes
 
-- The constructor of `StoreMedia` takes one more argument, and its second one is now an `UploadReader`. Laravel's container builds it as before; code that builds one with `new` resolves it with `app()` instead.
+- `StoreMedia`'s constructor takes `UploadReader` and `LibraryUpload` in place of `RemoteFile`, so it has three arguments instead of two. The compatibility check counts this as two breaks: the number of arguments and the type of the second one. Code that runs the action with `lynx()->run()`, through MCP or from the container needs no change. Code that constructs it with `new` runs it with `lynx()->run(StoreMedia::class, ...)` or resolves it with `app(StoreMedia::class)` instead.
 
 ## 0.1.65
 

@@ -21,6 +21,16 @@ After `composer update`, Composer lists any Lynx package with database changes w
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
+## From 0.1.65 to 0.1.66
+
+The media library adds tables, so run `php artisan lynx:migrate`. Then run `php artisan lynx:media:backfill` once: it gives the images, video and audio your pages already hold rows in the library.
+
+- Give roles the new `media.view`, `media.upload`, `media.manage` and `media.delete` permissions where their editors should see or change the library. Superusers have them.
+- A deleted page's images, video and audio now stay in the library. Its documents are deleted with it, as before.
+- `<x-lynx-embed as-image>` downloads a video's thumbnail in a queued job, so it needs a queue worker, or the `sync` queue.
+- Code that constructs `StoreMedia` with `new` runs it with `lynx()->run(StoreMedia::class, ...)` instead. Code that runs it with `lynx()->run()` needs no change.
+- A published `config/lynx-media.php` needs no change: the new `library` settings fall back to their defaults.
+
 ## From 0.1.64 to 0.1.65
 
 No database changes. In a quoted selector value, `\\`, `\"` and `\'` are now escapes: `title="a\\b"` matches `a\b`. A selector that meant such a backslash literally needs a second one. Code that pastes a visitor's words into a selector can move to `Selector::bind()` or `Selector::sanitize()` (see [Values in a selector](/basics/visitor-input#values-in-a-selector)).
