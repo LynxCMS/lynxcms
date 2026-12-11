@@ -1933,3 +1933,24 @@ Staying in English: action descriptions, console output, the change summaries th
 - Using one document on several pages is left for later, as a choice of another page's file in a files field, without the library.
 
 **Consequences:** Documents get no **Used in**, no Unused report and no listing on the **Media** screen. A page that holds a document the library took before this decision keeps it. The library's own upload limit (`library.max_kb`, 10 MB) is small for video, so sites with video raise it.
+
+
+## ADR-0167: Video and audio field types
+
+**Status:** Accepted.
+
+**Context:** A page's video or audio file goes into a files field set to take `mp4` or `mp3`. Nothing in that field knows the file is a video: it has no poster, no captions and no transcript, and templates write their own `<video>` or `<audio>` tags. Captions for recorded video and a transcript for recorded audio are what WCAG 2.2 asks for (1.2.1, 1.2.2), so a site that skips them is not accessible, and an editor has nowhere to add them.
+
+**Decision:**
+
+- Two field types join `images` and `files` on `MediaFieldType`: `videos` (default extensions `mp4 webm mov m4v`) and `audio` (`mp3 m4a wav ogg`). Each file keeps what every media file has: description per language, tags, a language (ADR-0150) and the fields its field lists (ADR-0160). Files of both types get library rows (ADR-0166) and **Choose from library**.
+- A video file has a `poster`, the path of an image in the media library, and `captions`, a WebVTT file per language (`{"default": "42/subtitles-….vtt"}`). Captions are uploaded with `media.store` to the video's field: a `videos` field takes `vtt` uploads besides its own types, only as captions, and a file whose content does not start with `WEBVTT` is refused. Captions live in the page's folder, under the field's disk, and count as the field's files for pruning, content packages and private serving. The poster is a library file, so the usage index records it as used by the video. It can also be a frame of the video (amended 2026-12-11, below).
+- An audio file has a `transcript` per language, plain text written in the editor.
+- `Pagevideo` and `Pageaudio` extend `Pagefile`: `$video->poster()` is a `Pageimage` (sizes and focus work), `$video->captions()` the caption files by language, `$audio->transcript()` the text in the current language with fallback. `<x-lynx-video>` writes `<video controls preload="metadata" playsinline>` with its poster, `<source>` and a `<track kind="captions">` per language, the current language's on by default; `autoplay` adds `muted`, as browsers require. `<x-lynx-audio>` writes `<audio controls preload="metadata">` and the transcript in a `<details>`.
+- The editor marks a video without captions and an audio file without a transcript, as it marks an image without alt text.
+- A files field that already holds video or audio keeps working. Changing a field's type is not offered.
+- Poster, captions and transcript stay on the page for now. Keeping them on library files, read under the page's own as alt text is (ADR-0162), comes later.
+
+**Consequences:** Templates get accessible players without writing their own markup. Web servers must send `.vtt` files as `text/vtt` for browsers to show them. A library poster can't be private: library files are public.
+
+**Amendment (2026-12-11), frame posters:** A video's first frame is often black or blurred, so a site without posters shows that. The editor's player has **Use this frame as poster**: the browser draws the paused frame to a canvas and uploads it as a JPEG (at most 1920 pixels wide) to the video's field, as captions are. A `videos` field takes `jpg` uploads for this, checked and scaled as pictures, never as a video of the field. The poster is then a file in the page's folder (`"poster": "42/intro-poster-….jpg"`), with `poster_width` and `poster_height` kept beside it, as a library image keeps its size in its row. A saved poster must be a library image the editor may see or an image in the saved page's own folder. A frame poster belongs to its video alone, as captions do: it follows the field's disk (private fields keep it private), counts for pruning, content packages and private serving, and gets no row in the usage index. Without a poster, `<x-lynx-video>` adds `#t=0.1` to the source so browsers show the first frame. No frame is extracted on the server: ffmpeg would be a new system dependency and would pick a frame blindly. A video served from another origin without CORS headers can't be drawn to a canvas; the editor then says the frame could not be captured.

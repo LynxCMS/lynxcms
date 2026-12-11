@@ -30,7 +30,7 @@ A **translatable** field holds one value per language. A **shared** field holds 
 | Choices | [`choice`](#choice) |
 | Other pages | [`page`](#page), [`page_table`](#page-table) |
 | Groups of fields | [`repeater`](#repeater), [`matrix`](#matrix) |
-| Media | [`images`](#images), [`files`](#files) |
+| Media | [`images`](#images), [`files`](#files), [`videos`](#videos) |
 | From modules and apps | [`icon`](#icon), [`component`](#component), [`options`](#options), [`password`](#password) |
 
 ## Text
@@ -347,6 +347,10 @@ Images that belong to the page, sortable, each with a focus point, alt text and 
 ### `files`
 
 Documents that belong to the page, such as PDFs, sortable, each with a description per language and tags. Its settings are `max_files`, `extensions` (default `pdf doc docx xls xlsx ppt pptx txt csv zip`), `max_kb`, `tags`, `per_language` and `fields`, as for images.
+
+### `videos`
+
+Videos that belong to the page, sortable, each with a poster (an image from the media library or a frame of the video), captions per language, a description per language and tags. Its settings are `max_files`, `extensions` (default `mp4 webm mov m4v`), `max_kb`, `tags`, `private`, `per_language` and `fields`, as for images. See [Videos](/basics/images-and-files#videos).
 
 ## From modules and apps
 
