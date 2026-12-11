@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
@@ -106,6 +107,13 @@ it('prints the token and the refresh script with @lynxCsrf, and stores such page
     $html = (string) app(PageStore::class)->get(new CacheAddress('localhost', 'directive'))?->html;
     expect($html)->toContain('<meta name="csrf-token" content="'.TokenRefresh::PLACEHOLDER.'">')
         ->and(substr_count($html, 'refresh-token.js'))->toBe(1);
+});
+
+it('prints @lynxCsrf without a token on a request with no session', function (): void {
+    // A route outside the web middleware group never starts the session, so it has no token; it can still render a page, such as its 404.
+    app('session.store')->flush();
+
+    expect(Blade::render('@lynxCsrf'))->toContain('name="csrf-token" content=""');
 });
 
 it('stores the assets Livewire injects after the middleware ran', function (): void {

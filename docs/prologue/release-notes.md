@@ -13,6 +13,10 @@ Every `lynxcms/*` package shares one version number, and only classes marked `@a
 - **Posters, captions and transcripts in the library** (ADR-0167). A library video keeps a poster and captions per language, and a library audio file a transcript per language, set in its details on the **Media library** screen or with `media.update`. Pages read them while they have none of their own. Run `php artisan lynx:migrate`: `lynx_media` gains `poster_id`, and `lynx_media_texts` gains `captions` and `transcript`. See [Posters and captions in the library](/basics/images-and-files#posters-and-captions-in-the-library).
 - **Audio** (ADR-0167). The new `audio` field type holds audio files, each with a transcript per language. `<x-lynx-audio>` shows the player and the transcript in a `<details>` element below it. The page editor plays a file from its card and marks one without a transcript. See [Audio](/basics/images-and-files#audio).
 
+### Fixed
+
+- `@lynxCsrf` no longer fails on a page rendered without a session, such as the 404 page of a route outside the `web` middleware group. It prints an empty token there.
+
 ## 0.1.66
 
 Released December 11, 2026. Adds the media library, a `videos` field type, videos from other sites and alt text for images (ADR-0160 to ADR-0168). Images and files fields can give each file fields of their own, such as a caption or a copyright. Run `php artisan lynx:migrate`, then `php artisan lynx:media:backfill` once, as the [upgrade guide](/prologue/upgrade#from-0-1-65-to-0-1-66) says.
