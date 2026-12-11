@@ -160,6 +160,24 @@ A video without a poster shows its first frame. `$video->poster()` is the poster
 
 To store captions from code, pass the `.vtt` file to `media.store` with the video's field, then set the returned `file` under the language's code in the video's `captions`: `'captions' => ['en' => $stored['file']]`. A file that doesn't start with `WEBVTT` is refused. The `poster` is the `file` of a library image, or of a JPEG stored with `media.store` to the video's field, with its size in `poster_width` and `poster_height`. Saving the page tells the two apart and stores `poster_frame` for a JPEG of the field. Web servers must send `.vtt` files as `text/vtt` for browsers to show them, so check that yours maps the extension.
 
+### Videos from other sites
+
+A video on YouTube, Vimeo, Dailymotion or Loom can live in a `url` field. `<x-lynx-embed>` shows its player in a 16:9 box, loaded when it scrolls into view:
+
+```blade
+<x-lynx-embed :url="$page->trailer" />
+```
+
+With `as-image`, it shows a picture with a play button instead, and plays the video in a dialog when a visitor clicks it. Closing the dialog stops the video. Visitors' browsers contact the video site only when they press play.
+
+```blade
+<x-lynx-embed :url="$page->trailer" as-image :width="1200" sizes="100vw" title="Product tour" />
+```
+
+The picture takes `<x-lynx-image>`'s settings (`width`, `height`, `sizes`, `lazy`, `alt`), so it gets its sizes and a `srcset` like your other images. It is the image you pass, such as `:image="$page->cover"`, or else the video's own thumbnail. Lynx downloads that thumbnail once in a queued job (a task Laravel's queue worker runs apart from the request), and stores it in `embeds/` on the public media disk, outside the media library. Until it is stored, the play button shows on a plain box. `title` names the player for screen readers.
+
+An address that is no video of these sites prints nothing, so a template can use the component on any `url` field. Posts on X show a preview in the page editor but not on the site: X doesn't document the address its player uses.
+
 ## Fields of each file
 
 A field can give each of its files fields of their own, such as a caption, a copyright line or an author. List existing fields in its `fields` setting, as a [repeater](/basics/field-types#repeater) lists its fields:
