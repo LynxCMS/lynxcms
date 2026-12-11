@@ -353,7 +353,7 @@ In `LynxCms\Media`.
 | `Values\MediaList` | class | The files of a media field that are switched on, in order. |
 | `Values\Pagefile` | class | A file of a page as templates read it: its URL, name, size, description in the current language (with fallback) and tags, and the fields its media field lists for each file, read like a repeater item's: $file-&gt;copyright. |
 | `Values\Pageimage` | class | An image of a page. |
-| `Values\Pagevideo` | class | A video of a page as templates read it: a file with a poster from the media library and captions per language. |
+| `Values\Pagevideo` | class | A video of a page as templates read it: a file with a poster (a media library image or a frame of the video) and captions per language. |
 
 ## lynxcms/menus
 

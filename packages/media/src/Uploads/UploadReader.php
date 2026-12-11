@@ -12,7 +12,6 @@ use LynxCms\Core\Support\Value;
 use LynxCms\Media\Downloads\RemoteFile;
 use LynxCms\Media\Fields\Captions;
 use LynxCms\Media\Fields\FileTypes;
-use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
 use LynxCms\Media\Images\ImageLimits;
 use Throwable;
@@ -72,11 +71,13 @@ final readonly class UploadReader
             return new Upload(Captions::checked($contents), $name, $extension, ['bytes' => strlen($contents), 'mime' => Captions::MIME]);
         }
 
-        if ($type instanceof ImagesType) {
-            $extension = $this->imageExtension($contents, $extension, $type->extensions($settings));
+        $isImage = in_array($extension, $type->imageExtensions($settings), true);
+
+        if ($isImage) {
+            $extension = $this->imageExtension($contents, $extension, $type->imageExtensions($settings));
         }
 
-        $entry = $type instanceof ImagesType ? $this->image($contents, $settings) : ['contents' => $contents, 'mime' => $this->safeMime($contents)];
+        $entry = $isImage ? $this->image($contents, $settings) : ['contents' => $contents, 'mime' => $this->safeMime($contents)];
         $stored = Value::string($entry['contents']);
         $values = ['bytes' => strlen($stored), 'mime' => $entry['mime']] + array_diff_key($entry, ['contents' => true, 'mime' => true]);
 

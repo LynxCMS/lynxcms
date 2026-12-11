@@ -135,6 +135,9 @@ return [
         'remove_captions' => 'Remover legendas em :language',
         'use_poster' => 'Usar como imagem de capa',
         'play' => 'Reproduzir :file',
+        'use_frame' => 'Usar esta imagem como capa',
+        'use_frame_help' => 'Pause o vídeo na imagem que quer.',
+        'frame_failed' => 'Não foi possível capturar esta imagem.',
     ],
     'picker' => [
         'open' => 'Escolher da biblioteca',

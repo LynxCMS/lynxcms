@@ -10,12 +10,13 @@ use LynxCms\Admin\AdminAccess;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Actions\StoreMedia;
 use LynxCms\Media\Fields\ImagesType;
+use LynxCms\Media\Fields\VideosType;
 use LynxCms\Media\Library\LibraryChoice;
 
 /**
  * A videos field's poster and captions in the page editor (ADR-0167): the poster is a library
- * image, chosen in the picker or uploaded to the library; captions are WebVTT files uploaded for
- * the page, one per language. The page's value changes when the editor saves.
+ * image, chosen in the picker or uploaded to the library, or a frame captured in the player and
+ * stored for the page; captions are WebVTT files uploaded for the page, one per language. The page's value changes when the editor saves.
  *
  * @internal
  */
@@ -29,6 +30,9 @@ trait EditsVideos
 
     /** @var array<string, array<string, TemporaryUploadedFile|null>> captions picked in a file input: item key => language code => file */
     public array $captionUploads = [];
+
+    /** @var array<string, TemporaryUploadedFile|null> frames captured in the player (lynxVideoFrame): item key => JPEG */
+    public array $frameUploads = [];
 
     /** Opens the picker for a video's poster. */
     public function pickPoster(string $key): void
@@ -72,8 +76,39 @@ trait EditsVideos
         abort_if($this->disabled, 403);
 
         if (isset($this->items[$index])) {
-            $this->items[$index]['poster'] = '';
+            $this->items[$index] = ['poster' => '', 'poster_width' => null, 'poster_height' => null] + $this->items[$index];
         }
+    }
+
+    /**
+     * Livewire hook: stores a frame captured in the player for the page, named after its video,
+     * and sets it as the video's poster with its size.
+     */
+    public function updatedFrameUploads(mixed $value, string $key): void
+    {
+        abort_if($this->disabled || $this->pageId === null, 403);
+        $upload = $this->frameUploads[$key] ?? null;
+        $index = $this->indexOf($key);
+        $this->frameUploads = [];
+
+        if (! $upload instanceof TemporaryUploadedFile || $index === null) {
+            return;
+        }
+
+        try {
+            $name = pathinfo(Value::string($this->items[$index]['name'] ?? ''), PATHINFO_FILENAME) ?: 'video';
+            $values = Value::map(lynx()->run(StoreMedia::class, ['page' => $this->pageId, 'field' => $this->field, 'base64' => base64_encode((string) $upload->get()), 'filename' => "{$name}-poster.".VideosType::FRAME_EXTENSION])->value);
+            $this->items[$index] = ['poster' => Value::string($values['file'] ?? ''), 'poster_width' => Value::nullableInt($values['width'] ?? null), 'poster_height' => Value::nullableInt($values['height'] ?? null)] + $this->items[$index];
+            $this->dispatch('close-dialog-'.$this->zoomDialog());
+        } catch (ValidationException $exception) {
+            $this->addError("frameUploads.{$key}", Value::string(collect($exception->errors())->flatten()->first()));
+        }
+    }
+
+    /** The field's viewer dialog id (media-field view), lower case as HTML keeps event listener names. */
+    public function zoomDialog(): string
+    {
+        return 'media-zoom-'.strtolower(Value::string($this->getId()));
     }
 
     /** Livewire hook: stores picked captions for the page and sets them for the video's language. */

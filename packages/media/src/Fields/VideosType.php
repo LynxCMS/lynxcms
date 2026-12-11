@@ -6,14 +6,16 @@ namespace LynxCms\Media\Fields;
 
 use Closure;
 use LynxCms\Core\Fields\Items\Subfield;
+use LynxCms\Core\Pages\Saving\SavingPage;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Library\LibraryRows;
 use LynxCms\Media\MediaPaths;
 use LynxCms\Media\Values\Pagevideo;
 
 /**
- * Videos of a page (ADR-0167): each with a poster from the media library and captions per
- * language, besides a description per language and tags. Templates show them with <x-lynx-video>.
+ * Videos of a page (ADR-0167): each with a poster (a media library image, or a frame of the video
+ * stored for the page) and captions per language, besides a description per language and tags.
+ * Templates show them with <x-lynx-video>.
  *
  * @internal
  */
@@ -22,6 +24,9 @@ final class VideosType extends MediaFieldType
     /** Image types a poster may have. */
     private const array POSTER_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'];
 
+    /** A frame the editor captures from the video, stored for the page as its poster. */
+    public const string FRAME_EXTENSION = 'jpg';
+
     public static function name(): string
     {
         return 'videos';
@@ -29,7 +34,7 @@ final class VideosType extends MediaFieldType
 
     public static function description(): string
     {
-        return 'Videos that belong to the page, sortable, each with a poster ("poster": the file of a media library image), captions per language ("captions": {"en": file}, WebVTT files stored with media.store to this field) and a description and tags. Upload with media.store, then save the returned entries.';
+        return 'Videos that belong to the page, sortable, each with a poster ("poster": the file of a media library image, or a JPEG frame stored with media.store to this field), captions per language ("captions": {"en": file}, WebVTT files stored with media.store to this field) and a description and tags. Upload with media.store, then save the returned entries.';
     }
 
     protected function defaultExtensions(): string
@@ -37,28 +42,45 @@ final class VideosType extends MediaFieldType
         return 'mp4 webm mov m4v';
     }
 
-    /** Its own types, and WebVTT captions. */
+    /** Its own types, WebVTT captions, and JPEG frames for posters. */
     public function uploadExtensions(array $settings): array
     {
-        return [...$this->extensions($settings), Captions::EXTENSION];
+        return [...$this->extensions($settings), Captions::EXTENSION, self::FRAME_EXTENSION];
+    }
+
+    public function imageExtensions(array $settings): array
+    {
+        return [self::FRAME_EXTENSION];
+    }
+
+    /** Whether a poster is a frame stored for a page ("42/name.jpg"); library files are under "library/". */
+    public static function isFrame(string $poster): bool
+    {
+        return preg_match('#^\d+/#', $poster) === 1;
     }
 
     public function relatedFiles(array $values): array
     {
-        return array_values(Captions::of($values));
+        $poster = Value::string($values['poster'] ?? '');
+
+        return [...array_values(Captions::of($values)), ...(self::isFrame($poster) ? [$poster] : [])];
     }
 
     protected function mapRelatedFiles(array $values, Closure $map): array
     {
         $captions = Captions::of($values);
+        $poster = Value::string($values['poster'] ?? '');
+
+        if (self::isFrame($poster)) {
+            $values['poster'] = Value::string($map($poster));
+        }
 
         return $captions === [] ? $values : ['captions' => array_map(fn (string $file): string => Value::string($map($file)), $captions)] + $values;
     }
 
     protected function details(array $values, string $key, array &$errors, array $settings): array
     {
-        return [
-            'poster' => $this->poster(Value::string($values['poster'] ?? ''), "{$key}.poster", $errors),
+        return $this->poster($values, "{$key}.poster", $errors, $settings) + [
             'captions' => $this->captions(Value::map($values['captions'] ?? []), $settings, "{$key}.captions", $errors),
         ];
     }
@@ -79,24 +101,43 @@ final class VideosType extends MediaFieldType
     }
 
     /**
-     * A library image's file, the actor may see when a page is saved; library files are public.
+     * The poster: a library image the actor may see, or a frame stored in the saved page's folder,
+     * whose size is kept as library images keep theirs in their row.
      *
+     * @param  array<string, mixed>  $values
      * @param  array<string, string>  $errors
+     * @param  array<string, mixed>  $settings
+     * @return array{poster: ?string, poster_width: ?int, poster_height: ?int}
      */
-    private function poster(string $file, string $key, array &$errors): ?string
+    private function poster(array $values, string $key, array &$errors, array $settings): array
     {
+        $file = Value::string($values['poster'] ?? '');
+
         if ($file === '') {
-            return null;
+            return ['poster' => null, 'poster_width' => null, 'poster_height' => null];
         }
 
-        $facts = app(StoredFileCheck::class)->facts($file, false, true, self::POSTER_EXTENSIONS);
+        $isFrame = self::isFrame($file);
+        $facts = app(StoredFileCheck::class)->facts($file, $isFrame && self::isPrivate($settings), true, self::POSTER_EXTENSIONS);
 
         // No facts: nothing is checked, as for the site's code and superusers (StoredFileCheck).
-        if ($facts !== [] && (is_string($facts) || ! $this->isLibraryImage($file))) {
+        if ($facts !== [] && (is_string($facts) || ! ($isFrame ? $this->isPageFile($file) : $this->isLibraryImage($file)))) {
             $errors[$key] = Value::string(__('lynx-media::validation.poster'));
         }
 
-        return $file;
+        $size = is_array($facts) && $facts !== [] ? $facts : ['width' => $values['poster_width'] ?? null, 'height' => $values['poster_height'] ?? null];
+
+        return [
+            'poster' => $file,
+            'poster_width' => $isFrame ? Value::nullableInt($size['width'] ?? null) : null,
+            'poster_height' => $isFrame ? Value::nullableInt($size['height'] ?? null) : null,
+        ];
+    }
+
+    /** Whether a file is in the folder of the page being saved (or its draft's page). */
+    private function isPageFile(string $file): bool
+    {
+        return in_array((int) strstr($file, '/', true), app(SavingPage::class)->folders() ?? [], true);
     }
 
     private function isLibraryImage(string $file): bool

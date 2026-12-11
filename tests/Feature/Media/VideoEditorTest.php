@@ -142,3 +142,22 @@ it('shows a video\'s first frame where it has no poster', function (): void {
 
     videoField(videoItems($this->video, ['poster' => $this->still['file']]))->assertDontSeeHtml('data-media-first-frame');
 });
+
+it('stores a frame of the video as its poster', function (): void {
+    $component = videoField(videoItems($this->video))
+        ->set('frameUploads.K1', UploadedFile::fake()->createWithContent('frame.jpg', jpeg(480, 270)));
+    $item = $component->get('items')[0];
+
+    expect($item['poster'])->toMatch('#^'.$this->pageId.'/intro-poster-[a-z0-9]{16}\.jpg$#')
+        ->and([$item['poster_width'], $item['poster_height']])->toBe([480, 270]);
+});
+
+it('refuses a frame that is not an image', function (): void {
+    videoField(videoItems($this->video))
+        ->set('frameUploads.K1', UploadedFile::fake()->createWithContent('frame.jpg', 'not an image'))
+        ->assertHasErrors('frameUploads.K1');
+});
+
+it('offers to use the playing frame as poster', function (): void {
+    videoField(videoItems($this->video))->assertSeeHtml('data-media-use-frame');
+});

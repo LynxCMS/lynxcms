@@ -42,8 +42,8 @@ final class PublishedFiles
         }
 
         $values = Value::map($value['values'] ?? []);
-        // The file itself, or a video's captions (ADR-0167).
-        $files = [$values['file'] ?? null, ...array_values(Captions::of($values))];
+        // The file itself, or a video's captions and frame poster (ADR-0167).
+        $files = [$values['file'] ?? null, $values['poster'] ?? null, ...array_values(Captions::of($values))];
 
         if (array_any($files, fn (mixed $file): bool => is_string($file) && (strstr($file, '.', true) ?: $file) === $stem)) {
             return true;

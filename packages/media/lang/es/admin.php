@@ -135,6 +135,9 @@ return [
         'remove_captions' => 'Quitar subtítulos en :language',
         'use_poster' => 'Usar como imagen de portada',
         'play' => 'Reproducir :file',
+        'use_frame' => 'Usar este fotograma como portada',
+        'use_frame_help' => 'Pause el vídeo en el fotograma que quiera.',
+        'frame_failed' => 'No se pudo capturar este fotograma.',
     ],
     'picker' => [
         'open' => 'Elegir de la biblioteca',

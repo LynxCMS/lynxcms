@@ -87,4 +87,15 @@ trait MediaFieldSettings
     {
         return $this->extensions($settings);
     }
+
+    /**
+     * The upload extensions checked and scaled as pictures: an images field's, a video's frames.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return list<string>
+     */
+    public function imageExtensions(array $settings): array
+    {
+        return [];
+    }
 }

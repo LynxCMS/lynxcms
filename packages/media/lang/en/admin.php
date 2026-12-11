@@ -135,6 +135,9 @@ return [
         'remove_captions' => 'Remove captions in :language',
         'use_poster' => 'Use as poster',
         'play' => 'Play :file',
+        'use_frame' => 'Use this frame as poster',
+        'use_frame_help' => 'Pause the video on the frame you want.',
+        'frame_failed' => 'This frame could not be captured.',
     ],
     'picker' => [
         'open' => 'Choose from library',

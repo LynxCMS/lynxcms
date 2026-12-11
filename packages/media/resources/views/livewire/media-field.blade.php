@@ -4,7 +4,7 @@
     keys: the files' item keys, so a field address naming one (lynx-open-item) opens its details.
 --}}
 @php
-    $zoomDialog = 'media-zoom-'.strtolower($this->getId());
+    $zoomDialog = $this->zoomDialog();
 @endphp
 <div class="grid gap-3" x-data="{ zoom: { url: '', name: '', video: false }, keys: @js(array_column($items, 'key')) }"
      x-on:lynx-open-item.window="if (keys.includes($event.detail)) $wire.openDetails($event.detail)">
@@ -60,10 +60,26 @@
             <x-lynx-admin::ui.dialog-content class="w-max max-w-[calc(100vw-2rem)] gap-3 p-3 sm:max-w-[calc(100vw-4rem)]">
                 <x-lynx-admin::ui.dialog-title class="truncate pe-8 text-sm" x-text="zoom.name" />
                 @if ($isVideos)
-                    {{-- Drawn only while the dialog is open, so closing it stops the video. --}}
-                    <template x-if="open && zoom.video">
-                        <video :src="zoom.url" controls autoplay playsinline class="max-h-[calc(100vh-8rem)] max-w-full justify-self-center" data-media-player></video>
-                    </template>
+                    <div x-data="lynxVideoFrame" class="grid gap-3">
+                        {{-- Drawn only while the dialog is open, so closing it stops the video. --}}
+                        <template x-if="open && zoom.video">
+                            <video :src="zoom.url" controls autoplay playsinline class="max-h-[calc(100vh-11rem)] max-w-full justify-self-center" data-media-player></video>
+                        </template>
+                        @unless ($disabled)
+                            {{-- A frame of the video as its poster (ADR-0167), stored for the page. --}}
+                            <div class="flex flex-wrap items-center gap-3">
+                                <x-lynx-admin::ui.button size="sm" variant="outline" type="button" x-on:click="capture(zoom.key)" x-bind:disabled="busy" data-media-use-frame>
+                                    <x-lucide-image class="size-4" aria-hidden="true" />
+                                    {{ __('lynx-media::admin.video.use_frame') }}
+                                </x-lynx-admin::ui.button>
+                                <p class="text-muted-foreground text-xs">{{ __('lynx-media::admin.video.use_frame_help') }}</p>
+                            </div>
+                            <p x-show="failed" x-cloak role="alert" class="text-destructive text-sm">{{ __('lynx-media::admin.video.frame_failed') }}</p>
+                            @foreach (collect($errors->get('frameUploads.*'))->flatten() as $message)
+                                <p role="alert" class="text-destructive text-sm">{{ $message }}</p>
+                            @endforeach
+                        @endunless
+                    </div>
                 @else
                     <img :src="zoom.url" :alt="zoom.name" class="max-h-[calc(100vh-8rem)] max-w-full justify-self-center object-contain">
                 @endif

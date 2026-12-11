@@ -98,6 +98,8 @@ it('refuses a poster that is not a library image, and captions that are not WebV
 })->with([
     'a video as poster' => fn (): array => ['poster' => lynx()->run(StoreMedia::class, ['base64' => base64_encode(mp4Video()), 'filename' => 'clip.mp4'])->value['file']],
     'a missing poster' => fn (): array => ['poster' => 'library/999/none-aaaaaaaaaaaaaaaa.jpg'],
+    'the page\'s video as poster' => fn (): array => ['poster' => storeFor(test()->pageId, 'clips', mp4Video(), 'other.mp4')['file']],
+    'another page\'s frame as poster' => fn (): array => ['poster' => storeFor((int) createCourses('beta')['beta']->id, 'clips', jpeg(320, 180), 'frame.jpg')['file']],
     'captions for an unknown language' => fn (): array => ['captions' => ['xx' => storeFor(test()->pageId, 'clips', webVtt(), 'subs.vtt')['file']]],
     'a video as captions' => fn (): array => ['captions' => ['default' => storeFor(test()->pageId, 'clips', mp4Video(), 'other.mp4')['file']]],
 ]);
@@ -126,4 +128,39 @@ it('serves the captions of a private field\'s video to visitors of a published p
     $url = lynx()->pages->get((string) $this->pageId)->lectures->first()->captions()['default']->url();
 
     $this->get($url)->assertOk();
+});
+
+it('takes a frame stored for the page as poster, with its size', function (): void {
+    $frame = storeFor($this->pageId, 'clips', jpeg(480, 270), 'intro-poster.jpg');
+    savedVideo($this->pageId, ['poster' => $frame['file']]);
+    $poster = lynx()->pages->get((string) $this->pageId)->clips->first()->poster();
+
+    expect($frame['file'])->toStartWith($this->pageId.'/')
+        ->and($poster)->toBeInstanceOf(Pageimage::class)
+        ->and($poster->file())->toBe($frame['file'])
+        ->and([$poster->width(), $poster->height()])->toBe([480, 270]);
+});
+
+it('keeps a saved frame poster when unused files are pruned', function (): void {
+    $frame = storeFor($this->pageId, 'clips', jpeg(480, 270), 'intro-poster.jpg');
+    savedVideo($this->pageId, ['poster' => $frame['file']]);
+
+    lynx()->run(PruneMedia::class, ['older_than_hours' => 0]);
+
+    expect(Storage::disk('public')->exists(app(MediaPaths::class)->path($frame['file'])))->toBeTrue();
+});
+
+it('serves the frame poster of a private field\'s video to visitors of a published page', function (): void {
+    $frame = storeFor($this->pageId, 'lectures', jpeg(480, 270), 'intro-poster.jpg');
+    savedVideo($this->pageId, ['poster' => $frame['file']], 'lectures');
+    $url = lynx()->pages->get((string) $this->pageId)->lectures->first()->poster()->url();
+
+    $this->get($url)->assertOk();
+});
+
+it('refuses a frame as a video of the field', function (): void {
+    $frame = storeFor($this->pageId, 'clips', jpeg(480, 270), 'intro-poster.jpg');
+
+    expect(fn (): mixed => app(ActionRunner::class)->actingAs(Actor::user(5), fn (): ActionResult => lynx()->run(SavePage::class, ['id' => $this->pageId, 'values' => ['clips' => [['values' => $frame]]]])))
+        ->toThrow(ValidationException::class);
 });

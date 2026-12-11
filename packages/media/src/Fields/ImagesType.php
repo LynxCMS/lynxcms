@@ -49,6 +49,11 @@ final class ImagesType extends MediaFieldType
         ];
     }
 
+    public function imageExtensions(array $settings): array
+    {
+        return $this->extensions($settings);
+    }
+
     protected function defaultExtensions(): string
     {
         return 'jpg jpeg png webp gif avif';

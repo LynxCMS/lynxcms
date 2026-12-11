@@ -32,7 +32,7 @@
                     @endif
                     <button type="button" wire:sort:ignore data-media-play
                             class="bg-background/85 text-foreground hover:bg-background focus-visible:ring-ring absolute inset-0 m-auto grid size-10 place-items-center rounded-full shadow-sm focus-visible:ring-2 focus-visible:outline-none"
-                            x-on:click="zoom = { url: {{ Js::from($url) }}, name: {{ Js::from($name) }}, video: true }; $dispatch('open-dialog-{{ $zoomDialog }}')"
+                            x-on:click="zoom = { url: {{ Js::from($url) }}, name: {{ Js::from($name) }}, video: true, key: {{ Js::from($item['key']) }} }; $dispatch('open-dialog-{{ $zoomDialog }}')"
                             aria-label="{{ __('lynx-media::admin.video.play', ['file' => $name]) }}" title="{{ __('lynx-media::admin.video.play', ['file' => $name]) }}">
                         <x-lucide-play class="size-5" aria-hidden="true" />
                     </button>

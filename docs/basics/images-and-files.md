@@ -146,7 +146,7 @@ A `videos` field holds video files, `mp4 webm mov m4v` by default. Each video ca
 lynx()->fields->create('intro', 'videos', settings: ['max_files' => 1]);
 ```
 
-In the page editor, **Choose poster** picks an image from the [media library](#media-library) or uploads one to it. Captions are WebVTT files (`.vtt`), uploaded for each language in the video's details. A video without captions is marked in the editor, as captions are what people who can't hear the sound need to follow it.
+In the page editor, the play button on a video's card opens it in a player. Pause it on a frame and click **Use this frame as poster** to store that frame for the page as the poster. **Choose poster**, in the video's details, picks an image from the [media library](#media-library) or uploads one to it. Captions are WebVTT files (`.vtt`), uploaded for each language in the video's details. A video without captions is marked in the editor, as captions are what people who can't hear the sound need to follow it.
 
 In a template's view, `<x-lynx-video>` shows the video with its poster, its controls and a captions track for each language:
 
@@ -158,7 +158,7 @@ The captions of the language the page is shown in are on by default, or those of
 
 A video without a poster shows its first frame. `$video->poster()` is the poster as an image, with its sizes and focus point, or `null`. `$video->captions()` gives the caption files by language code, each with its `url()`.
 
-To store captions from code, pass the `.vtt` file to `media.store` with the video's field, then set the returned `file` under the language's code in the video's `captions`: `'captions' => ['en' => $stored['file']]`. A file that doesn't start with `WEBVTT` is refused. The `poster` is the `file` of a library image. Web servers must send `.vtt` files as `text/vtt` for browsers to show them, so check that yours maps the extension.
+To store captions from code, pass the `.vtt` file to `media.store` with the video's field, then set the returned `file` under the language's code in the video's `captions`: `'captions' => ['en' => $stored['file']]`. A file that doesn't start with `WEBVTT` is refused. The `poster` is the `file` of a library image, or of a JPEG stored with `media.store` to the video's field, with its size in `poster_width` and `poster_height`. Web servers must send `.vtt` files as `text/vtt` for browsers to show them, so check that yours maps the extension.
 
 ## Fields of each file
 
