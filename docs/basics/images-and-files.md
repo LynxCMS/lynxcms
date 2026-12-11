@@ -156,7 +156,7 @@ In a template's view, `<x-lynx-video>` shows the video with its poster, its cont
 
 The captions of the language the page is shown in are on by default, or those of the next language along its [fallback chain](/basics/languages#fallback). `autoplay`, `loop` and `muted` add those attributes, and a video that plays by itself is muted, as browsers require: `<x-lynx-video :video="$page->intro" autoplay loop />`. Other attributes, such as `class`, go on the `<video>` tag.
 
-`$video->poster()` is the poster as an image, with its sizes and focus point, or `null`. `$video->captions()` gives the caption files by language code, each with its `url()`.
+A video without a poster shows its first frame. `$video->poster()` is the poster as an image, with its sizes and focus point, or `null`. `$video->captions()` gives the caption files by language code, each with its `url()`.
 
 To store captions from code, pass the `.vtt` file to `media.store` with the video's field, then set the returned `file` under the language's code in the video's `captions`: `'captions' => ['en' => $stored['file']]`. A file that doesn't start with `WEBVTT` is refused. The `poster` is the `file` of a library image. Web servers must send `.vtt` files as `text/vtt` for browsers to show them, so check that yours maps the extension.
 

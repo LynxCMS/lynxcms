@@ -16,15 +16,26 @@
                     @php($name = (string) $item['name'])
                     <button type="button" wire:sort:ignore data-media-zoom
                             class="bg-background/85 text-foreground hover:bg-background focus-visible:ring-ring absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-md shadow-sm focus-visible:ring-2 focus-visible:outline-none"
-                            x-on:click="zoom = { url: {{ Js::from($url) }}, name: {{ Js::from($name) }} }; $dispatch('open-dialog-{{ $zoomDialog }}')"
+                            x-on:click="zoom = { url: {{ Js::from($url) }}, name: {{ Js::from($name) }}, video: false }; $dispatch('open-dialog-{{ $zoomDialog }}')"
                             aria-label="{{ __('lynx-media::admin.zoom', ['file' => $name]) }}" title="{{ __('lynx-media::admin.zoom', ['file' => $name]) }}">
                         <x-lucide-zoom-in class="size-4" aria-hidden="true" />
                     </button>
                 </div>
-            @elseif ($isVideos && ($item['poster'] ?? '') !== '')
+            @elseif ($isVideos)
+                {{-- The poster, or the video's first frame (#t=0.1) where it has none; the button plays it in the field's dialog. --}}
+                @php($name = (string) $item['name'])
                 <div @class(['relative aspect-[4/3] bg-muted', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
-                    <img src="{{ app(\LynxCms\Media\MediaPaths::class)->url((string) $item['poster']) }}" alt="" class="size-full object-cover" loading="lazy">
-                    <x-lucide-play class="text-background absolute inset-0 m-auto size-8 drop-shadow" aria-hidden="true" />
+                    @if (($item['poster'] ?? '') !== '')
+                        <img src="{{ app(\LynxCms\Media\MediaPaths::class)->url((string) $item['poster']) }}" alt="" class="size-full object-cover" loading="lazy">
+                    @else
+                        <video src="{{ $url }}#t=0.1" preload="metadata" muted playsinline class="pointer-events-none size-full object-cover" aria-hidden="true" data-media-first-frame></video>
+                    @endif
+                    <button type="button" wire:sort:ignore data-media-play
+                            class="bg-background/85 text-foreground hover:bg-background focus-visible:ring-ring absolute inset-0 m-auto grid size-10 place-items-center rounded-full shadow-sm focus-visible:ring-2 focus-visible:outline-none"
+                            x-on:click="zoom = { url: {{ Js::from($url) }}, name: {{ Js::from($name) }}, video: true }; $dispatch('open-dialog-{{ $zoomDialog }}')"
+                            aria-label="{{ __('lynx-media::admin.video.play', ['file' => $name]) }}" title="{{ __('lynx-media::admin.video.play', ['file' => $name]) }}">
+                        <x-lucide-play class="size-5" aria-hidden="true" />
+                    </button>
                 </div>
             @else
                 <div @class(['flex aspect-[4/3] items-center justify-center bg-muted p-3 text-center text-sm font-medium', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>

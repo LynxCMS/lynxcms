@@ -134,6 +134,7 @@ return [
         'upload_captions_for' => 'Upload captions in :language',
         'remove_captions' => 'Remove captions in :language',
         'use_poster' => 'Use as poster',
+        'play' => 'Play :file',
     ],
     'picker' => [
         'open' => 'Choose from library',

@@ -134,6 +134,7 @@ return [
         'upload_captions_for' => 'Carregar legendas em :language',
         'remove_captions' => 'Remover legendas em :language',
         'use_poster' => 'Usar como imagem de capa',
+        'play' => 'Reproduzir :file',
     ],
     'picker' => [
         'open' => 'Escolher da biblioteca',

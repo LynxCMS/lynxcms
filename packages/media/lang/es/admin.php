@@ -134,6 +134,7 @@ return [
         'upload_captions_for' => 'Subir subtítulos en :language',
         'remove_captions' => 'Quitar subtítulos en :language',
         'use_poster' => 'Usar como imagen de portada',
+        'play' => 'Reproducir :file',
     ],
     'picker' => [
         'open' => 'Elegir de la biblioteca',

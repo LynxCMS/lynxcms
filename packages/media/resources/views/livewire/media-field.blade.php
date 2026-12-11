@@ -6,7 +6,7 @@
 @php
     $zoomDialog = 'media-zoom-'.strtolower($this->getId());
 @endphp
-<div class="grid gap-3" x-data="{ zoom: { url: '', name: '' }, keys: @js(array_column($items, 'key')) }"
+<div class="grid gap-3" x-data="{ zoom: { url: '', name: '', video: false }, keys: @js(array_column($items, 'key')) }"
      x-on:lynx-open-item.window="if (keys.includes($event.detail)) $wire.openDetails($event.detail)">
     @if ($isPerLanguage && count($languages) > 1)
         {{-- A file per language (ADR-0150): a tab per language, with its own files and those every language shares. --}}
@@ -55,11 +55,18 @@
         @include('lynx-media::livewire.partials.media-list', ['shown' => $items])
     @endif
 
-    @if ($isImages && $items !== [])
+    @if (($isImages || $isVideos) && $items !== [])
         <x-lynx-admin::ui.dialog :id="$zoomDialog" data-media-viewer>
             <x-lynx-admin::ui.dialog-content class="w-max max-w-[calc(100vw-2rem)] gap-3 p-3 sm:max-w-[calc(100vw-4rem)]">
                 <x-lynx-admin::ui.dialog-title class="truncate pe-8 text-sm" x-text="zoom.name" />
-                <img :src="zoom.url" :alt="zoom.name" class="max-h-[calc(100vh-8rem)] max-w-full justify-self-center object-contain">
+                @if ($isVideos)
+                    {{-- Drawn only while the dialog is open, so closing it stops the video. --}}
+                    <template x-if="open && zoom.video">
+                        <video :src="zoom.url" controls autoplay playsinline class="max-h-[calc(100vh-8rem)] max-w-full justify-self-center" data-media-player></video>
+                    </template>
+                @else
+                    <img :src="zoom.url" :alt="zoom.name" class="max-h-[calc(100vh-8rem)] max-w-full justify-self-center object-contain">
+                @endif
             </x-lynx-admin::ui.dialog-content>
         </x-lynx-admin::ui.dialog>
     @endif

@@ -129,3 +129,16 @@ it('names the poster picker\'s button for the poster', function (): void {
     Livewire::test(LibraryPicker::class, ['field' => 'clips', 'owner' => 'x', 'kind' => 'poster', 'remaining' => 1])
         ->assertDontSeeHtml('data-picker-limit');
 });
+
+it('plays a video in the field\'s dialog', function (): void {
+    videoField(videoItems($this->video))
+        ->assertSeeHtml('data-media-play')
+        ->assertSeeHtml('data-media-viewer')
+        ->assertSeeHtml('data-media-player');
+});
+
+it('shows a video\'s first frame where it has no poster', function (): void {
+    videoField(videoItems($this->video))->assertSeeHtml('data-media-first-frame');
+
+    videoField(videoItems($this->video, ['poster' => $this->still['file']]))->assertDontSeeHtml('data-media-first-frame');
+});

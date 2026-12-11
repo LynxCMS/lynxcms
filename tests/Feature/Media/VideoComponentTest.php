@@ -44,7 +44,8 @@ it('shows the video with its source, controls and metadata preload', function ()
     $html = renderVideo(componentVideo($this->pageId));
 
     expect($html)->toContain('<video')->toContain(' controls')->toContain('preload="metadata"')->toContain('playsinline')
-        ->toContain('type="video/mp4"')->not->toContain('<track')->not->toContain('poster=');
+        ->toContain('type="video/mp4"')->not->toContain('<track')->not->toContain('poster=')
+        ->toContain('.mp4#t=0.1"');
 });
 
 it('adds the poster and a captions track per language, the current language\'s by default', function (): void {
@@ -53,7 +54,7 @@ it('adds the poster and a captions track per language, the current language\'s b
 
     $html = renderVideo($video);
 
-    expect($html)->toContain('poster="')
+    expect($html)->toContain('poster="')->not->toContain('#t=0.1')
         ->and(substr_count($html, '<track kind="captions"'))->toBe(2)
         ->and($html)->toMatch('/<track kind="captions"[^>]*srclang="en"[^>]*default/')
         ->and($html)->toMatch('/<track kind="captions"[^>]*srclang="pt-PT"(?![^>]*default)/');
