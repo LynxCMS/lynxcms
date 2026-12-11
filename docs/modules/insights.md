@@ -48,7 +48,7 @@ A new report replaces the open insights of the one before. An insight reported a
 | Stale drafts | Drafts nobody saved during the period. | None: publishing or discarding a draft is the editor's call. |
 | Broken links | Published pages linking to a page visitors cannot open: unpublished, in the trash or deleted. | None. |
 | Missing descriptions | Published pages whose description for search engines falls back to the site's default. Comes with [SEO](/modules/seo). | None. |
-| Unused media | Files in the [media library](/basics/images-and-files) that no live page, draft or page in the trash has used for 30 days, with their count and size. Comes with `lynxcms/media`. | None: review them in **Media** with the **Unused** filter. |
+| Unused media | Files in the [media library](/basics/images-and-files) that no live page, draft or page in the trash has used for 30 days, with their count and size. Comes with `lynxcms/media`. | None: review them in **Media library** with the **Unused** filter. |
 | Neglected popular pages | Among the 20 most viewed pages, those nobody changed in 12 months. Needs [page metrics](#page-metrics). | None. |
 | Insights Agent | Whatever a model finds the site could use, up to 5 suggestions. Needs `lynxcms/ai`, and is off until turned on: see [the Insights Agent](#the-insights-agent). | Planned by the built-in agent when the change can be made with actions. |
 
