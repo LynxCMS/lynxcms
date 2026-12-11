@@ -60,6 +60,7 @@ it('turns form items back into stored items, sending cleared texts so they repla
         'enabled' => false,
         'values' => [
             'file' => $this->entry['file'],
+            'name' => $this->entry['name'],
             'width' => 300,
             'height' => 200,
             'bytes' => $this->entry['bytes'],

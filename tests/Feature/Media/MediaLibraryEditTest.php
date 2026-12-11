@@ -127,7 +127,7 @@ it('changes nothing on a dry run or a rollback of an update', function (): void 
 });
 
 it('deletes an unused file with its row and image sizes', function (): void {
-    Storage::disk('public')->put('lynx/library/'.$this->file['id'].'/harbor.320x320.jpg', 'size');
+    Storage::disk('public')->put('lynx/library/'.$this->file['id'].'/'.pathinfo($this->file['file'], PATHINFO_FILENAME).'.320x320.jpg', 'size');
 
     lynx()->run(DeleteMedia::class, ['id' => $this->file['id']]);
 

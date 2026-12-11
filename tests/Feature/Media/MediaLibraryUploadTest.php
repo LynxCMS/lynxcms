@@ -46,7 +46,7 @@ it('stores a library file in its own folder with a row', function (): void {
     $stored = uploadToLibrary();
     $row = DB::table(MediaTables::MEDIA)->find($stored['id']);
 
-    expect($stored['file'])->toBe("library/{$stored['id']}/harbor-at-dawn.jpg")
+    expect($stored['file'])->toMatch("#^library/{$stored['id']}/harbor-at-dawn-[a-z0-9]{16}\.jpg$#")
         ->and(Storage::disk('public')->exists('lynx/'.$stored['file']))->toBeTrue()
         ->and($row)->toMatchObject(['path' => $stored['file'], 'name' => 'Harbor at Dawn.jpg', 'mime' => 'image/jpeg', 'width' => 500, 'height' => 400, 'home_page_id' => null, 'folder_id' => null]);
 });
@@ -54,7 +54,7 @@ it('stores a library file in its own folder with a row', function (): void {
 it('takes an audio file under the library\'s own types', function (): void {
     $stored = uploadToLibrary(['base64' => base64_encode(mp3Audio()), 'filename' => 'interview.mp3']);
 
-    expect($stored['file'])->toEndWith('/interview.mp3')
+    expect($stored['file'])->toMatch('#/interview-[a-z0-9]{16}\.mp3$#')
         ->and(DB::table(MediaTables::MEDIA)->find($stored['id'])?->mime)->toStartWith('audio/');
 });
 
