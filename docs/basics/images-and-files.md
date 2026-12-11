@@ -178,6 +178,24 @@ The picture takes `<x-lynx-image>`'s settings (`width`, `height`, `sizes`, `lazy
 
 An address that is no video of these sites prints nothing, so a template can use the component on any `url` field. Posts on X show a preview in the page editor but not on the site: X doesn't document the address its player uses.
 
+### Posters and captions in the library
+
+A video in the [media library](#media-library) can keep a poster and captions of its own, for every page that uses it. Open the video on the **Media library** screen: its details have **Choose poster** and a captions upload for each language. A page reads them while it has none of its own: its own poster wins, and so do its captions for a language. The page editor shows the library's poster on the card and names the library's captions in the video's details. A video counts as captioned when the page or the library has captions.
+
+From code, `media.update` sets them. Captions are sent as WebVTT text:
+
+```php
+use LynxCms\Media\Actions\UpdateMedia;
+
+lynx()->run(UpdateMedia::class, [
+    'id' => $video['id'],
+    'poster' => $image['id'],
+    'captions' => ['en' => file_get_contents($path)],
+]);
+```
+
+`null` removes the poster, or a language's captions. An image used as a library video's poster counts as used, so **Unused media** leaves it out.
+
 ## Audio
 
 An `audio` field holds audio files, `mp3 m4a wav ogg` by default, such as a podcast's episodes or a recorded talk. Each file can have a transcript in each of the site's languages:
@@ -196,7 +214,9 @@ In a template's view, `<x-lynx-audio>` shows the player, and the transcript in t
 
 The transcript falls back along the language's [fallback chain](/basics/languages#fallback), as other texts do. `:transcript="false"` leaves it out, for a template that shows it elsewhere. Other attributes, such as `class`, go on the `<audio>` tag. `$audio->transcript()` returns the text, or an empty string without one.
 
-To set a transcript from code, save it under the language's code in the file's `transcript`: `'transcript' => ['en' => "First paragraph.\n\nSecond paragraph."]`. A transcript keeps up to 200,000 characters per language, about four hours of speech.
+An audio file in the media library can keep a transcript per language too, in its details on the **Media library** screen or with `media.update` (`'transcript' => ['en' => '...']`). A page reads it for each language it has no transcript in, and the page editor shows it as the placeholder.
+
+To set a page's own transcript from code, save it under the language's code in the file's `transcript`: `'transcript' => ['en' => "First paragraph.\n\nSecond paragraph."]`. A transcript keeps up to 200,000 characters per language, about four hours of speech.
 
 ## Fields of each file
 
@@ -327,7 +347,7 @@ These actions manage the library. Each is also a tool of the MCP server and the 
 
 | Action | Does |
 | --- | --- |
-| `media.update` | Changes a library file's alt text and description per language, its tags, focus point, Decorative switch and folder. A file uploaded for a page can only change folder: its other details stay on the page. |
+| `media.update` | Changes a library file's alt text and description per language, its tags, focus point, Decorative switch and folder, a video's `poster` (a library image's id) and `captions` (WebVTT text by language code), and an audio file's `transcript` by language code. A file uploaded for a page can only change folder: its other details stay on the page. |
 | `media.delete` | Deletes a file, its image sizes and its row. A file pages use is refused with a list of those pages until `confirm_used` is true, and always when one of them is a page the user can't view. |
 | `media.folders.save` | Adds a folder, or renames or moves one. Folders nest, and two folders beside each other can't share a name. |
 | `media.folders.delete` | Deletes an empty folder. |
