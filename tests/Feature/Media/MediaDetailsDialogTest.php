@@ -135,3 +135,21 @@ it('treats a file the user may not see as missing', function (): void {
 
     Livewire::test(MediaDetails::class)->call('open', $pageFile)->assertDontSeeHtml('data-media-details=');
 });
+
+it('keeps the pages that use a file and Delete in their own tab, with the count', function (): void {
+    useOnAnotherPage($this->alphaId, $this->libraryId);
+
+    Livewire::test(MediaDetails::class)
+        ->call('open', $this->libraryId)
+        ->assertSeeHtml('data-media-details-tab="details"')
+        ->assertSeeHtml('data-media-used-count="1"')
+        ->assertSeeHtmlInOrder(['data-media-details-panel="used"', 'data-media-used-on="'.$this->alphaId.'"', 'data-media-delete']);
+});
+
+it('opens a page that uses the file in a new tab', function (): void {
+    useOnAnotherPage($this->alphaId, $this->libraryId);
+
+    Livewire::test(MediaDetails::class)
+        ->call('open', $this->libraryId)
+        ->assertSeeHtmlInOrder(['data-media-used-on="'.$this->alphaId.'"', 'target="_blank"', 'rel="noopener"']);
+});

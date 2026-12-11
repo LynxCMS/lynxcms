@@ -27,6 +27,7 @@ Images get alt text and a Decorative switch, and images and files fields can giv
 - The field screen lists those library files under **Keep the files private**, each linked to the pages holding it. Modules can add views under a field's settings with `AdminSlots::FIELD_SETTING`.
 - A field address (`FieldAddress::url()`) with the `item` key of a file in an images or files field opens that file's details in the page editor. The library's page links use it.
 - A video or an audio file plays in its details on the **Media** screen, and stops when the dialog closes.
+- A library file's details on the **Media** screen show its alt text and description in language tabs, with a mark on an image's tab while its alt text is blank. The pages that use the file and **Delete file** move to a **Used in** tab, and its page links open in a new tab.
 - A files field refuses a file whose content a browser runs, such as HTML, SVG or XML, whatever its extension. Before, only the extension was checked, so a web page named `report.pdf` was stored. The public disk served it as a PDF and private files were downloaded with `nosniff` and a sandbox, so it could not run.
 - **Language tabs** in the admin name each language in the language the editor reads the admin in, such as "Inglês" for English to a Portuguese editor, unless the language has a `label` (ADR-0164). The line superusers see under a field's label shows its kind in the admin's language, with the type name on hover.
 
