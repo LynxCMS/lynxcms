@@ -75,7 +75,7 @@ A link to a page found in the dialog also stores the page's id: `<a href="/cours
 
 ### `url`
 
-A web address starting with `http://` or `https://`, so a link can never run script. Can be translatable, for sites that link to a different page per language. In the page editor, the address of a video on YouTube, Vimeo, Dailymotion or Loom shows a player above the field. YouTube's player is loaded from `youtube-nocookie.com`, and Vimeo's with `dnt=1`.
+A web address starting with `http://` or `https://`, so a link can never run script. Can be translatable, for sites that link to a different page per language. In the page editor, the address of a video on YouTube, Vimeo, Dailymotion or Loom, or of a post on X, shows a player above the field. YouTube's player is loaded from `youtube-nocookie.com`, and Vimeo's with `dnt=1`.
 
 | Setting | Meaning |
 | --- | --- |

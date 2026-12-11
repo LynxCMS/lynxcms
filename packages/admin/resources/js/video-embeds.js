@@ -1,5 +1,5 @@
 /**
- * A URL field's video preview: when its address is a video on a known site, the player's address
+ * A URL field's video preview: when its address is a video on a known site (or a post on X), the player's address
  * for that video. The player's address is built from the video's id alone, checked against the
  * site's id format, so nothing else from the typed address reaches the iframe.
  */
@@ -10,13 +10,22 @@ const HOSTS = {
     vimeo: ['vimeo.com', 'player.vimeo.com'],
     dailymotion: ['dailymotion.com', 'dai.ly'],
     loom: ['loom.com'],
+    x: ['x.com', 'twitter.com', 'mobile.twitter.com', 'mobile.x.com'],
 }
+
+/**
+ * X has no player address for a video alone: its widgets script turns a post into an iframe of
+ * this page, which is loaded here directly, so no script of X's runs in the admin. X doesn't
+ * document this address; the preview stops working if X changes it.
+ */
+export const X_POST_PLAYER = 'https://platform.twitter.com/embed/Tweet.html'
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
 const VIMEO_ID = /^\d+$/
 const VIMEO_HASH = /^[0-9a-f]+$/
 const DAILYMOTION_ID = /^x[A-Za-z0-9]+$/
 const LOOM_ID = /^[0-9a-f]{32}$/
+const X_POST_ID = /^\d{1,20}$/
 
 /**
  * @param {string} address
@@ -38,7 +47,7 @@ export function videoEmbed(address) {
     const host = url.hostname.toLowerCase().replace(/^(www|m)\./, '')
     const path = url.pathname.split('/').filter(Boolean)
     const site = Object.keys(HOSTS).find((name) => HOSTS[name].includes(host))
-    const builders = { youtube, vimeo, dailymotion, loom }
+    const builders = { youtube, vimeo, dailymotion, loom, x }
 
     return site === undefined ? null : builders[site](url, host, path)
 }
@@ -91,6 +100,11 @@ function loom(url, host, path) {
     return ['share', 'embed'].includes(path[0]) && LOOM_ID.test(path[1] ?? '') ? `https://www.loom.com/embed/${path[1]}` : null
 }
 
+function x(url, host, path) {
+    // x.com/n8n_io/status/2131359055113584799, with /video/1 or /photo/1 after it in some links.
+    return path[1] === 'status' && X_POST_ID.test(path[2] ?? '') ? `${X_POST_PLAYER}?id=${path[2]}&dnt=true` : null
+}
+
 /**
  * The preview beside a URL field's input (the admin's url input): follows the field's value in
  * Livewire, so typing, pasting, switching language and discarding changes all update it.
@@ -98,6 +112,11 @@ function loom(url, host, path) {
 export function lynxVideoPreview(model) {
     return {
         src: null,
+
+        /** An X post, taller than a video and as wide as X draws it. */
+        get isPost() {
+            return (this.src ?? '').startsWith(X_POST_PLAYER)
+        },
 
         init() {
             this.$watch(() => this.$wire.$get(model), (value) => { this.src = videoEmbed(value) })
