@@ -7,7 +7,7 @@ description: Every class marked @api, the code apps and modules may rely on.
 
 Classes marked `@api` are the ones apps and modules may rely on. From 1.0 on, a minor release does not change them in a way that breaks code that uses them ([Versioning](/prologue/versioning)). Every other class is `@internal`: Lynx's own packages use it, and it may change in any release. Your IDE shows the marker on each class's docblock.
 
-This page lists the 304 `@api` classes, interfaces, traits and enums by package. It is written from the code by `composer docs:api`, and a test fails when it falls behind.
+This page lists the 305 `@api` classes, interfaces, traits and enums by package. It is written from the code by `composer docs:api`, and a test fails when it falls behind.
 
 ## lynxcms/contracts
 
@@ -351,6 +351,7 @@ In `LynxCms\Media`.
 | `Actions\StoreMedia` | class | Stores a file for a page's media field and returns the entry to save in it: from a URL (public servers only, see RemoteFile) or base64, which is how the admin sends uploads. |
 | `Actions\UpdateMedia` | class | Changes a library file's details: alt text and description per language, tags, focus point, decorative switch and folder. |
 | `Values\MediaList` | class | The files of a media field that are switched on, in order. |
+| `Values\Pageaudio` | class | An audio file of a page as templates read it: a file with a transcript per language. |
 | `Values\Pagefile` | class | A file of a page as templates read it: its URL, name, size, description in the current language (with fallback) and tags, and the fields its media field lists for each file, read like a repeater item's: $file-&gt;copyright. |
 | `Values\Pageimage` | class | An image of a page. |
 | `Values\Pagevideo` | class | A video of a page as templates read it: a file with a poster (a media library image or a frame of the video) and captions per language. |

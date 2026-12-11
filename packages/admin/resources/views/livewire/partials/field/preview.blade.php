@@ -51,7 +51,7 @@
             </label>
         @elseif ($choices !== null)
             @include('lynx-admin::livewire.partials.field.preview-choices', $choices)
-        @elseif (in_array($type, ['images', 'files', 'videos'], true))
+        @elseif (in_array($type, ['images', 'files', 'videos', 'audio'], true))
             <span class="text-muted-foreground grid h-20 place-items-center rounded-md border border-dashed" aria-hidden="true">{{ __($type === 'images' ? 'lynx-admin::fields.preview.drop_images' : 'lynx-admin::fields.preview.drop_files') }}</span>
         @else
             <span @class(['bg-background block rounded-md border', 'h-24' => $type === 'textarea', 'h-9' => $type !== 'textarea']) aria-hidden="true"></span>

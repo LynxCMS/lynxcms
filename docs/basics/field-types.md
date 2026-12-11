@@ -352,6 +352,10 @@ Documents that belong to the page, such as PDFs, sortable, each with a descripti
 
 Videos that belong to the page, sortable, each with a poster (an image from the media library or a frame of the video), captions per language, a description per language and tags. Its settings are `max_files`, `extensions` (default `mp4 webm mov m4v`), `max_kb`, `tags`, `private`, `per_language` and `fields`, as for images. See [Videos](/basics/images-and-files#videos).
 
+### `audio`
+
+Audio files that belong to the page, sortable, each with a transcript per language, a description per language and tags. Its settings are `max_files`, `extensions` (default `mp3 m4a wav ogg`), `max_kb`, `tags`, `private`, `per_language` and `fields`, as for images. See [Audio](/basics/images-and-files#audio).
+
 ## From modules and apps
 
 ### `icon`

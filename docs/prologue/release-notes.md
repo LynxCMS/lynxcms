@@ -8,6 +8,10 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
+## Unreleased
+
+- **Audio** (ADR-0167). The new `audio` field type holds audio files, each with a transcript per language. `<x-lynx-audio>` shows the player and the transcript in a `<details>` element below it. The page editor plays a file from its card and marks one without a transcript. See [Audio](/basics/images-and-files#audio).
+
 ## 0.1.66
 
 Released December 11, 2026. Adds the media library, a `videos` field type, videos from other sites and alt text for images (ADR-0160 to ADR-0168). Images and files fields can give each file fields of their own, such as a caption or a copyright. Run `php artisan lynx:migrate`, then `php artisan lynx:media:backfill` once, as the [upgrade guide](/prologue/upgrade#from-0-1-65-to-0-1-66) says.

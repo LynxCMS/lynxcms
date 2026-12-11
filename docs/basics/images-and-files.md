@@ -178,6 +178,26 @@ The picture takes `<x-lynx-image>`'s settings (`width`, `height`, `sizes`, `lazy
 
 An address that is no video of these sites prints nothing, so a template can use the component on any `url` field. Posts on X show a preview in the page editor but not on the site: X doesn't document the address its player uses.
 
+## Audio
+
+An `audio` field holds audio files, `mp3 m4a wav ogg` by default, such as a podcast's episodes or a recorded talk. Each file can have a transcript in each of the site's languages:
+
+```php
+lynx()->fields->create('episode', 'audio', settings: ['max_files' => 1]);
+```
+
+In the page editor, the play button on a file's card plays it. The transcript is plain text, written in the file's details, with a blank line between paragraphs. A file without a transcript is marked in the editor, as a transcript is what people who can't hear the recording need to follow it.
+
+In a template's view, `<x-lynx-audio>` shows the player, and the transcript in the language the page is shown in, in a `<details>` element visitors open below it:
+
+```blade
+<x-lynx-audio :audio="$page->episode" class="w-full" />
+```
+
+The transcript falls back along the language's [fallback chain](/basics/languages#fallback), as other texts do. `:transcript="false"` leaves it out, for a template that shows it elsewhere. Other attributes, such as `class`, go on the `<audio>` tag. `$audio->transcript()` returns the text, or an empty string without one.
+
+To set a transcript from code, save it under the language's code in the file's `transcript`: `'transcript' => ['en' => "First paragraph.\n\nSecond paragraph."]`. A transcript keeps up to 200,000 characters per language, about four hours of speech.
+
 ## Fields of each file
 
 A field can give each of its files fields of their own, such as a caption, a copyright line or an author. List existing fields in its `fields` setting, as a [repeater](/basics/field-types#repeater) lists its fields:
@@ -316,7 +336,7 @@ The `media.*` permissions decide who sees and changes the library. See [Permissi
 
 ### Choosing files from the library
 
-Each upload zone of an images or files field has a **Choose from library** button. It lists the files the editor may see that the field takes: images for an images field, and the video and audio of the field's extensions for a files field. A files field that takes only documents has no button. The editor selects files, up to the field's `max_files`, and adds them. In a field with a file per language, a chosen file takes the open tab's language. Private fields have no button, as library files are public.
+Each upload zone of an images or files field has a **Choose from library** button. It lists the files the editor may see that the field takes: images for an images field, video for a videos field, audio for an audio field, and the video and audio of the field's extensions for a files field. A files field that takes only documents has no button. The editor selects files, up to the field's `max_files`, and adds them. In a field with a file per language, a chosen file takes the open tab's language. Private fields have no button, as library files are public.
 
 A page that uses a library file reads its alt text, description, tags, focus point and Decorative switch from its own value first, then from the library. Alt text and description fall back per language, along the language's [fallback chain](/basics/languages#fallback). Changing a library file's alt text changes it on every page that has none of its own, and a page's own text is never overwritten. In the page editor, the library's text shows in the empty boxes as a placeholder. A language without library text of its own shows the default language's.
 
