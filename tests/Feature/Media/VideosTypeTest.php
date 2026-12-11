@@ -13,6 +13,7 @@ use LynxCms\Core\Actions\Runner\ActionResult;
 use LynxCms\Core\Actions\Runner\ActionRunner;
 use LynxCms\Media\Actions\PruneMedia;
 use LynxCms\Media\Actions\StoreMedia;
+use LynxCms\Media\Fields\VideosType;
 use LynxCms\Media\MediaPaths;
 use LynxCms\Media\MediaTables;
 use LynxCms\Media\Values\Pageimage;
@@ -139,6 +140,23 @@ it('takes a frame stored for the page as poster, with its size', function (): vo
         ->and($poster)->toBeInstanceOf(Pageimage::class)
         ->and($poster->file())->toBe($frame['file'])
         ->and([$poster->width(), $poster->height()])->toBe([480, 270]);
+});
+
+it('takes a library image stored in a page\'s folder as a library poster, not a frame', function (): void {
+    // A page's image joins the library, keeping its path, when another page uses it (ADR-0166).
+    lynx()->fields->add('stills', 'images');
+    lynx()->templates->update('course', ['add' => ['stills']]);
+    $betaId = (int) createCourses('beta')['beta']->id;
+    $image = storeFor($betaId, 'stills', jpeg(640, 360), 'cover.jpg');
+    lynx()->run(SavePage::class, ['id' => $betaId, 'values' => ['stills' => [['values' => $image]]]]);
+    lynx()->run(SavePage::class, ['id' => $this->pageId, 'values' => ['stills' => [['values' => $image]]]]);
+
+    savedVideo($this->pageId, ['poster' => $image['file']]);
+    $video = lynx()->pages->get((string) $this->pageId)->clips->first();
+
+    expect($image['file'])->toStartWith($betaId.'/')
+        ->and([$video->poster()->width(), $video->poster()->height()])->toBe([640, 360])
+        ->and(app(VideosType::class)->relatedFiles($video->stored()))->toBe([]);
 });
 
 it('keeps a saved frame poster when unused files are pruned', function (): void {

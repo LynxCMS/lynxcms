@@ -152,6 +152,16 @@ it('stores a frame of the video as its poster', function (): void {
         ->and([$item['poster_width'], $item['poster_height']])->toBe([480, 270]);
 });
 
+it('drops a frame poster\'s flag and size when a library image replaces it', function (): void {
+    $component = videoField(videoItems($this->video))
+        ->set('frameUploads.K1', UploadedFile::fake()->createWithContent('frame.jpg', jpeg(480, 270)))
+        ->call('pickPoster', 'K1')->call('choosePoster', [$this->still['id']]);
+    $item = $component->get('items')[0];
+
+    expect($item['poster'])->toBe($this->still['file'])
+        ->and(array_intersect_key($item, array_flip(['poster_frame', 'poster_width', 'poster_height'])))->toBe([]);
+});
+
 it('refuses a frame that is not an image', function (): void {
     videoField(videoItems($this->video))
         ->set('frameUploads.K1', UploadedFile::fake()->createWithContent('frame.jpg', 'not an image'))

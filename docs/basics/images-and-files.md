@@ -158,7 +158,7 @@ The captions of the language the page is shown in are on by default, or those of
 
 A video without a poster shows its first frame. `$video->poster()` is the poster as an image, with its sizes and focus point, or `null`. `$video->captions()` gives the caption files by language code, each with its `url()`.
 
-To store captions from code, pass the `.vtt` file to `media.store` with the video's field, then set the returned `file` under the language's code in the video's `captions`: `'captions' => ['en' => $stored['file']]`. A file that doesn't start with `WEBVTT` is refused. The `poster` is the `file` of a library image, or of a JPEG stored with `media.store` to the video's field, with its size in `poster_width` and `poster_height`. Web servers must send `.vtt` files as `text/vtt` for browsers to show them, so check that yours maps the extension.
+To store captions from code, pass the `.vtt` file to `media.store` with the video's field, then set the returned `file` under the language's code in the video's `captions`: `'captions' => ['en' => $stored['file']]`. A file that doesn't start with `WEBVTT` is refused. The `poster` is the `file` of a library image, or of a JPEG stored with `media.store` to the video's field, with its size in `poster_width` and `poster_height`. Saving the page tells the two apart and stores `poster_frame` for a JPEG of the field. Web servers must send `.vtt` files as `text/vtt` for browsers to show them, so check that yours maps the extension.
 
 ## Fields of each file
 
