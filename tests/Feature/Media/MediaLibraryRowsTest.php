@@ -62,7 +62,7 @@ it('adds a row and a usage when a save keeps an upload', function (): void {
 
     keepInGallery($this->alphaId, [$entry]);
 
-    expect(mediaRow($entry['file']))->toMatchObject(['home_page_id' => $this->alphaId, 'mime' => 'image/jpeg', 'width' => 400, 'height' => 300, 'bytes' => $entry['bytes'], 'name' => basename($entry['file'])])
+    expect(mediaRow($entry['file']))->toMatchObject(['home_page_id' => $this->alphaId, 'mime' => 'image/jpeg', 'width' => 400, 'height' => 300, 'bytes' => $entry['bytes'], 'name' => $entry['name']])
         ->and(usagePages($entry['file']))->toBe([$this->alphaId]);
 });
 

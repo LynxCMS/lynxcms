@@ -32,7 +32,7 @@ it('offers the page\'s files and images to the rich text link dialog', function 
     $files = app(LinkFiles::class)->for(lynx()->pages->get(test()->alphaId));
 
     expect($files)->toHaveCount(2)
-        ->and(implode(' ', array_column($files, 'name')))->toMatch('/^poster-\w+\.jpg brochure-\w+\.pdf$/')
+        ->and(implode(' ', array_column($files, 'name')))->toBe('Poster.jpg Brochure.pdf')
         ->and($files[0]['url'])->toStartWith('/')->toContain('/'.test()->alphaId.'/poster-');
 });
 

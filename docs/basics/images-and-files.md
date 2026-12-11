@@ -136,6 +136,8 @@ When one list mixes files for several languages and other tags, such as sheets i
 @endif
 ```
 
+`name()` is the name the file was uploaded with, such as `Price list 2027.pdf`. The address uses a stored name made from it, such as `price-list-2027-k3j9w2m8q4z7x1v5.pdf`. A file saved before Lynx kept the uploaded name gives its stored name.
+
 ## Fields of each file
 
 A field can give each of its files fields of their own, such as a caption, a copyright line or an author. List existing fields in its `fields` setting, as a [repeater](/basics/field-types#repeater) lists its fields:
@@ -199,7 +201,7 @@ URLs are downloaded only from public web servers: `http` and `https` on their us
 
 ## Private files
 
-Files on the public disk have public addresses: anyone with a link can download them, even when the page they belong to is behind a password or open only to members. This holds from the moment a file is uploaded, whatever the page's status: the web server sends files on the public disk without asking Lynx, so an unpublished page's files are kept only by their names, which end in 16 random characters.
+Files on the public disk have public addresses: anyone with a link can download them, even when the page they belong to is behind a password or open only to members. This holds from the moment a file is uploaded, whatever the page's status: the web server sends files on the public disk without asking Lynx, so an unpublished page's files are kept only by their names, which end in 16 random characters. Files uploaded to the [media library](#media-library) get such names too.
 
 Fields never accept extensions a browser would run as part of the site: HTML, SVG, JavaScript, every XML type (such as `gpx`, `kml` or `rss`), server scripts, and extensions with no known type, which a web server sends without one. Zip a file of such a type to offer it for download. As a second guard, have the web server send the public media folder (`storage/app/public/lynx`, served as `/storage/lynx`) with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`. With nginx:
 

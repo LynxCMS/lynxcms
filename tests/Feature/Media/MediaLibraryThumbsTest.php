@@ -65,7 +65,7 @@ it('queues no thumbnails on a dry run of backfill', function (): void {
 it('makes a queued thumbnail that is missing', function (): void {
     $upload = thumbUpload('harbor.jpg', jpeg(900, 600));
     $folder = 'lynx/library/'.$upload['id'];
-    Storage::disk('public')->delete(array_values(array_filter(Storage::disk('public')->files($folder), fn (string $path): bool => ! str_ends_with($path, '/harbor.jpg'))));
+    Storage::disk('public')->delete(array_values(array_filter(Storage::disk('public')->files($folder), fn (string $path): bool => ! str_ends_with($path, '/'.basename($upload['file'])))));
 
     dispatch_sync(new MakeLibraryThumb($upload['id']));
 
