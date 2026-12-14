@@ -6,6 +6,7 @@ use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use LynxCms\Backup\Models\StoredBackup;
 use LynxCms\Core\Permissions\Role;
 use LynxCms\Core\Support\Tables;
@@ -167,4 +168,14 @@ it('refuses --backup without the backup module', function (): void {
     $this->artisan('lynx:migrate', ['--force' => true, '--backup' => true])->assertFailed();
 
     expect(Schema::hasTable('lynx_fixture_notes'))->toBeFalse();
+});
+
+it('backs up before the change that creates the backup module\'s own table', function (): void {
+    backupSite();
+    Schema::drop('lynx_backups');
+
+    $this->artisan('lynx:migrate', ['--force' => true, '--backup' => true])->assertSuccessful();
+
+    expect(Storage::disk('backups')->allFiles())->toHaveCount(1)
+        ->and(Schema::hasTable('lynx_fixture_notes'))->toBeTrue();
 });
