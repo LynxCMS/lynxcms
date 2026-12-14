@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace LynxCms\Backup;
 
+use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LynxCms\Backup\Actions\FinishBackup;
@@ -23,12 +25,16 @@ use Throwable;
  * The module's DatabaseBackups (ADR-0158). A backup is three steps: backup.start records it as
  * running, BackupArchive makes the zip outside any transaction (VACUUM INTO refuses to run inside
  * one, and a failure must stay recorded), and backup.finish records how it ended. The cleanup
- * follows a backup that worked.
+ * follows a backup that worked. Before lynx:migrate has created the module's table, a backup is
+ * still made, but kept off the record: lynx:migrate backs up before the very change that creates it.
  *
  * @internal
  */
 final readonly class LynxBackups implements DatabaseBackups
 {
+    /** The id of a backup made before the module's table exists, and so never recorded. */
+    private const int UNRECORDED = 0;
+
     /** The longest error kept on a failed backup. */
     private const int ERROR_LIMIT = 2000;
 
@@ -41,7 +47,7 @@ final readonly class LynxBackups implements DatabaseBackups
 
     public function create(string $reason): BackupReference
     {
-        return $this->make(['reason' => $reason]);
+        return $this->isRecorded() ? $this->make(['reason' => $reason]) : $this->makeUnrecorded($reason);
     }
 
     /** Makes a backup that backup.create queued. */
@@ -81,6 +87,36 @@ final readonly class LynxBackups implements DatabaseBackups
         $this->cleanUp();
 
         return $done->reference();
+    }
+
+    /** Whether lynx:migrate has created the table that records backups. */
+    private function isRecorded(): bool
+    {
+        $model = new StoredBackup;
+
+        return Schema::connection($model->getConnectionName())->hasTable($model->getTable());
+    }
+
+    /** The zip alone: no row, no cleanup (it reads the rows), and no permission check (an action's). */
+    private function makeUnrecorded(string $reason): BackupReference
+    {
+        try {
+            $path = $this->archive->make(self::UNRECORDED);
+        } catch (Throwable $exception) {
+            throw new CouldNotBackUp("The backup failed: {$exception->getMessage()}", $exception->getCode(), previous: $exception);
+        }
+
+        $actor = $this->runner->actor();
+
+        return new BackupReference(
+            id: self::UNRECORDED,
+            disks: $this->archive->disks(),
+            path: $path,
+            size: $this->archive->size($path),
+            createdAt: new DateTimeImmutable,
+            reason: $reason,
+            actor: $actor->kind.($actor->id !== null ? ':'.$actor->id : ''),
+        );
     }
 
     /** The system records the failure, so it is kept whatever the permissions of whoever asked. */
