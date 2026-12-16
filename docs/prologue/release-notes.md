@@ -8,7 +8,9 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
-## Unreleased
+## 0.1.67
+
+Released December 16, 2026. Adds an `audio` field type, and posters, captions and transcripts on media library files (ADR-0167). `lynx:media:prune` keeps the thumbnails of videos from other sites, which 0.1.66 deleted. Run `php artisan lynx:migrate`, as the [upgrade guide](/prologue/upgrade#from-0-1-66-to-0-1-67) says.
 
 - **Posters, captions and transcripts in the library** (ADR-0167). A library video keeps a poster and captions per language, and a library audio file a transcript per language, set in its details on the **Media library** screen or with `media.update`. Pages read them while they have none of their own. Run `php artisan lynx:migrate`: `lynx_media` gains `poster_id`, and `lynx_media_texts` gains `captions` and `transcript`. See [Posters and captions in the library](/basics/images-and-files#posters-and-captions-in-the-library).
 - **Audio** (ADR-0167). The new `audio` field type holds audio files, each with a transcript per language. `<x-lynx-audio>` shows the player and the transcript in a `<details>` element below it. The page editor plays a file from its card and marks one without a transcript. See [Audio](/basics/images-and-files#audio).
@@ -17,6 +19,11 @@ Every `lynxcms/*` package shares one version number, and only classes marked `@a
 
 - `@lynxCsrf` no longer fails on a page rendered without a session, such as the 404 page of a route outside the `web` middleware group. It prints an empty token there.
 - `lynx:media:prune` no longer deletes the stored thumbnails of videos from other sites, and a page whose thumbnail file is gone renders and queues the download again. Before, it answered with a 500 (#335).
+- `lynx:migrate` on a site that has just installed the [Backups](/modules/backups) module makes its backup and goes on. Before, it stopped with "no such table", as it recorded the backup before its table existed (#334).
+
+### Breaking changes
+
+- The constructor of `LynxCms\Media\Actions\UpdateMedia` takes a `LibraryAvDetails` as its second argument, before `LibraryFolders` and `MediaAccess`. Only code that constructs the action with `new` is affected: run it with `lynx()->run(UpdateMedia::class, ...)`, or get it from the container with `app()`.
 
 ## 0.1.66
 

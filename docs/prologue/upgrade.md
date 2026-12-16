@@ -21,6 +21,14 @@ After `composer update`, Composer lists any Lynx package with database changes w
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
+## From 0.1.66 to 0.1.67
+
+Library files gain posters, captions and transcripts, so run `php artisan lynx:migrate`.
+
+- In 0.1.66, the daily `lynx:media:prune` deleted the thumbnails that `<x-lynx-embed as-image>` stores. They are downloaded again when their pages are next rendered, which needs a queue worker, or the `sync` queue. With the page cache on, run `php artisan lynx:page-cache --clear` once, so stored pages stop pointing at deleted files.
+- Code that constructs `UpdateMedia` with `new` runs it with `lynx()->run(UpdateMedia::class, ...)` instead. Code that runs it with `lynx()->run()` needs no change.
+- Nothing else needs a change.
+
 ## From 0.1.65 to 0.1.66
 
 The media library adds tables, so run `php artisan lynx:migrate`. Then run `php artisan lynx:media:backfill` once: it gives the images, video and audio your pages already hold rows in the library.
