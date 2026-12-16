@@ -13,8 +13,9 @@ use LynxCms\Media\Values\Pageimage;
 /**
  * Videos' thumbnails from their sites (ADR-0168), stored as JPEGs on the public media disk with no
  * media library row. Their sizes are kept in the cache, read again from the file when it is
- * cleared. A thumbnail not stored yet is queued, and the page is kept out of the page cache until
- * it is, as queued image sizes are; a failed download is not queued again for a day.
+ * cleared. A thumbnail not stored yet, or whose file is gone, is queued, and the page is kept out of
+ * the page cache until it is stored, as queued image sizes are; a failed download is not queued
+ * again for a day.
  *
  * @internal
  */
@@ -62,15 +63,21 @@ final readonly class EmbedThumbnails
     /** @return array{0: int, 1: int}|null */
     private function size(VideoEmbed $embed): ?array
     {
+        $disk = $this->paths->disk(false);
+        $path = $this->paths->path($embed->thumbnailFile());
+
+        // Checked before the cache: a size outlives a file someone deleted (#335).
+        if (! $disk->exists($path)) {
+            return null;
+        }
+
         $known = Cache::get($this->key($embed));
 
         if (is_array($known)) {
             return [Value::int($known[0] ?? 0), Value::int($known[1] ?? 0)];
         }
 
-        $disk = $this->paths->disk(false);
-        $path = $this->paths->path($embed->thumbnailFile());
-        $size = $disk->exists($path) ? @getimagesizefromstring((string) $disk->get($path)) : false;
+        $size = @getimagesizefromstring((string) $disk->get($path));
 
         if ($size === false) {
             return null;

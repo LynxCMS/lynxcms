@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use LynxCms\Contracts\Pages\PageCache;
+use LynxCms\Media\Actions\PruneMedia;
 use LynxCms\Media\Actions\StoreMedia;
 use LynxCms\Media\Embeds\EmbedThumbnails;
 use LynxCms\Media\Embeds\FetchEmbedThumbnail;
@@ -81,4 +82,30 @@ it('remembers a failed thumbnail for a day', function (): void {
     renderEmbed('url="https://youtu.be/iGgug8_Tn1M" as-image');
 
     Queue::assertNothingPushed();
+});
+
+it('keeps stored thumbnails when unused media files are pruned', function (): void {
+    $paths = app(MediaPaths::class);
+    Storage::disk('public')->put($paths->path('embeds/youtube-iGgug8_Tn1M.jpg'), jpeg(1280, 720));
+    Storage::disk('public')->put($paths->path('embeds/youtube-iGgug8_Tn1M.640x360.jpg'), jpeg(640, 360));
+    Storage::disk('public')->put($paths->path('42/unused.jpg'), jpeg(10, 10));
+
+    $result = lynx()->run(PruneMedia::class, ['older_than_hours' => 0]);
+
+    expect($result->value)->toBe(['deleted' => 1]);
+    Storage::disk('public')->assertExists($paths->path('embeds/youtube-iGgug8_Tn1M.jpg'));
+    Storage::disk('public')->assertExists($paths->path('embeds/youtube-iGgug8_Tn1M.640x360.jpg'));
+    Storage::disk('public')->assertMissing($paths->path('42/unused.jpg'));
+});
+
+it('queues a thumbnail again when its file is gone and its size is still known', function (): void {
+    $embed = VideoEmbed::parse('https://youtu.be/iGgug8_Tn1M');
+    app(EmbedThumbnails::class)->store($embed, jpeg(1280, 720), 1280, 720);
+    Storage::disk('public')->delete(app(MediaPaths::class)->path($embed->thumbnailFile()));
+
+    $html = renderEmbed('url="https://youtu.be/iGgug8_Tn1M" as-image :width="640"');
+
+    expect($html)->toContain('data-lynx-embed-open')->not->toContain('<img')
+        ->and(request()->attributes->get(PageCache::SKIP))->toBeTrue();
+    Queue::assertPushed(FetchEmbedThumbnail::class, 1);
 });

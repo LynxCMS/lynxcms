@@ -346,7 +346,7 @@ In `LynxCms\Media`.
 | `Actions\BackfillMedia` | class | Adds the library's rows and usages for files pages hold: what a site stored before the library existed, or anything the index missed. |
 | `Actions\DeleteMedia` | class | Deletes a file from the media library, with its row, texts, usages and image sizes. |
 | `Actions\DeleteMediaFolder` | class | Deletes an empty media library folder. |
-| `Actions\PruneMedia` | class | Deletes media files nothing refers to any more: not a value of any media field (live pages, drafts, trashed pages) nor of a revision, and without a row in the library, which only media.delete removes. |
+| `Actions\PruneMedia` | class | Deletes media files nothing refers to any more: not a value of any media field (live pages, drafts, trashed pages) nor of a revision, and without a row in the library, which only media.delete removes, with their captions. |
 | `Actions\SaveMediaFolder` | class | Adds a folder to the media library, or renames and moves one. |
 | `Actions\StoreMedia` | class | Stores a file for a page's media field and returns the entry to save in it: from a URL (public servers only, see RemoteFile) or base64, which is how the admin sends uploads. |
 | `Actions\UpdateMedia` | class | Changes a library file's details: alt text and description per language, tags, focus point, decorative switch and folder; a video's poster and captions, an audio file's transcript. |

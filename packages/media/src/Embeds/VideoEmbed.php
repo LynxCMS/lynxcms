@@ -14,6 +14,9 @@ namespace LynxCms\Media\Embeds;
  */
 final readonly class VideoEmbed
 {
+    /** The folder of the videos' thumbnails on the public media disk, which media.prune leaves alone. */
+    public const string THUMBNAILS_FOLDER = 'embeds/';
+
     /** Hosts by site, without "www." and "m.". */
     private const array HOSTS = [
         'youtube' => ['youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'youtu.be'],
@@ -76,7 +79,7 @@ final readonly class VideoEmbed
     /** Where the video's thumbnail is stored on the public media disk. */
     public function thumbnailFile(): string
     {
-        return "embeds/{$this->site}-{$this->id}.jpg";
+        return self::THUMBNAILS_FOLDER."{$this->site}-{$this->id}.jpg";
     }
 
     /**

@@ -383,4 +383,4 @@ Sites that saved files before updating run `php artisan lynx:media:backfill` onc
 
 ## Cleaning up
 
-Files that no page, draft or revision uses, on the public and the private disk, are deleted by `php artisan lynx:media:prune`, which the scheduler runs daily, once they are a day old. Files in the media library stay until someone deletes them with `media.delete`. [Content packages](/deeper/schema-and-content) carry the files of the pages they hold.
+Files that no page, draft or revision uses, on the public and the private disk, are deleted by `php artisan lynx:media:prune`, which the scheduler runs daily, once they are a day old. Files in the media library, with their captions, stay until someone deletes them with `media.delete`. The thumbnails of videos from other sites, in `embeds/`, stay too. You can delete one by hand, and Lynx downloads it again when a page shows its video. [Content packages](/deeper/schema-and-content) carry the files of the pages they hold.
