@@ -9,6 +9,7 @@ use LynxCms\Core\Actions\Pages\SavePage;
 use LynxCms\Core\Actions\Runner\ActionResult;
 use LynxCms\Insights\InsightPeriod;
 use LynxCms\Media\Actions\DeleteMedia;
+use LynxCms\Media\Actions\PruneMedia;
 use LynxCms\Media\Actions\StoreMedia;
 use LynxCms\Media\Actions\UpdateMedia;
 use LynxCms\Media\Insights\UnusedMedia;
@@ -139,4 +140,12 @@ it('counts a library video\'s poster as used', function (): void {
     lynx()->run(UpdateMedia::class, ['id' => $video['id'], 'poster' => $poster['id']]);
 
     expect(app(UnusedMedia::class)->insights(InsightPeriod::lastDays(30)))->toBe([]);
+});
+
+it('keeps a library video\'s captions when unused media files are pruned', function (): void {
+    lynx()->run(UpdateMedia::class, ['id' => $this->video['id'], 'captions' => ['default' => libraryVtt()]]);
+
+    lynx()->run(PruneMedia::class, ['older_than_hours' => 0]);
+
+    Storage::disk('public')->assertExists(app(MediaPaths::class)->path(captionsPath($this->video['id'], 'default')));
 });

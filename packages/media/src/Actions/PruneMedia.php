@@ -13,13 +13,15 @@ use LynxCms\Core\Fields\FieldRegistry;
 use LynxCms\Core\Fields\Items\ItemFieldType;
 use LynxCms\Core\Support\Tables;
 use LynxCms\Core\Support\Value;
+use LynxCms\Media\Embeds\VideoEmbed;
 use LynxCms\Media\MediaPaths;
 use LynxCms\Media\MediaTables;
 
 /**
  * Deletes media files nothing refers to any more (ADR-0046): not a value of any media field (live
  * pages, drafts, trashed pages) nor of a revision, and without a row in the library, which only
- * media.delete removes (ADR-0161). Variations of a kept file are kept. Only files
+ * media.delete removes (ADR-0161), with their captions (ADR-0167). Variations of a kept file are
+ * kept, and so are the thumbnails of videos from other sites, which no value names (ADR-0168). Only files
  * older than lynx-media.prune_after_hours go, so a file uploaded but not saved yet stays.
  *
  * @api
@@ -73,7 +75,7 @@ final class PruneMedia extends Action
             foreach ($disk->allFiles($this->paths->root()) as $path) {
                 $file = substr($path, strlen($this->paths->root()) + 1);
 
-                if (isset($used[$this->stem($file)]) || $disk->lastModified($path) > $before) {
+                if (str_starts_with($file, VideoEmbed::THUMBNAILS_FOLDER) || isset($used[$this->stem($file)]) || $disk->lastModified($path) > $before) {
                     continue;
                 }
 
@@ -113,6 +115,10 @@ final class PruneMedia extends Action
         }
 
         foreach (DB::table(MediaTables::MEDIA)->where('disk', $this->paths->diskName(false))->pluck('path') as $path) {
+            $used[$this->stem(Value::string($path))] = true;
+        }
+
+        foreach (DB::table(MediaTables::TEXTS)->whereNotNull('captions')->pluck('captions') as $path) {
             $used[$this->stem(Value::string($path))] = true;
         }
 

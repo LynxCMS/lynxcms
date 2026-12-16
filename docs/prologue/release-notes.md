@@ -16,6 +16,7 @@ Every `lynxcms/*` package shares one version number, and only classes marked `@a
 ### Fixed
 
 - `@lynxCsrf` no longer fails on a page rendered without a session, such as the 404 page of a route outside the `web` middleware group. It prints an empty token there.
+- `lynx:media:prune` no longer deletes the stored thumbnails of videos from other sites, and a page whose thumbnail file is gone renders and queues the download again. Before, it answered with a 500 (#335).
 
 ## 0.1.66
 
