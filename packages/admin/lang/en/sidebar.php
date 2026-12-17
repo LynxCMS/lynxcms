@@ -24,6 +24,8 @@ return [
         'name' => 'Section name',
         'none' => 'No section',
         'of' => 'Section of :name',
+        'links' => 'Links in :section',
+        'count' => '{0} No links|{1} :count link|[2,*] :count links',
         'remove' => 'Remove the section :section',
         'remove_help' => 'Its links go back to their default places.',
     ],

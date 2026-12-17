@@ -201,7 +201,7 @@ With `LYNX_SCHEMA_EDITING=false`, the schema screens are read only, for sites wh
 
 ### The sidebar
 
-People whose role has **Arrange the admin's sidebar for everyone** (`sidebar.manage`) put the sidebar in the site's own order under **Settings > Sidebar**. Superusers always can. Each link has a handle to drag it by, buttons to move it up and down, a list to choose its section, and a button to hide or show it. **Add section** makes a section of your own, such as "Daily work". One arrangement applies to everyone, and each person still sees only the links their role allows.
+People whose role has **Arrange the admin's sidebar for everyone** (`sidebar.manage`) put the sidebar in the site's own order under **Settings > Sidebar**. Superusers always can. Each link has a handle to drag it by, buttons to move it up and down, a list to choose its section, and a button to hide or show it. **Add section** makes a section of your own, such as "Daily work". Click a section's heading to close it, which makes sections quicker to move past one another; your browser remembers which ones you closed. One arrangement applies to everyone, and each person still sees only the links their role allows.
 
 ![The Sidebar screen: links and sections with their move, section and hide controls](/img/admin/admin-sidebar.png)
 

@@ -207,3 +207,11 @@ it('keeps a link\'s count when it moves into a section', function (): void {
 
     $this->get('/lynx/pages')->assertOk()->assertSee('data-nav-badge="lynx.admin.forms"', false);
 });
+
+it('lets each section open and close, its button tied to its links', function (): void {
+    arrangeSidebar([['group' => 'own-work', 'label' => 'Work', 'items' => [PAGES]]]);
+
+    Livewire::test(SidebarForm::class)
+        ->assertSeeHtml(['aria-controls="sidebar-links-settings"', 'id="sidebar-links-settings"'])
+        ->assertSeeHtml(['aria-controls="sidebar-links-own-work"', 'id="sidebar-links-own-work"']);
+});
