@@ -32,6 +32,7 @@
                             <x-lynx-admin::ui.sidebar-menu-sub-button :href="route($item['route'])" :is-active="$isCurrent($item)" :aria-current="$isCurrent($item) ? 'page' : null" :data-shortcut="$item['shortcut'] === null ? null : 'g '.$item['shortcut']">
                                 <span>{{ $item['label'] }}</span>
                             </x-lynx-admin::ui.sidebar-menu-sub-button>
+                            <x-lynx-admin::navigation-badge :item="$item" class="top-1" />
                         </x-lynx-admin::ui.sidebar-menu-sub-item>
                     @endforeach
                 </x-lynx-admin::ui.sidebar-menu-sub>
@@ -44,18 +45,7 @@
                     @endif
                     <span>{{ $entry['label'] }}</span>
                 </x-lynx-admin::ui.sidebar-menu-button>
-                @if ($entry['badge'] !== null)
-                    @php($badge = ($entry['badge'])())
-                    {{-- A screen updates it without a reload: $this->dispatch('lynx-nav-badge', route: '...', value: 3). 0, null and '' hide it. --}}
-                    <x-lynx-admin::ui.sidebar-menu-badge
-                        data-nav-badge="{{ $entry['route'] }}"
-                        x-data="{ value: {{ Js::from($badge) }} }"
-                        x-on:lynx-nav-badge.window="if ($event.detail.route === {{ Js::from($entry['route']) }}) value = $event.detail.value"
-                        x-show="value !== null && value !== 0 && value !== ''"
-                        x-text="value"
-                        @style(['display: none' => $badge === null || $badge === 0 || $badge === ''])
-                    >{{ $badge }}</x-lynx-admin::ui.sidebar-menu-badge>
-                @endif
+                <x-lynx-admin::navigation-badge :item="$entry" />
             </x-lynx-admin::ui.sidebar-menu-item>
         @endif
     @endforeach

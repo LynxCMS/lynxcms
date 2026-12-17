@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use LynxCms\Admin\Admin;
 use LynxCms\Admin\Http\AdminLocaleController;
 use LynxCms\Admin\Http\CreatePageController;
 use LynxCms\Admin\Http\EditFieldController;
@@ -12,6 +13,7 @@ use LynxCms\Admin\Http\EditRoleController;
 use LynxCms\Admin\Http\EditTemplateController;
 use LynxCms\Admin\Http\HomeController;
 use LynxCms\Admin\Http\SuperuserScreenController;
+use LynxCms\Admin\Sidebar\SaveSidebar;
 
 // The admin's own address opens the home screen; guests sign in first, as for every screen.
 Route::get('/', HomeController::class)->name('home');
@@ -35,4 +37,5 @@ Route::get('roles/create', EditRoleController::class)->name('roles.create');
 Route::get('roles/{role}/edit', EditRoleController::class)->where('role', '[a-z][a-z0-9_-]*')->name('roles.edit');
 Route::get('users', [SuperuserScreenController::class, 'users'])->name('users');
 Route::get('general', [SuperuserScreenController::class, 'general'])->name('general');
+Admin::screen('sidebar', 'lynx-admin::sidebar', SaveSidebar::PERMISSION)->name('sidebar');
 Route::post('locale', AdminLocaleController::class)->name('locale');

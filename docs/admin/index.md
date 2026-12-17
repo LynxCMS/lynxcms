@@ -198,3 +198,27 @@ lynx()->run(SaveBranding::class, ['name' => 'Castor & Otters', 'accent' => '#1f5
 On a site with more than one language, the same menu has **Translation hints**. Each language tab already marks a field's state (filled for its own text, light when it shows another language's, an outline when empty); with hints on, a sentence under the field also says which language visitors see instead.
 
 With `LYNX_SCHEMA_EDITING=false`, the schema screens are read only, for sites whose schema comes from [schema files](/deeper/schema-and-content#on-production).
+
+### The sidebar
+
+People whose role has **Arrange the admin's sidebar for everyone** (`sidebar.manage`) put the sidebar in the site's own order under **Settings > Sidebar**. Superusers always can. Each link has a handle to drag it by, buttons to move it up and down, a list to choose its section, and a button to hide or show it. **Add section** makes a section of your own, such as "Daily work". Click a section's heading to close it, which makes sections quicker to move past one another; your browser remembers which ones you closed. One arrangement applies to everyone, and each person still sees only the links their role allows.
+
+![The Sidebar screen: links and sections with their move, section and hide controls](/img/admin/admin-sidebar.png)
+
+Hiding a link only takes it out of the sidebar and the keyboard shortcuts. Its screen still opens by its address, so use [roles](/admin/permissions) to decide who may open it. When you install a module later, its link appears in its usual section. **Restore the default** brings back the order the code gives.
+
+From code, name each link by its route:
+
+```php
+use LynxCms\Admin\Sidebar\SaveSidebar;
+
+lynx()->run(SaveSidebar::class, [
+    'entries' => [
+        ['item' => 'lynx.admin.home'],
+        ['group' => 'daily-work', 'label' => 'Daily work', 'items' => ['lynx.admin.pages', 'lynx.admin.menus']],
+    ],
+    'hidden' => ['lynx.admin.page-references'],
+]);
+```
+
+Links you leave out of `entries` keep their own section, after the ones you name.

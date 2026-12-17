@@ -16,6 +16,7 @@ return [
         'search_index' => 'Índice de pesquisa',
         'page_references' => 'Referências entre páginas',
         'general' => 'Geral',
+        'sidebar' => 'Barra lateral',
         'roles' => 'Funções',
         'users' => 'Utilizadores',
     ],

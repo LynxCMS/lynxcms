@@ -1,0 +1,1 @@
+<span class="lynx-sidebar-handle text-muted-foreground hover:text-foreground flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm active:cursor-grabbing" wire:sort:handle title="{{ __('lynx-admin::sidebar.drag') }}" aria-hidden="true"><x-lucide-grip-vertical class="size-4" /></span>

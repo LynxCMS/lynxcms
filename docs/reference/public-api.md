@@ -7,7 +7,7 @@ description: Every class marked @api, the code apps and modules may rely on.
 
 Classes marked `@api` are the ones apps and modules may rely on. From 1.0 on, a minor release does not change them in a way that breaks code that uses them ([Versioning](/prologue/versioning)). Every other class is `@internal`: Lynx's own packages use it, and it may change in any release. Your IDE shows the marker on each class's docblock.
 
-This page lists the 305 `@api` classes, interfaces, traits and enums by package. It is written from the code by `composer docs:api`, and a test fails when it falls behind.
+This page lists the 306 `@api` classes, interfaces, traits and enums by package. It is written from the code by `composer docs:api`, and a test fails when it falls behind.
 
 ## lynxcms/contracts
 
@@ -240,6 +240,7 @@ In `LynxCms\Admin`.
 | `Livewire\PageEditor` | class | The page editor: every field of the page's template with language tabs and fallback previews. |
 | `Livewire\PageStrings` | class | The Texts tab of the page editor, and Setup &gt; Site texts: the strings templates declare with @string, one input per language with the code text as placeholder. |
 | `Navigation` | class | Links in the admin's sidebar. |
+| `Sidebar\SaveSidebar` | class | Arranges the admin's sidebar for everyone: the order of its links, the sections they are in, and the links left out. |
 | `Tree\TreeFilterRegistry` | class | Filters modules add to the page tree's Details view, after Lynx's own. |
 | `Tree\TreeMarkers` | class | Small icons modules show beside a page in the tree, such as a key on password-protected pages. |
 | `Tree\TreePresenter` | interface | Decides what a page tree row shows. |

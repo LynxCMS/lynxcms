@@ -1979,3 +1979,20 @@ Staying in English: action descriptions, console output, the change summaries th
 - Visitors' browsers contact the video site only after they press play, in image mode.
 
 **Consequences:** Templates show videos from other sites in one line, with pictures that follow the site's image sizes. Thumbnails of videos no page shows any more stay in `embeds/` until removed by hand, as `media.prune` skips that folder (#335); they are small, and a cleanup can come with a need. A video whose site changes its thumbnail keeps the first one downloaded.
+
+## ADR-0169: A site arranges the admin's sidebar
+
+**Status:** Accepted.
+
+**Context:** The sidebar's links come from `Navigation`: Lynx and each module add theirs with an order and a section, and code decides both. A site with many modules gets a long sidebar whose order suits no one in particular, and its owner can't put the links editors use every day first, or take out the ones nobody uses, without a service provider.
+
+**Decision:**
+
+- The site has one arrangement, for everyone who opens the admin: the order of links and sections, the section each link is in, sections of the site's own, and links to hide. Arrangements per person or per role are left for a need: roles already decide which links a person gets.
+- The action `admin.sidebar` saves it, also for agents and MCP clients, with the new permission `sidebar.manage`. Superusers hold it; a role can grant it. **Settings › Sidebar** edits it.
+- It is stored as JSON in the setting `admin.sidebar`: `entries` from top to bottom, each a link by its route name or a section with its links, and `hidden`, a list of route names. Labels, icons, counts and who may see a link stay with the code that adds it, so they follow updates and the editor's language. Only a section the site adds has a stored name, one for all languages.
+- `Navigation::menu()` applies it when the sidebar is drawn. A link the arrangement does not name, such as one of a module installed later, goes to the end of its own section, or after the last link outside sections. A named link that is gone is skipped.
+- Hiding takes the link out of the sidebar and the keyboard shortcuts. It is no access control: the screen opens by its address for whoever has its permission. The link to the Sidebar screen can't be hidden.
+- Without an arrangement the sidebar is as before. **Restore the default** removes it.
+
+**Consequences:** Drawing the sidebar reads one more setting. A module that changes a link's order or section changes nothing on a site that has arranged its sidebar. A module that renames a link's route loses its place there.

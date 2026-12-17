@@ -62,10 +62,13 @@ use LynxCms\Admin\Livewire\PageTree;
 use LynxCms\Admin\Livewire\RoleForm;
 use LynxCms\Admin\Livewire\RoleList;
 use LynxCms\Admin\Livewire\SearchIndexScreen;
+use LynxCms\Admin\Livewire\SidebarForm;
 use LynxCms\Admin\Livewire\TemplateForm;
 use LynxCms\Admin\Livewire\TemplateList;
 use LynxCms\Admin\Livewire\UserRoles;
 use LynxCms\Admin\Locale\SaveAdminLocale;
+use LynxCms\Admin\Sidebar\SaveSidebar;
+use LynxCms\Admin\Sidebar\SidebarLayout;
 use LynxCms\Admin\Tree\TreeFilterRegistry;
 use LynxCms\Admin\Tree\TreeMarkers;
 use LynxCms\Admin\Users\CreateUser;
@@ -79,6 +82,7 @@ use LynxCms\Core\Http\Middleware\WithoutPageVisibility;
 use LynxCms\Core\Pages\NotFoundPage;
 use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Permissions\PermissionHolders;
+use LynxCms\Core\Permissions\PermissionRegistry;
 use LynxCms\Core\Support\Value;
 
 /**
@@ -141,10 +145,12 @@ final class AdminServiceProvider extends ServiceProvider
         Livewire::component('lynx-admin.icon-picker', IconPicker::class);
         // The icon field type: an icon name from the admin's set (docs/deeper/custom-field-types.md).
         $this->app->make(FieldTypeRegistry::class)->register(IconType::class);
-        $this->app->make(ActionRegistry::class)->register(CreateUser::class, SaveBranding::class, SaveAdminLocale::class);
+        $this->app->make(ActionRegistry::class)->register(CreateUser::class, SaveBranding::class, SaveAdminLocale::class, SaveSidebar::class);
+        $this->app->make(PermissionRegistry::class)->register(SaveSidebar::PERMISSION, 'Arrange the admin\'s sidebar for everyone');
         Livewire::component('lynx-admin.search', AdminSearch::class);
         Livewire::component('lynx-admin.language-list', LanguageList::class);
         Livewire::component('lynx-admin.search-index', SearchIndexScreen::class);
+        Livewire::component('lynx-admin.sidebar-form', SidebarForm::class);
         Livewire::component('lynx-admin.page-references', PageReferencesScreen::class);
         Livewire::component('lynx-admin.account-security', AccountSecurity::class);
         Livewire::component('lynx-admin.page-strings', PageStrings::class);
@@ -210,6 +216,7 @@ final class AdminServiceProvider extends ServiceProvider
             ->add('lynx-admin::shell.nav.search_index', 'lynx.admin.search-index', order: 55, visible: fn (): bool => $this->app->make(AdminAccess::class)->allows('search.manage'), icon: 'search', group: Navigation::SETTINGS)
             ->add('lynx-admin::shell.nav.page_references', 'lynx.admin.page-references', order: 57, visible: fn (): bool => $this->app->make(AdminAccess::class)->allows('pages.view'), icon: 'link', group: Navigation::SETTINGS)
             ->add('lynx-admin::shell.nav.general', 'lynx.admin.general', order: 60, visible: $superuser, icon: 'settings', group: Navigation::SETTINGS)
+            ->add('lynx-admin::shell.nav.sidebar', SidebarLayout::ROUTE, order: 65, visible: fn (): bool => $this->app->make(AdminAccess::class)->allows(SaveSidebar::PERMISSION), icon: 'panel-left', group: Navigation::SETTINGS)
             ->add('lynx-admin::shell.nav.roles', 'lynx.admin.roles', order: 10, visible: $superuser, icon: 'shield-check', group: Navigation::ACCESS)
             ->add('lynx-admin::shell.nav.users', 'lynx.admin.users', order: 20, visible: $superuser, icon: 'users', group: Navigation::ACCESS);
     }

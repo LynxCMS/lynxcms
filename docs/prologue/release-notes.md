@@ -10,6 +10,9 @@ Every `lynxcms/*` package shares one version number, and only classes marked `@a
 
 ## Unreleased
 
+- **Sidebar arrangement** (ADR-0169). **Settings > Sidebar** sets the order of the admin's links, moves them between sections, adds sections of the site's own, and hides links, for everyone. It needs the new `sidebar.manage` permission, which superusers have. The `admin.sidebar` action does the same from code, the agent and MCP clients. See [The sidebar](/admin/#the-sidebar).
+- A link inside a sidebar section shows its count, as links outside sections do.
+
 ### Changed
 
 - The admin links to **Site texts**, in the sidebar and on the home screen, only while a template declares a site text. Before, the links could open an empty screen.

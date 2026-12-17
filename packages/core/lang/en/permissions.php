@@ -47,6 +47,9 @@ return [
     'search' => [
         'manage' => 'Rebuild the search index and see what it holds',
     ],
+    'sidebar' => [
+        'manage' => 'Arrange the admin\'s sidebar for everyone',
+    ],
     'page_references' => [
         'manage' => 'Rebuild the index of page references',
     ],
