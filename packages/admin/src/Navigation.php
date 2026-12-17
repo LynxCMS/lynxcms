@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LynxCms\Admin;
 
 use Closure;
+use LynxCms\Admin\Sidebar\SidebarLayout;
 
 /**
  * Links in the admin's sidebar. Modules add their screens in a service provider:
@@ -59,28 +60,53 @@ final class Navigation
 
     /**
      * What the sidebar shows, in order: items outside groups, and groups holding the items the
-     * current user may see. Groups with none are left out.
+     * current user may see. Groups with none are left out. A site that arranged its sidebar
+     * (ADR-0169) gets its own order, sections and hidden links.
      *
      * @return list<Item|Group>
      */
     public function menu(): array
     {
-        $entries = [];
-        $grouped = [];
+        $layout = SidebarLayout::saved();
+        $items = $this->translatedItems(array_filter($this->items, fn (array $item): bool => $item['visible'] === null || ($item['visible'])() === true));
 
-        foreach ($this->visible() as $item) {
-            if ($item['group'] !== null && isset($this->groups[$item['group']])) {
-                $grouped[$item['group']][] = $item;
-            } else {
-                $entries[] = $item;
-            }
-        }
+        return $layout instanceof SidebarLayout ? $layout->arrange($items, $this->groups()) : $this->inDefaultOrder($items);
+    }
 
-        foreach ($grouped as $key => $items) {
-            $entries[] = ['label' => $this->translated($this->groups[$key]['label'])] + $this->groups[$key] + ['items' => $this->sorted($items)];
-        }
+    /**
+     * Every link added, whoever may see it, in the default order: what the Sidebar screen arranges.
+     *
+     * @return list<Item>
+     *
+     * @internal
+     */
+    public function registered(): array
+    {
+        return $this->flat($this->defaultMenu());
+    }
 
-        return $this->sorted($entries);
+    /**
+     * The sidebar before a site arranges it, for a user who may see every link.
+     *
+     * @return list<Item|Group>
+     *
+     * @internal
+     */
+    public function defaultMenu(): array
+    {
+        return $this->inDefaultOrder($this->translatedItems($this->items));
+    }
+
+    /**
+     * The sections added, by key, with their labels in the admin's language.
+     *
+     * @return array<string, array{key: string, label: string, order: int, icon: string|null}>
+     *
+     * @internal
+     */
+    public function groups(): array
+    {
+        return array_map(fn (array $group): array => ['label' => $this->translated($group['label'])] + $group, $this->groups);
     }
 
     /**
@@ -90,20 +116,55 @@ final class Navigation
      */
     public function items(): array
     {
+        return $this->flat($this->menu());
+    }
+
+    /**
+     * @param  list<Item>  $items
+     * @return list<Item|Group>
+     */
+    private function inDefaultOrder(array $items): array
+    {
+        $entries = [];
+        $grouped = [];
+        $groups = $this->groups();
+
+        foreach ($items as $item) {
+            if ($item['group'] !== null && isset($groups[$item['group']])) {
+                $grouped[$item['group']][] = $item;
+            } else {
+                $entries[] = $item;
+            }
+        }
+
+        foreach ($grouped as $key => $itemsInGroup) {
+            $entries[] = $groups[$key] + ['items' => $this->sorted($itemsInGroup)];
+        }
+
+        return $this->sorted($entries);
+    }
+
+    /**
+     * @param  list<Item|Group>  $menu
+     * @return list<Item>
+     */
+    private function flat(array $menu): array
+    {
         $items = [];
 
-        foreach ($this->menu() as $entry) {
+        foreach ($menu as $entry) {
             array_push($items, ...($entry['items'] ?? [$entry]));
         }
 
         return $items;
     }
 
-    /** @return list<Item> */
-    private function visible(): array
+    /**
+     * @param  array<int, Item>  $items
+     * @return list<Item>
+     */
+    private function translatedItems(array $items): array
     {
-        $items = array_filter($this->items, fn (array $item): bool => $item['visible'] === null || ($item['visible'])() === true);
-
         return array_values(array_map(fn (array $item): array => ['label' => $this->translated($item['label'])] + $item, $items));
     }
 

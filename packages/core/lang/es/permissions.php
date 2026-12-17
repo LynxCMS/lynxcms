@@ -47,6 +47,9 @@ return [
     'search' => [
         'manage' => 'Reconstruir el índice de búsqueda y ver lo que contiene',
     ],
+    'sidebar' => [
+        'manage' => 'Organizar la barra lateral de la administración para todos',
+    ],
     'page_references' => [
         'manage' => 'Reconstruir el índice de referencias entre páginas',
     ],

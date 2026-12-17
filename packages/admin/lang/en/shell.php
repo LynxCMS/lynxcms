@@ -16,6 +16,7 @@ return [
         'search_index' => 'Search index',
         'page_references' => 'Page references',
         'general' => 'General',
+        'sidebar' => 'Sidebar',
         'roles' => 'Roles',
         'users' => 'Users',
     ],

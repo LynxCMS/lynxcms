@@ -1,0 +1,3 @@
+{{-- Moves a link or section ($key, $label) one place, for the keyboard and where dragging is hard. --}}
+<x-lynx-admin::ui.button type="button" variant="ghost" size="icon-sm" wire:click="step({{ Js::from($key) }}, -1)" :disabled="$isFirst" aria-label="{{ __('lynx-admin::sidebar.move_up', ['name' => $label]) }}"><x-lucide-arrow-up aria-hidden="true" /></x-lynx-admin::ui.button>
+<x-lynx-admin::ui.button type="button" variant="ghost" size="icon-sm" wire:click="step({{ Js::from($key) }}, 1)" :disabled="$isLast" aria-label="{{ __('lynx-admin::sidebar.move_down', ['name' => $label]) }}"><x-lucide-arrow-down aria-hidden="true" /></x-lynx-admin::ui.button>
