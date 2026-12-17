@@ -6,6 +6,7 @@ return [
     'title' => 'Sugestões',
     'description' => 'Alterações sugeridas a partir do que está no site. Reveja um plano e depois aprove-o, arquive-o até ao próximo relatório ou dispense-o.',
     'home_stat' => 'Sugestões em aberto',
+    'home_action' => 'Ver sugestões',
     'generate' => 'Escrever um relatório agora',
     'generated' => '{0} O relatório não tem sugestões.|{1} O relatório tem 1 sugestão.|[2,*] O relatório tem :count sugestões.',
     'period' => ':start a :end',

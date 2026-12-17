@@ -12,6 +12,7 @@ Every `lynxcms/*` package shares one version number, and only classes marked `@a
 
 - **Sidebar arrangement** (ADR-0169). **Settings > Sidebar** sets the order of the admin's links, moves them between sections, adds sections of the site's own, and hides links, for everyone. It needs the new `sidebar.manage` permission, which superusers have. The `admin.sidebar` action does the same from code, the agent and MCP clients. See [The sidebar](/admin/#the-sidebar).
 - A link inside a sidebar section shows its count, as links outside sections do.
+- The admin's home screen has a **See insights** button while the insights module is installed, for people who may view insights.
 
 ### Changed
 

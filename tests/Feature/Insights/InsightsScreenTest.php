@@ -6,6 +6,7 @@ use Illuminate\Auth\GenericUser;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use LynxCms\Admin\AdminServiceProvider;
+use LynxCms\Admin\Home\HomeScreen;
 use LynxCms\Core\Actions\Roles\AssignRoles;
 use LynxCms\Core\Actions\Roles\SaveRole;
 use LynxCms\Insights\Actions\GenerateInsights;
@@ -133,6 +134,16 @@ it('shows the open insights on the home screen', function (): void {
     lynx()->run(GenerateInsights::class);
 
     $this->get('/lynx')->assertOk()->assertSee('data-home-stat="insights"', false);
+});
+
+it('links to the insights from the home screen\'s buttons, for people who may see them', function (): void {
+    $this->get('/lynx')->assertOk()->assertSee('data-home-action="see-insights"', false);
+
+    app(HomeScreen::class)->remove('insights');
+    $this->get('/lynx')->assertOk()->assertDontSee('data-home-stat="insights"', false)->assertSee('data-home-action="see-insights"', false);
+
+    actAsInsightUser([]);
+    $this->get('/lynx')->assertOk()->assertDontSee('data-home-action="see-insights"', false);
 });
 
 it('tells the sidebar the new count of open insights after a decision', function (): void {

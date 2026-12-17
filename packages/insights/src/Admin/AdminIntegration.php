@@ -12,7 +12,7 @@ use LynxCms\Admin\Navigation;
 
 /**
  * Adds the Insights screen to the admin, with the number of open insights in the sidebar and on
- * the home screen. Called only when lynxcms/admin is installed.
+ * the home screen, and a button to them there. Called only when lynxcms/admin is installed.
  *
  * @internal
  */
@@ -29,6 +29,7 @@ final class AdminIntegration
         $open = fn (): ?int => app(ReportView::class)->openCount() ?: null;
         app(Navigation::class)->add('lynx-insights::admin.title', 'lynx.admin.insights', order: self::NAVIGATION_ORDER, visible: $canView, icon: 'lightbulb', badge: $open);
         app(HomeScreen::class)->stat('insights', 'lynx-insights::admin.home_stat', fn (): int => app(ReportView::class)->openCount(), url: fn (): string => route('lynx.admin.insights'), icon: 'lightbulb', visible: $canView, order: self::HOME_ORDER);
+        app(HomeScreen::class)->action('see-insights', 'lynx-insights::admin.home_action', fn (): string => route('lynx.admin.insights'), icon: 'lightbulb', visible: $canView, order: self::HOME_ORDER);
         Admin::routes(fn () => Admin::screen('insights', 'lynx-insights::admin.index', 'insights.view')->name('insights'));
     }
 }
