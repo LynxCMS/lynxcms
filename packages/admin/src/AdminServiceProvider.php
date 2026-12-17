@@ -26,6 +26,7 @@ use LynxCms\Admin\Editor\FieldKinds;
 use LynxCms\Admin\Editor\FieldTypeChoices;
 use LynxCms\Admin\Editor\LinkFiles;
 use LynxCms\Admin\Editor\SchemaOwners;
+use LynxCms\Admin\Editor\SiteTexts;
 use LynxCms\Admin\Editor\TemplateChoices;
 use LynxCms\Admin\Fields\IconType;
 use LynxCms\Admin\Home\HomeDefaults;
@@ -202,7 +203,7 @@ final class AdminServiceProvider extends ServiceProvider
             ->group(Navigation::ACCESS, 'lynx-admin::shell.nav.access', order: 90, icon: 'shield-check')
             ->add('lynx-admin::shell.nav.home', 'lynx.admin.home', order: 0, icon: 'house', shortcut: 'h')
             ->add('lynx-admin::shell.nav.pages', 'lynx.admin.pages', order: 10, icon: 'folder-tree', shortcut: 'p')
-            ->add('lynx-admin::shell.nav.site_texts', 'lynx.admin.site-texts', order: 30, visible: fn (): bool => $this->app->make(AdminAccess::class)->allows('pages.edit'), icon: 'type', shortcut: 's')
+            ->add('lynx-admin::shell.nav.site_texts', 'lynx.admin.site-texts', order: 30, visible: fn (): bool => SiteTexts::areEditable(), icon: 'type', shortcut: 's')
             ->add('lynx-admin::shell.nav.fields', 'lynx.admin.fields', order: 10, visible: $canManageSchema, icon: 'text-cursor-input', group: Navigation::SETTINGS, shortcut: 'f')
             ->add('lynx-admin::shell.nav.templates', 'lynx.admin.templates', order: 20, visible: $canManageSchema, icon: 'layout-template', group: Navigation::SETTINGS, shortcut: 't')
             ->add('lynx-admin::shell.nav.languages', 'lynx.admin.languages', order: 50, visible: $canManageSchema, icon: 'languages', group: Navigation::SETTINGS)

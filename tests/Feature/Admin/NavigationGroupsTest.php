@@ -19,7 +19,7 @@ beforeEach(function (): void {
 
 it('lists the screens in their sections', function (): void {
     $this->get('/lynx/pages')->assertOk()->assertSeeInOrder([
-        'Pages', 'Forms', 'Menus', 'Site texts',
+        'Pages', 'Forms', 'Menus',
         'Settings', 'Fields', 'Templates', 'SEO', 'Sitemap', 'Languages',
         'Access', 'Roles', 'Users',
     ]);

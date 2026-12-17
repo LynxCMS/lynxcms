@@ -8,6 +8,12 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
+## Unreleased
+
+### Changed
+
+- The admin links to **Site texts**, in the sidebar and on the home screen, only while a template declares a site text. Before, the links could open an empty screen.
+
 ## 0.1.67
 
 Released December 16, 2026. Adds an `audio` field type, and posters, captions and transcripts on media library files (ADR-0167). `lynx:media:prune` keeps the thumbnails of videos from other sites, which 0.1.66 deleted. Run `php artisan lynx:migrate`, as the [upgrade guide](/prologue/upgrade#from-0-1-66-to-0-1-67) says.

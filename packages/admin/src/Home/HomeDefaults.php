@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LynxCms\Admin\Home;
 
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\Editor\SiteTexts;
 use LynxCms\Admin\Tree\TreeFilters;
 use LynxCms\Core\Pages\Page;
 
@@ -30,7 +31,7 @@ final class HomeDefaults
         $home->action('new-page', 'lynx-admin::home.actions.new_page', fn (): string => route('lynx.admin.pages.create', ['parent' => self::homePage()?->id]),
             icon: 'plus', visible: fn (): bool => self::mayAddUnderHome(), order: 10);
         $home->action('site-texts', 'lynx-admin::home.actions.site_texts', fn (): string => route('lynx.admin.site-texts'),
-            icon: 'type', visible: fn (): bool => app(AdminAccess::class)->allows('pages.edit'), order: 20);
+            icon: 'type', visible: fn (): bool => SiteTexts::areEditable(), order: 20);
 
         $home->panel('lynx-admin::home.drafts', order: 10, key: 'drafts');
         $home->panel('lynx-admin::home.upcoming', order: 20, key: 'upcoming');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Auth\GenericUser;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Once;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use LynxCms\Admin\Livewire\PageEditor;
@@ -55,6 +56,17 @@ it('edits page texts per language, with the code text as placeholder', function 
         ->set('values.'.row($again, 'hero.title').'.pt', '')->call('save');
 
     expect(DB::table('lynx_strings')->count())->toBe(0);
+});
+
+it('offers to edit site texts only while a template declares any', function (): void {
+    $link = 'href="'.route('lynx.admin.site-texts').'"';
+    $this->get('/lynx')->assertOk()->assertSee('data-home-action="site-texts"', false)->assertSeeInOrder([$link, $link], false);
+
+    // No template has a view there, so none declares a text.
+    config(['lynx.views_path' => 'no-templates']);
+    Once::flush();
+
+    $this->get('/lynx')->assertOk()->assertDontSee($link, false);
 });
 
 it('edits site texts on their own screen', function (): void {

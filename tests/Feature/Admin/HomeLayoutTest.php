@@ -36,12 +36,12 @@ it('has Lynx\'s own lists as keyed panels, the drafts and schedule in the main c
 });
 
 it('removes an entry of any kind by its key', function (): void {
-    app(HomeScreen::class)->remove('site-texts');
+    app(HomeScreen::class)->remove('finder');
     app(HomeScreen::class)->remove('unpublished');
     app(HomeScreen::class)->remove('drafts');
 
     $this->get('/lynx')->assertOk()
-        ->assertDontSee('data-home-action="site-texts"', false)
+        ->assertDontSee('data-home-action="finder"', false)
         ->assertSee('data-home-action="new-page"', false)
         ->assertDontSee('data-home-panel="drafts"', false)
         ->assertSee('data-home-panel="upcoming"', false);
@@ -59,10 +59,10 @@ it('removes an entry a module adds after the call', function (): void {
 it('moves an entry, whoever added it', function (): void {
     $home = app(HomeScreen::class);
     $home->move('drafts', order: 90);
-    $home->move('site-texts', order: 1);
+    $home->move('finder', order: 1);
 
     expect($home->panelKeys())->toBe(['upcoming', 'forms', 'drafts'])
-        ->and(array_slice(array_column($home->actions(), 'key'), 0, 2))->toBe(['site-texts', 'new-page']);
+        ->and(array_slice(array_column($home->actions(), 'key'), 0, 2))->toBe(['finder', 'new-page']);
 });
 
 it('moves a panel to the other column', function (): void {
