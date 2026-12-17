@@ -11,7 +11,6 @@ return [
         'label' => 'At a glance',
         'pages' => 'Pages',
         'unpublished' => 'Not published',
-        'languages' => 'Languages',
     ],
     'actions' => [
         'label' => 'Common tasks',
@@ -19,20 +18,27 @@ return [
         'site_texts' => 'Edit site texts',
     ],
     'see_all' => 'See all :count',
-    'drafts' => [
-        'title' => 'Drafts',
-        'empty' => 'No page has a draft.',
-        'empty_help' => 'A draft keeps changes off the site until someone publishes them.',
+    'attention' => [
+        'title' => 'Needs attention',
+        'clear' => 'Nothing needs attention.',
+        'failed' => 'Failed',
+        'draft' => 'Draft, not yet live',
+        'late' => [
+            'publish' => 'Should have been published',
+            'unpublish' => 'Should have been unpublished',
+            'publish_draft' => 'Draft should have been published',
+        ],
+        'more' => [
+            'overdue' => '{1} See the late change|[2,*] See all :count late changes',
+            'drafts' => '{1} See the draft|[2,*] See all :count drafts',
+        ],
     ],
     'upcoming' => [
         'title' => 'Coming up',
-        'empty' => 'Nothing is scheduled.',
-        'empty_help' => 'Schedule publishing from a page\'s Settings tab.',
         'publish' => 'Publishes',
         'unpublish' => 'Unpublishes',
         'publish_draft' => 'Publishes the draft',
         'in' => 'in :language',
-        'failed' => 'Failed',
     ],
     'recent' => [
         'title' => 'Recent changes',

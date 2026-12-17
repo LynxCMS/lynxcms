@@ -65,10 +65,8 @@ return [
     ],
     'home' => [
         'stat' => 'Respostas, últimos 30 dias',
-        'title' => 'Respostas novas',
-        'see_all' => 'Ver todas (:count)',
-        'empty' => 'Nenhuma resposta nova.',
-        'empty_help' => 'As respostas enviadas pelos formulários do site aparecem aqui até alguém as ler.',
+        'new' => 'Resposta nova · :form',
+        'more' => '{1} Ver a resposta nova|[2,*] Ver as :count respostas novas',
     ],
     'inbox' => [
         'actions' => 'Ações',

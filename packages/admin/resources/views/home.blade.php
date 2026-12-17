@@ -1,7 +1,7 @@
 {{--
     The admin's home screen (HomeController): a welcome with today's date and common actions, the
-    row of stats, then two columns of panels (HomeScreen). The main one holds what waits for
-    someone: pages with a draft, the next scheduled changes, then what modules add. The side one
+    row of stats, then two columns of panels (HomeScreen). The main one holds what needs
+    attention, the next scheduled changes, then what modules add. The side one
     holds the record of what changed last. On small screens the main column comes first; with
     nothing in the side column, the main one takes the whole width.
 --}}

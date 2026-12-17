@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     'title' => 'Insights',
     'description' => 'Changes suggested from what is on the site. Review a plan, then approve it, archive it until the next report, or dismiss it.',
-    'home_stat' => 'Open insights',
+    'home_open' => '{1} :count open insight|[2,*] :count open insights',
+    'home_open_detail' => 'Suggestions to approve or dismiss',
     'home_action' => 'See insights',
     'generate' => 'Write a report now',
     'generated' => '{0} The report has no insights.|{1} The report has 1 insight.|[2,*] The report has :count insights.',

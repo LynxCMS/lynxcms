@@ -5,7 +5,8 @@ declare(strict_types=1);
 return [
     'title' => 'Sugerencias',
     'description' => 'Cambios sugeridos a partir de lo que hay en el sitio. Revise un plan y luego apruébelo, archívelo hasta el próximo informe o descártelo.',
-    'home_stat' => 'Sugerencias abiertas',
+    'home_open' => '{1} :count sugerencia abierta|[2,*] :count sugerencias abiertas',
+    'home_open_detail' => 'Sugerencias para aprobar o descartar',
     'home_action' => 'Ver sugerencias',
     'generate' => 'Escribir un informe ahora',
     'generated' => '{0} El informe no tiene sugerencias.|{1} El informe tiene 1 sugerencia.|[2,*] El informe tiene :count sugerencias.',

@@ -24,7 +24,9 @@ order: 6
 | Roles, Users | Roles, their grants and who holds them; invitations. | superuser |
 | Account security | Password, two-factor authentication and passkeys. | signed in |
 
-![The admin's Home screen: a welcome, buttons for common tasks, and stats](/img/admin/admin-home.png)
+![The admin's Home screen: a welcome, buttons for common tasks, stats, what needs attention, and recent changes](/img/admin/admin-home.png)
+
+**Needs attention** lists what waits for someone, most urgent first: scheduled changes that failed or did not happen on time, new form submissions, open insights, and drafts. It shows three of each and links to the rest. A scheduled change counts as late after five minutes. Many late ones usually mean that the server does not run Laravel's scheduler, which [scheduled publishing](/basics/publishing#scheduled-publishing) needs.
 
 The admin opens on its **Home** screen. It welcomes the user with the date and buttons for common tasks (**New page** under the home page, **Edit site texts** when the templates declare any, and **Edit menus** with the menus module), then shows stats: how many pages there are, how many are not published and, on a site with several languages, how many languages. Below them it lists the pages with a draft, the next scheduled changes (one line for the same change in several languages) and the pages changed last, each with its latest change and who made it. Every list holds only pages the user may view, outside the trash. Each list's heading opens the full list, and when a list has more than it shows, **See all** does too: the page tree's filter for them (`/lynx/pages?filter=drafts`, `filter=scheduled`). With the forms module, a panel lists the newest unread submissions, and a stat counts the last 30 days', for those who may see them.
 

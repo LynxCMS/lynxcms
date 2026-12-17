@@ -7,7 +7,7 @@ description: Every class marked @api, the code apps and modules may rely on.
 
 Classes marked `@api` are the ones apps and modules may rely on. From 1.0 on, a minor release does not change them in a way that breaks code that uses them ([Versioning](/prologue/versioning)). Every other class is `@internal`: Lynx's own packages use it, and it may change in any release. Your IDE shows the marker on each class's docblock.
 
-This page lists the 306 `@api` classes, interfaces, traits and enums by package. It is written from the code by `composer docs:api`, and a test fails when it falls behind.
+This page lists the 308 `@api` classes, interfaces, traits and enums by package. It is written from the code by `composer docs:api`, and a test fails when it falls behind.
 
 ## lynxcms/contracts
 
@@ -235,7 +235,9 @@ In `LynxCms\Admin`.
 | `Editor\SchemaOwners` | class | Who may change templates and fields in the admin, as core decides it: which module owns a template or field comes from core's registry, and lynx.schema_editing off makes every schema screen read only, as the actions refuse the change anyway. |
 | `Editor\TemplateChoices` | class | The templates the New page screen offers (rules for which templates fit under which parent are planned; until then every offered template fits anywhere). |
 | `Fields\IconType` | class | An icon name from the admin's Lucide set, such as "calendar". |
-| `Home\HomeScreen` | class | What is on the admin's home screen: stats in the row at the top, buttons for common actions beside the welcome, and panels in a main and a side column, Lynx's own lists among them. |
+| `Home\AttentionItem` | class | One thing that waits for someone, in a list of the home screen's "Needs attention" (AttentionList). |
+| `Home\AttentionList` | class | Things of one kind that wait for someone, for HomeScreen::attention(). |
+| `Home\HomeScreen` | class | What is on the admin's home screen: stats in the row at the top, buttons for common actions beside the welcome, what needs attention, and panels in a main and a side column, Lynx's own lists among them. |
 | `Icons\IconSet` | class | The icons the admin can show: the Lucide set's file names ("calendar", "map-pin"). |
 | `Livewire\PageEditor` | class | The page editor: every field of the page's template with language tabs and fallback previews. |
 | `Livewire\PageStrings` | class | The Texts tab of the page editor, and Setup &gt; Site texts: the strings templates declare with @string, one input per language with the code text as placeholder. |

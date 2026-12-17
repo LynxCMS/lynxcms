@@ -65,10 +65,8 @@ return [
     ],
     'home' => [
         'stat' => 'Envíos, últimos 30 días',
-        'title' => 'Envíos nuevos',
-        'see_all' => 'Ver los :count',
-        'empty' => 'No hay envíos nuevos.',
-        'empty_help' => 'Las respuestas enviadas a través de los formularios del sitio aparecen aquí hasta que alguien las lee.',
+        'new' => 'Envío nuevo · :form',
+        'more' => '{1} Ver el envío nuevo|[2,*] Ver los :count envíos nuevos',
     ],
     'inbox' => [
         'actions' => 'Acciones',

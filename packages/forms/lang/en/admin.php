@@ -65,10 +65,8 @@ return [
     ],
     'home' => [
         'stat' => 'Submissions, last 30 days',
-        'title' => 'New submissions',
-        'see_all' => 'See all :count',
-        'empty' => 'No new submissions.',
-        'empty_help' => "Answers sent through the site's forms show here until someone reads them.",
+        'new' => 'New submission · :form',
+        'more' => '{1} See the new submission|[2,*] See all :count new submissions',
     ],
     'inbox' => [
         'actions' => 'Actions',

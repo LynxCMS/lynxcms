@@ -28,23 +28,23 @@ function homeTestPanel(string $name): string
     return 'home-layout::'.$name;
 }
 
-it('has Lynx\'s own lists as keyed panels, the drafts and schedule in the main column', function (): void {
+it('has Lynx\'s own lists as keyed panels, what needs attention and the schedule in the main column', function (): void {
     $home = app(HomeScreen::class);
 
-    expect($home->panelKeys())->toBe(['drafts', 'upcoming', 'forms'])
+    expect($home->panelKeys())->toBe(['attention', 'upcoming'])
         ->and($home->panelKeys(HomeScreen::SIDE))->toBe(['recent']);
 });
 
 it('removes an entry of any kind by its key', function (): void {
     app(HomeScreen::class)->remove('finder');
     app(HomeScreen::class)->remove('unpublished');
-    app(HomeScreen::class)->remove('drafts');
+    app(HomeScreen::class)->remove('attention');
 
     $this->get('/lynx')->assertOk()
         ->assertDontSee('data-home-action="finder"', false)
         ->assertSee('data-home-action="new-page"', false)
-        ->assertDontSee('data-home-panel="drafts"', false)
-        ->assertSee('data-home-panel="upcoming"', false);
+        ->assertDontSee('data-home-panel="attention"', false)
+        ->assertSee('data-home-panel="recent"', false);
     expect(array_column(app(HomeScreen::class)->stats(), 'key'))->not->toContain('unpublished');
 });
 
@@ -58,10 +58,10 @@ it('removes an entry a module adds after the call', function (): void {
 
 it('moves an entry, whoever added it', function (): void {
     $home = app(HomeScreen::class);
-    $home->move('drafts', order: 90);
+    $home->move('attention', order: 90);
     $home->move('finder', order: 1);
 
-    expect($home->panelKeys())->toBe(['upcoming', 'forms', 'drafts'])
+    expect($home->panelKeys())->toBe(['upcoming', 'attention'])
         ->and(array_slice(array_column($home->actions(), 'key'), 0, 2))->toBe(['finder', 'new-page']);
 });
 
@@ -69,7 +69,7 @@ it('moves a panel to the other column', function (): void {
     $home = app(HomeScreen::class);
     $home->move('upcoming', order: 5, column: HomeScreen::SIDE);
 
-    expect($home->panelKeys())->toBe(['drafts', 'forms'])
+    expect($home->panelKeys())->toBe(['attention'])
         ->and($home->panelKeys(HomeScreen::SIDE))->toBe(['upcoming', 'recent']);
 });
 
@@ -78,7 +78,7 @@ it('keys a panel by its view unless given a key', function (): void {
     $home->panel('reports::home', order: 40);
     $home->panel('weather::home', order: 41, key: 'weather');
 
-    expect($home->panelKeys())->toBe(['drafts', 'upcoming', 'forms', 'reports::home', 'weather']);
+    expect($home->panelKeys())->toBe(['attention', 'upcoming', 'reports::home', 'weather']);
 });
 
 it('puts a panel in the side column, below the recent changes by default', function (): void {
@@ -100,7 +100,7 @@ it('ignores a key nothing has', function (): void {
     app(HomeScreen::class)->remove('gone');
     app(HomeScreen::class)->move('gone', order: 1);
 
-    $this->get('/lynx')->assertOk()->assertSee('data-home-panel="drafts"', false);
+    $this->get('/lynx')->assertOk()->assertSee('data-home-panel="attention"', false);
 });
 
 it('refuses a column it does not have', function (): void {

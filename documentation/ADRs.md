@@ -1996,3 +1996,18 @@ Staying in English: action descriptions, console output, the change summaries th
 - Without an arrangement the sidebar is as before. **Restore the default** removes it.
 
 **Consequences:** Drawing the sidebar reads one more setting. A module that changes a link's order or section changes nothing on a site that has arranged its sidebar. A module that renames a link's route loses its place there.
+
+## ADR-0170: The home screen has one list of what needs attention
+
+**Status:** Accepted. Amends ADR-0123.
+
+**Context:** The home screen gave drafts, scheduled changes and new form submissions a panel each, every one with an empty state, and each module added another. On a site with a few modules the screen was long, most of it said that nothing was there, and a schedule that had failed looked like one still to come. A trial on the corporate starter put what waits for someone in one list.
+
+**Decision:**
+
+- The panel `attention` is one list of what waits for someone, most urgent first: scheduled changes that failed or are more than five minutes late (`overdue`), new form submissions (`forms`), open insights (`insights`) and drafts (`drafts`). It shows three items of each kind and links to the rest. When nothing waits it is one line.
+- `HomeScreen::attention($key, $list, $visible, $order)` adds a kind. Its closure returns an `AttentionList` of `AttentionItem`s, both `@api`, so the admin depends on no module and apps add their own. `remove()` and `move()` work on these keys as on any other.
+- `upcoming` lists only changes still to come, and shows only while there are any. Late ones say what should have happened, since "Unpublishes" under a date a month ago reads as a plan.
+- The stats are one ruled strip. The number of languages is gone because it almost never changes, and the number of open insights because the sidebar and the list show it.
+
+**Consequences:** A site that moved the `drafts` or `forms` panel to the side column now has them in the main one. Both lists of scheduled changes read all of them, up to 2,000, to tell the late from those to come.
