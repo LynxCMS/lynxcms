@@ -8,7 +8,9 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
-## Unreleased
+## 0.1.68
+
+Released December 18, 2026. Adds **Settings > Sidebar** to arrange the admin's links (ADR-0169), and a calmer home screen with one **Needs attention** list (ADR-0170). No database changes. Apps that arrange or override the home screen read the [upgrade guide](/prologue/upgrade#from-0-1-67-to-0-1-68).
 
 - **Sidebar arrangement** (ADR-0169). **Settings > Sidebar** sets the order of the admin's links, moves them between sections, adds sections of the site's own, and hides links, for everyone. It needs the new `sidebar.manage` permission, which superusers have. The `admin.sidebar` action does the same from code, the agent and MCP clients. See [The sidebar](/admin/#the-sidebar).
 - A link inside a sidebar section shows its count, as links outside sections do.
