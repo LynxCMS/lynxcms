@@ -180,6 +180,20 @@ it('leaves out a stat whose value is null, and those the user may not see', func
     expect(array_column($home->stats(), 'key'))->toBe(['shown']);
 });
 
+it('shows a stat\'s detail on its own line under the number', function (): void {
+    $home = app(HomeScreen::class);
+    $home->stat('visits', 'Visits', fn (): int => 1250, detail: fn (): string => '+12%');
+    $home->stat('plain', 'Plain', fn (): int => 4, detail: fn (): ?string => null);
+
+    $stats = collect($home->stats())->keyBy('key');
+    expect($stats['visits']['detail'])->toBe('+12%')
+        ->and($stats['plain']['detail'])->toBeNull();
+
+    $this->get('/lynx')->assertOk()
+        ->assertSee('data-home-stat-detail="visits"', false)
+        ->assertDontSee('data-home-stat-detail="plain"', false);
+});
+
 it('offers a new page under the home page to those who may create one', function (): void {
     $create = route('lynx.admin.pages.create', ['parent' => lynx()->pages->get('/')->id]);
     $this->get('/lynx')->assertOk()->assertSee('data-home-action="new-page"', false)->assertSee('href="'.e($create).'"', false);

@@ -273,9 +273,11 @@ use LynxCms\Admin\Home\HomeScreen;
 $home = app(HomeScreen::class);
 $canSee = fn (): bool => app(AdminAccess::class)->allows('reports.view');
 
-// A number in the row of stats; a null value leaves it out.
+// A number in the row of stats; a null value leaves it out. The detail is a
+// short line under the number, left out when null.
 $home->stat('reports', 'Reports this week', fn (): int => Report::thisWeek()->count(),
-    url: fn (): string => route('lynx.admin.reports'), icon: 'chart-bar', visible: $canSee);
+    url: fn (): string => route('lynx.admin.reports'), icon: 'chart-bar', visible: $canSee,
+    detail: fn (): ?string => Report::changeFromLastWeek());
 
 // A button beside the welcome.
 $home->action('new-report', 'New report', fn (): string => route('lynx.admin.reports.create'),

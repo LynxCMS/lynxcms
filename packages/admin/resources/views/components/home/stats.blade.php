@@ -1,6 +1,7 @@
 {{--
     The row of stats at the top of the home screen (HomeScreen::stat()): one ruled strip, each
-    number with its icon, what it counts below, and a link when there is one. Every cell draws a
+    number with its icon, a detail on its own line when there is one, what it counts below, and a
+    link when there is one. Every cell draws a
     line above and before itself and moves one pixel over, and the strip cuts off the outer ones,
     so the lines hold however the cells wrap.
 --}}
@@ -20,6 +21,9 @@
                                 @endif
                                 <span class="text-2xl font-semibold tabular-nums">{{ is_int($stat['value']) ? \LynxCms\Core\Support\LocalizedNumber::format($stat['value']) : $stat['value'] }}</span>
                             </span>
+                            @if ($stat['detail'] !== null)
+                                <span class="text-foreground text-sm font-medium tabular-nums" data-home-stat-detail="{{ $stat['key'] }}">{{ $stat['detail'] }}</span>
+                            @endif
                             <span class="text-sm">{{ $stat['label'] }}</span>
                         </{{ $tag }}>
                     </li>
