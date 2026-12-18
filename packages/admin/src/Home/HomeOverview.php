@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LynxCms\Admin\Home;
 
+use Carbon\CarbonImmutable;
 use LynxCms\Admin\AdminAccess;
 use LynxCms\Admin\Editor\ActivityEntry;
 use LynxCms\Admin\Editor\ActorNames;
@@ -18,9 +19,11 @@ use LynxCms\Core\Query\PageScope;
 use LynxCms\Core\Support\Value;
 
 /**
- * What the admin's home screen lists: pages with a draft, the next scheduled changes and the
- * pages changed last. Each list holds only pages the current user may view, outside the trash,
+ * What the admin's home screen lists: pages with a draft, the scheduled changes to come or late,
+ * and the pages changed last. Each list holds only pages the current user may view, outside the trash,
  * system pages and module branches, as the page tree's filters do (TreeFilters).
+ *
+ * @phpstan-type Scheduled array{id: int, title: string, url: string, action: string, languages: list<string>, date: string, when: string, at: string, iso: string, failed: bool}
  *
  * @internal
  */
@@ -30,6 +33,12 @@ final readonly class HomeOverview
 
     /** Scheduled pages read at most: schedules are few, and the list shows the soonest. */
     private const int SCHEDULED_PAGES = 500;
+
+    /** Scheduled changes read at most, counting each language: enough to tell late ones from those to come. */
+    private const int SCHEDULED_CHANGES = 2000;
+
+    /** The scheduler runs every minute; a change is late once it has missed a few runs. */
+    private const int GRACE_MINUTES = 5;
 
     /** Activity events read to find the pages changed last; several events often share a page. */
     private const int RECENT_EVENTS = 100;
@@ -61,31 +70,23 @@ final readonly class HomeOverview
     }
 
     /**
-     * The soonest scheduled changes, and how many pages have one. The same change to a page at the
-     * same time in several languages is one entry, naming them all.
+     * The soonest scheduled changes still to come, and how many there are.
      *
-     * @return array{total: int, entries: list<array{id: int, title: string, url: string, action: string, languages: list<string>, date: string, when: string, at: string, iso: string, failed: bool}>}
+     * @return array{total: int, entries: list<Scheduled>}
      */
     public function upcoming(): array
     {
-        $ids = app(PageFinder::class)->find($this->filters->selector(TreeFilters::SCHEDULED).', limit='.self::SCHEDULED_PAGES, scope: $this->scope)->ids();
-        $labels = $this->languageLabels();
-        $entries = $this->schedules->upcoming($ids, self::LIMIT * max(1, count($labels)));
-        $pages = $this->pages(array_column($entries, 'page'));
-        $upcoming = [];
+        return $this->scheduled(isLate: false);
+    }
 
-        foreach ($entries as $entry) {
-            $key = $entry['page'].'|'.$entry['action'].'|'.$entry['at']->getTimestamp();
-
-            if (isset($upcoming[$key])) {
-                $upcoming[$key]['languages'] = array_values(array_filter([...$upcoming[$key]['languages'], $labels[$entry['language']] ?? '']));
-                $upcoming[$key]['failed'] = $upcoming[$key]['failed'] || $entry['error'] !== null;
-            } elseif (isset($pages[$entry['page']]) && count($upcoming) < self::LIMIT) {
-                $upcoming[$key] = [...$this->link($pages[$entry['page']]), 'action' => $entry['action'], 'languages' => array_values(array_filter([$labels[$entry['language']] ?? ''])), 'date' => $entry['at']->isoFormat('lll'), 'when' => $entry['at']->diffForHumans(), 'at' => $entry['at']->isoFormat('llll'), 'iso' => $entry['at']->toIso8601String(), 'failed' => $entry['error'] !== null];
-            }
-        }
-
-        return ['total' => count($ids), 'entries' => array_values($upcoming)];
+    /**
+     * The scheduled changes that failed or did not happen on time, longest ago first.
+     *
+     * @return array{total: int, entries: list<Scheduled>}
+     */
+    public function late(): array
+    {
+        return $this->scheduled(isLate: true);
     }
 
     /**
@@ -111,6 +112,48 @@ final readonly class HomeOverview
         }
 
         return $recent;
+    }
+
+    /** @return array{total: int, entries: list<Scheduled>} */
+    private function scheduled(bool $isLate): array
+    {
+        $changes = array_values(array_filter($this->changes(), fn (array $change): bool => $isLate === ($change['failed'] || $change['at']->addMinutes(self::GRACE_MINUTES)->isPast())));
+        $shown = array_slice($changes, 0, self::LIMIT);
+        $pages = $this->pages(array_column($shown, 'page'));
+        $entries = [];
+
+        foreach ($shown as ['page' => $id, 'at' => $at, 'action' => $action, 'languages' => $languages, 'failed' => $failed]) {
+            if (isset($pages[$id])) {
+                $entries[] = [...$this->link($pages[$id]), 'action' => $action, 'languages' => $languages, 'date' => $at->isoFormat('lll'), 'when' => $at->diffForHumans(), 'at' => $at->isoFormat('llll'), 'iso' => $at->toIso8601String(), 'failed' => $failed];
+            }
+        }
+
+        return ['total' => count($changes), 'entries' => $entries];
+    }
+
+    /**
+     * Every scheduled change, soonest first. The same change to a page at the same time in several
+     * languages is one entry, naming them all.
+     *
+     * @return list<array{page: int, action: string, at: CarbonImmutable, languages: list<string>, failed: bool}>
+     */
+    private function changes(): array
+    {
+        $ids = app(PageFinder::class)->find($this->filters->selector(TreeFilters::SCHEDULED).', limit='.self::SCHEDULED_PAGES, scope: $this->scope)->ids();
+        $labels = $this->languageLabels();
+        $changes = [];
+
+        foreach ($this->schedules->upcoming($ids, self::SCHEDULED_CHANGES) as $entry) {
+            $key = $entry['page'].'|'.$entry['action'].'|'.$entry['at']->getTimestamp();
+            $changes[$key] ??= ['page' => $entry['page'], 'action' => $entry['action'], 'at' => $entry['at'], 'languages' => [], 'failed' => false];
+            $changes[$key]['failed'] = $changes[$key]['failed'] || $entry['error'] !== null;
+
+            if (isset($labels[$entry['language']])) {
+                $changes[$key]['languages'][] = $labels[$entry['language']];
+            }
+        }
+
+        return array_values($changes);
     }
 
     /**

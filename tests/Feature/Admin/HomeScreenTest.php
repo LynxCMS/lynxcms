@@ -13,8 +13,8 @@ use LynxCms\Core\Actions\Roles\AssignRoles;
 use LynxCms\Core\Actions\Roles\SaveRole;
 
 /*
- * The admin's home screen: pages with a draft, the next scheduled changes, the pages changed
- * last, and panels modules add. Each list holds only pages the user may view.
+ * The admin's home screen: what needs attention (HomeAttentionTest), the next scheduled changes,
+ * the pages changed last, and panels modules add. Each list holds only pages the user may view.
  */
 
 beforeEach(function (): void {
@@ -30,8 +30,7 @@ function homePageLink(int|string|null $id): string
 
 it('opens at the admin address, with a link in the sidebar', function (): void {
     $this->get('/lynx')->assertOk()
-        ->assertSee('data-home-panel="drafts"', false)
-        ->assertSee('data-home-panel="upcoming"', false)
+        ->assertSee('data-home-panel="attention"', false)
         ->assertSee('data-home-panel="recent"', false)
         ->assertSee('href="'.route('lynx.admin.home').'"', false);
 });
@@ -40,13 +39,12 @@ it('lists the pages with a draft', function (): void {
     lynx()->pages->saveDraft($this->courses['beta'], ['title' => 'Beta again']);
 
     $this->get('/lynx')->assertOk()
-        ->assertSee(homePageLink($this->courses['beta']->id), false)
+        ->assertSee('data-home-attention="drafts"', false)
         ->assertSee('href="'.route('lynx.admin.pages.edit', $this->courses['beta']->id).'"', false);
     expect(app(HomeOverview::class)->drafts()['total'])->toBe(1);
 });
 
-it('shows an empty state for a list with nothing in it', function (): void {
-    $this->get('/lynx')->assertOk()->assertSee('data-home-empty', false);
+it('has no drafts or schedules on a site without any', function (): void {
     expect(app(HomeOverview::class)->drafts()['pages'])->toBe([])
         ->and(app(HomeOverview::class)->upcoming()['entries'])->toBe([]);
 });
@@ -102,8 +100,8 @@ it('lists only pages the user may view', function (): void {
     $this->actingAs(new GenericUser(['id' => 8]));
 
     $this->get('/lynx')->assertOk()
-        ->assertSee(homePageLink($this->courses['alpha']->id), false)
-        ->assertDontSee(homePageLink(lynx()->pages->get('/')->id), false);
+        ->assertSee('href="'.route('lynx.admin.pages.edit', $this->courses['alpha']->id).'"', false)
+        ->assertDontSee('href="'.route('lynx.admin.pages.edit', lynx()->pages->get('/')->id).'"', false);
 });
 
 it('links to the page tree filter when a list has more than it shows', function (): void {
@@ -114,7 +112,7 @@ it('links to the page tree filter when a list has more than it shows', function 
     }
 
     $this->get('/lynx')->assertOk()
-        ->assertSee('data-home-see-all', false);
+        ->assertSee('data-home-attention-more="drafts"', false);
 });
 
 it('opens a page tree filter from the link', function (): void {
@@ -193,8 +191,10 @@ it('offers a new page under the home page to those who may create one', function
     $this->get('/lynx')->assertOk()->assertDontSee('data-home-action="new-page"', false)->assertDontSee('data-home-action="site-texts"', false);
 });
 
-it('links each list\'s heading to the full list', function (): void {
+it('links what is coming up to the full list', function (): void {
+    lynx()->pages->schedule($this->courses['alpha'], 'default', unpublishAt: now()->addDay());
+
     $this->get('/lynx')->assertOk()
-        ->assertSee('href="'.route('lynx.admin.pages', ['filter' => 'drafts']).'"', false)
+        ->assertSee(homePageLink($this->courses['alpha']->id), false)
         ->assertSee('href="'.route('lynx.admin.pages', ['filter' => 'scheduled']).'"', false);
 });

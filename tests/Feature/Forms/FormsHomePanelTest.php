@@ -11,7 +11,7 @@ use LynxCms\Forms\Models\Submission;
 use LynxCms\Tests\Fixtures\Forms\QuoteForm;
 
 /*
- * The forms module's panel on the admin home screen: the newest unread submissions, for those
+ * The forms module's part of what needs attention on the admin home screen: the newest unread submissions, for those
  * who may see submissions.
  */
 
@@ -34,21 +34,20 @@ it('lists the new submissions, each linking to it', function (): void {
     lynx()->run(UpdateSubmission::class, ['submission' => $rui->uuid, 'status' => 'read']);
 
     $this->get('/lynx')->assertOk()
-        ->assertSee('data-home-panel="forms"', false)
+        ->assertSee('data-home-attention="forms"', false)
         ->assertSee('href="'.route('lynx.admin.forms.show', $ana->uuid).'"', false)
         ->assertDontSee('href="'.route('lynx.admin.forms.show', $rui->uuid).'"', false);
 });
 
-it('shows an empty state when nothing is new', function (): void {
-    $this->get('/lynx')->assertOk()
-        ->assertSee('data-home-panel="forms"', false)
-        ->assertDontSee('data-home-submission', false);
+it('shows nothing when no submission is new', function (): void {
+    $this->get('/lynx')->assertOk()->assertDontSee('data-home-attention="forms"', false);
 });
 
-it('keeps the panel from users who may not see submissions', function (): void {
+it('keeps them from users who may not see submissions', function (): void {
+    newQuoteSubmission('Ana Lima');
     lynx()->run(SaveRole::class, ['name' => 'editor', 'grants' => [['permission' => 'admin.access'], ['permission' => 'pages.view']]]);
     lynx()->run(AssignRoles::class, ['user' => '3', 'roles' => ['editor']]);
     $this->actingAs(new GenericUser(['id' => 3]));
 
-    $this->get('/lynx')->assertOk()->assertDontSee('data-home-panel="forms"', false);
+    $this->get('/lynx')->assertOk()->assertDontSee('data-home-attention="forms"', false);
 });

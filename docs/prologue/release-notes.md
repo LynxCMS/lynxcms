@@ -16,6 +16,8 @@ Every `lynxcms/*` package shares one version number, and only classes marked `@a
 
 ### Changed
 
+- **A calmer home screen** (ADR-0170). **Needs attention** is one list of late or failed schedules, new form submissions, open insights, and drafts, in place of a panel for each. **Coming up** shows only while something is scheduled, and the stats are one ruled strip. Apps and modules add to the list with `HomeScreen::attention()`. See [The home screen](/admin/extending#the-home-screen) and the [upgrade guide](/prologue/upgrade).
+- The home screen no longer counts the languages or the open insights in its stats.
 - The admin links to **Site texts**, in the sidebar and on the home screen, only while a template declares a site text. Before, the links could open an empty screen.
 
 ## 0.1.67

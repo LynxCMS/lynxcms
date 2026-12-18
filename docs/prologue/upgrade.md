@@ -21,6 +21,14 @@ After `composer update`, Composer lists any Lynx package with database changes w
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
+## From 0.1.67 to the next release
+
+The home screen's lists of drafts, new form submissions and open insights are now parts of one panel, **Needs attention** (ADR-0170).
+
+- `HomeScreen::remove('drafts')` and `remove('forms')` still take them out. `move()` with these keys now orders them within Needs attention, so a column passed with them has no effect. The whole panel has the key `attention`.
+- The stats `languages` and `insights` are gone. Add a stat of your own to keep a number there.
+- An app that publishes or overrides the views `home/drafts`, `home/upcoming` or `components/home/stats` should compare them with the new ones. `home/drafts` and the forms module's `admin/home-panel` no longer exist.
+
 ## From 0.1.66 to 0.1.67
 
 Library files gain posters, captions and transcripts, so run `php artisan lynx:migrate`.

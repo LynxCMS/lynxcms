@@ -5,23 +5,22 @@ declare(strict_types=1);
 namespace LynxCms\Forms\Admin;
 
 use Closure;
-use Illuminate\Contracts\View\View as ViewContract;
-use Illuminate\Support\Facades\View;
+use LynxCms\Admin\Home\AttentionItem;
+use LynxCms\Admin\Home\AttentionList;
 use LynxCms\Admin\Home\HomeScreen;
+use LynxCms\Core\Support\Value;
 use LynxCms\Forms\Definition\Form;
 use LynxCms\Forms\Models\Submission;
 use LynxCms\Forms\SubmissionPresenter;
 
 /**
- * The admin home screen's panel of new form submissions, and the stat of last month's, for those
- * who may see them.
+ * The new form submissions in the admin home screen's "Needs attention", and the stat of last
+ * month's, for those who may see them.
  *
  * @internal
  */
 final class FormsHomePanel
 {
-    public const string VIEW = 'lynx-forms::admin.home-panel';
-
     public const int LIMIT = 5;
 
     /** The stat counts the submissions of the last month. */
@@ -31,10 +30,22 @@ final class FormsHomePanel
     public static function register(Closure $canSee): void
     {
         $home = app(HomeScreen::class);
-        $home->panel(self::VIEW, $canSee, order: 30, key: 'forms');
+        $home->attention('forms', self::attention(...), $canSee, order: 20);
         $home->stat('form-submissions', 'lynx-forms::admin.home.stat', fn (): int => Submission::query()->where('created_at', '>=', now()->subDays(self::STAT_DAYS))->count(),
             url: fn (): string => route('lynx.admin.forms'), icon: 'inbox', visible: $canSee, order: 40);
-        View::composer(self::VIEW, fn (ViewContract $view) => $view->with(self::data()));
+    }
+
+    private static function attention(): AttentionList
+    {
+        ['total' => $total, 'submissions' => $submissions] = self::data();
+
+        return new AttentionList(array_map(fn (array $submission): AttentionItem => new AttentionItem(
+            $submission['summary'],
+            $submission['url'],
+            Value::string(__('lynx-forms::admin.home.new', ['form' => $submission['form']])),
+            aside: $submission['date'],
+            asideTitle: $submission['at'],
+        ), $submissions), $total, route('lynx.admin.forms'), trans_choice('lynx-forms::admin.home.more', $total));
     }
 
     /**

@@ -11,7 +11,6 @@ return [
         'label' => 'Resumo',
         'pages' => 'Páginas',
         'unpublished' => 'Não publicadas',
-        'languages' => 'Idiomas',
     ],
     'actions' => [
         'label' => 'Tarefas comuns',
@@ -19,20 +18,27 @@ return [
         'site_texts' => 'Editar textos do site',
     ],
     'see_all' => 'Ver todas (:count)',
-    'drafts' => [
-        'title' => 'Rascunhos',
-        'empty' => 'Nenhuma página tem rascunho.',
-        'empty_help' => 'Um rascunho mantém as alterações fora do site até alguém as publicar.',
+    'attention' => [
+        'title' => 'Precisa de atenção',
+        'clear' => 'Nada precisa de atenção.',
+        'failed' => 'Falhou',
+        'draft' => 'Rascunho, ainda não publicado',
+        'late' => [
+            'publish' => 'Já devia ter sido publicada',
+            'unpublish' => 'Já devia ter sido despublicada',
+            'publish_draft' => 'O rascunho já devia ter sido publicado',
+        ],
+        'more' => [
+            'overdue' => '{1} Ver a alteração em atraso|[2,*] Ver as :count alterações em atraso',
+            'drafts' => '{1} Ver o rascunho|[2,*] Ver os :count rascunhos',
+        ],
     ],
     'upcoming' => [
         'title' => 'A seguir',
-        'empty' => 'Nada agendado.',
-        'empty_help' => 'Agende a publicação no separador Definições de uma página.',
         'publish' => 'Publica',
         'unpublish' => 'Despublica',
         'publish_draft' => 'Publica o rascunho',
         'in' => 'em :language',
-        'failed' => 'Falhou',
     ],
     'recent' => [
         'title' => 'Alterações recentes',

@@ -264,7 +264,7 @@ The view gets `$field` (the field's name, or null while it is created), `$settin
 
 ## The home screen
 
-The admin opens on a home screen: a welcome with buttons for common tasks, a row of stats, then two columns of panels. The main column has the pages with a draft and the next scheduled changes, the side column the recent changes. Modules and your app add to each part through `HomeScreen`, and each entry shows only to the users its `visible` closure accepts:
+The admin opens on a home screen: a welcome with buttons for common tasks, a row of stats, then two columns of panels. The main column has what needs attention and the next scheduled changes, the side column the recent changes. Modules and your app add to each part through `HomeScreen`, and each entry shows only to the users its `visible` closure accepts:
 
 ```php
 use LynxCms\Admin\AdminAccess;
@@ -285,9 +285,38 @@ $home->action('new-report', 'New report', fn (): string => route('lynx.admin.rep
 $home->panel('reports::home-panel', $canSee, order: 30, key: 'reports');
 ```
 
-A label can be a translation key. `order` places an entry among the others of its kind, lower first; entries with the same order keep the order they were added in. Lynx's own stats (pages, pages not published, languages) and actions (New page, Edit site texts) use 10 to 30, and the forms and menus modules add theirs at 30 and 40. Lynx's lists are panels with the orders 10 and 20.
+A label can be a translation key. `order` places an entry among the others of its kind, lower first; entries with the same order keep the order they were added in. Lynx's own stats (pages, pages not published) and actions (New page, Edit site texts) use 10 and 20, and the modules add theirs at 30 and 40. Lynx's lists are panels with the orders 10 and 20.
 
 A panel goes in the main column unless you pass `column: HomeScreen::SIDE`. Its `key` is the view's name unless you give one.
+
+### Adding to Needs attention
+
+**Needs attention** is one list of what waits for someone: scheduled changes that failed or did not happen on time, new form submissions, open insights, and drafts. Your app can add its own, such as orders to ship:
+
+```php
+use LynxCms\Admin\Home\AttentionItem;
+use LynxCms\Admin\Home\AttentionList;
+
+$home->attention('orders', function (): AttentionList {
+    $waiting = Order::whereNull('shipped_at')->oldest();
+
+    return new AttentionList(
+        $waiting->clone()->limit(3)->get()->map(fn (Order $order): AttentionItem => new AttentionItem(
+            title: $order->number,
+            url: route('lynx.admin.orders.show', $order),
+            detail: 'Order to ship',
+            aside: $order->created_at->isoFormat('ll'),
+        ))->all(),
+        total: $waiting->count(),
+        url: route('lynx.admin.orders'),
+        more: 'See all orders to ship',
+    );
+}, visible: fn (): bool => app(AdminAccess::class)->allows('orders.view'), order: 15);
+```
+
+The home screen shows the first three items of each list, and the `more` link when `total` is higher. A list that is null or has no items is left out. When nothing at all needs attention, the home screen says so in one line.
+
+### Adding a panel
 
 A stat is one number. A list, such as the most searched pages, is a panel. The panel's view gets no variables, so give it its data with a [view composer](https://laravel.com/docs/views#view-composers), a closure Laravel runs before it renders the view:
 
@@ -322,19 +351,21 @@ $home = app(HomeScreen::class);
 
 $home->remove('site-texts');                              // the Edit site texts button
 $home->remove('recent');                                  // the recent changes
-$home->move('forms', order: 5);                           // the forms module's panel, above the drafts
+$home->move('forms', order: 5);                           // new submissions, first in Needs attention
 $home->move('upcoming', order: 5, column: HomeScreen::SIDE);
 ```
 
-`remove()` and `move()` work on stats, actions and panels alike, whoever added them and in whichever order the service providers run: they apply when the screen is drawn. A key nothing has changes nothing, so removing what a module adds keeps working after the module is uninstalled. When the side column has nothing left, the main column takes the whole width.
+`remove()` and `move()` work on stats, actions, panels, and the lists in Needs attention alike, whoever added them and in whichever order the service providers run: they apply when the screen is drawn. A key nothing has changes nothing, so removing what a module adds keeps working after the module is uninstalled. When the side column has nothing left, the main column takes the whole width.
 
 | Key | What it is |
 |---|---|
-| `pages`, `unpublished`, `languages` | Lynx's stats |
+| `pages`, `unpublished` | Lynx's stats |
 | `new-page`, `site-texts` | Lynx's buttons |
-| `drafts`, `upcoming` | Lynx's lists in the main column (orders 10 and 20) |
+| `attention`, `upcoming` | Lynx's panels in the main column (orders 10 and 20). `upcoming` shows only while something is scheduled |
+| `overdue`, `drafts` | Lynx's lists in Needs attention (orders 10 and 40) |
 | `recent` | The recent changes, in the side column (order 10) |
-| `forms`, `form-submissions` | The forms module's panel (order 30) and stat |
+| `forms`, `form-submissions` | The forms module's list in Needs attention (order 20) and stat |
+| `insights`, `see-insights` | The insights module's list in Needs attention (order 30) and button |
 | `menus`, `finder` | The menus and finder modules' buttons |
 
 Who sees an entry is still up to its `visible` closure. To show a panel only to some roles, register it with a closure that asks `AdminAccess`, as above.

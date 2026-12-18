@@ -10,8 +10,8 @@ use LynxCms\Core\Support\Value;
 
 /**
  * What is on the admin's home screen: stats in the row at the top, buttons for common actions
- * beside the welcome, and panels in a main and a side column, Lynx's own lists among them
- * (ADR-0123). Each entry has a key and shows to the users its closure accepts. Register them in a
+ * beside the welcome, what needs attention, and panels in a main and a side column, Lynx's own
+ * lists among them (ADR-0123, ADR-0170). Each entry has a key and shows to the users its closure accepts. Register them in a
  * service provider:
  * app(HomeScreen::class)->stat('reports', 'Reports', fn (): int => Report::count(), url: route('lynx.admin.reports')).
  *
@@ -26,6 +26,9 @@ final class HomeScreen
 
     public const string SIDE = 'side';
 
+    /** Items each list of what needs attention shows before linking to the rest. */
+    private const int ATTENTION_SHOWN = 3;
+
     private const array COLUMNS = [self::MAIN, self::SIDE];
 
     /** @var list<array{key: string, view: string, column: string, visible: (Closure(): bool)|null, order: int}> */
@@ -36,6 +39,9 @@ final class HomeScreen
 
     /** @var list<array{key: string, label: string, url: (Closure(): string)|string, icon: string|null, visible: (Closure(): bool)|null, order: int}> */
     private array $actions = [];
+
+    /** @var list<array{key: string, list: Closure(): ?AttentionList, visible: (Closure(): bool)|null, order: int}> */
+    private array $attention = [];
 
     /** @var array<string, true> keys of entries left out */
     private array $removed = [];
@@ -82,7 +88,20 @@ final class HomeScreen
         $this->actions[] = ['key' => $key, 'label' => $label, 'url' => $url, 'icon' => $icon, 'visible' => $visible, 'order' => $order];
     }
 
-    /** Leaves out the stats, actions and panels with this key; a key nothing has changes nothing. */
+    /**
+     * Things of one kind that wait for someone, such as orders to ship, in "Needs attention". A
+     * null or empty list is left out.
+     *
+     * @param  Closure(): ?AttentionList  $list
+     * @param  (Closure(): bool)|null  $visible  who sees it; everyone when null
+     * @param  int  $order  lower comes first; Lynx's late schedules use 10 and its drafts 40
+     */
+    public function attention(string $key, Closure $list, ?Closure $visible = null, int $order = 50): void
+    {
+        $this->attention[] = ['key' => $key, 'list' => $list, 'visible' => $visible, 'order' => $order];
+    }
+
+    /** Leaves out the stats, actions, attention lists and panels with this key; a key nothing has changes nothing. */
     public function remove(string $key): void
     {
         $this->removed[$key] = true;
@@ -130,6 +149,24 @@ final class HomeScreen
     public function actions(): array
     {
         return array_map(fn (array $action): array => ['key' => $action['key'], 'label' => Value::string(__($action['label'])), 'url' => Value::string($this->url($action['url'])), 'icon' => $action['icon']], $this->shown($this->actions));
+    }
+
+    /** @return list<array{key: string, items: list<AttentionItem>, url: string|null, more: string|null}> what needs attention, each list cut to the first few; a link to the rest only when there are more */
+    public function attentionLists(): array
+    {
+        $lists = [];
+
+        foreach ($this->shown($this->attention) as $entry) {
+            $list = ($entry['list'])();
+
+            if ($list instanceof AttentionList && $list->items !== []) {
+                $items = array_slice($list->items, 0, self::ATTENTION_SHOWN);
+                $hasMore = $list->total > count($items);
+                $lists[] = ['key' => $entry['key'], 'items' => $items, 'url' => $hasMore ? $list->url : null, 'more' => $hasMore ? $list->more : null];
+            }
+        }
+
+        return $lists;
     }
 
     /** @return list<array{key: string, view: string, column: string, visible: (Closure(): bool)|null, order: int}> */

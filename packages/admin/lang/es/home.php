@@ -11,7 +11,6 @@ return [
         'label' => 'De un vistazo',
         'pages' => 'Páginas',
         'unpublished' => 'Sin publicar',
-        'languages' => 'Idiomas',
     ],
     'actions' => [
         'label' => 'Tareas habituales',
@@ -19,20 +18,27 @@ return [
         'site_texts' => 'Editar los textos del sitio',
     ],
     'see_all' => 'Ver las :count',
-    'drafts' => [
-        'title' => 'Borradores',
-        'empty' => 'Ninguna página tiene un borrador.',
-        'empty_help' => 'Un borrador mantiene los cambios fuera del sitio hasta que alguien los publica.',
+    'attention' => [
+        'title' => 'Requiere atención',
+        'clear' => 'Nada requiere atención.',
+        'failed' => 'Falló',
+        'draft' => 'Borrador, aún sin publicar',
+        'late' => [
+            'publish' => 'Ya debería haberse publicado',
+            'unpublish' => 'Ya debería haberse despublicado',
+            'publish_draft' => 'El borrador ya debería haberse publicado',
+        ],
+        'more' => [
+            'overdue' => '{1} Ver el cambio con retraso|[2,*] Ver los :count cambios con retraso',
+            'drafts' => '{1} Ver el borrador|[2,*] Ver los :count borradores',
+        ],
     ],
     'upcoming' => [
         'title' => 'Próximamente',
-        'empty' => 'No hay nada programado.',
-        'empty_help' => 'Programa la publicación desde la pestaña Ajustes de una página.',
         'publish' => 'Se publica',
         'unpublish' => 'Se despublica',
         'publish_draft' => 'Se publica el borrador',
         'in' => 'en :language',
-        'failed' => 'Falló',
     ],
     'recent' => [
         'title' => 'Cambios recientes',

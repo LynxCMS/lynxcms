@@ -130,17 +130,18 @@ it('offers the earlier reports to choose from', function (): void {
     Livewire::test(InsightsScreen::class)->assertSeeHtml('<option value="'.$first->id.'"');
 });
 
-it('shows the open insights on the home screen', function (): void {
-    lynx()->run(GenerateInsights::class);
+it('says on the home screen that open insights need attention', function (): void {
+    $this->get('/lynx')->assertOk()->assertDontSee('data-home-attention="insights"', false);
 
-    $this->get('/lynx')->assertOk()->assertSee('data-home-stat="insights"', false);
+    lynx()->run(GenerateInsights::class);
+    $this->get('/lynx')->assertOk()->assertSee('data-home-attention="insights"', false);
 });
 
 it('links to the insights from the home screen\'s buttons, for people who may see them', function (): void {
     $this->get('/lynx')->assertOk()->assertSee('data-home-action="see-insights"', false);
 
     app(HomeScreen::class)->remove('insights');
-    $this->get('/lynx')->assertOk()->assertDontSee('data-home-stat="insights"', false)->assertSee('data-home-action="see-insights"', false);
+    $this->get('/lynx')->assertOk()->assertSee('data-home-action="see-insights"', false);
 
     actAsInsightUser([]);
     $this->get('/lynx')->assertOk()->assertDontSee('data-home-action="see-insights"', false);

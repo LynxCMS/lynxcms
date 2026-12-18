@@ -68,7 +68,7 @@ It runs once per report, writes in the site's default language, and never sugges
 
 ## Reviewing insights
 
-**Insights** in the sidebar lists the latest report, heaviest insight first, and shows how many are open. The home screen shows the same number. A search covers each insight's title, reason and pages, and filters pick its state, its source and an earlier report. The filters stay in the address, so a filtered list can be bookmarked or sent to a colleague.
+**Insights** in the sidebar lists the latest report, heaviest insight first, and shows how many are open. The home screen lists them under **Needs attention**, and its **See insights** button opens them. A search covers each insight's title, reason and pages, and filters pick its state, its source and an earlier report. The filters stay in the address, so a filtered list can be bookmarked or sent to a colleague.
 
 An editor decides on each insight:
 
