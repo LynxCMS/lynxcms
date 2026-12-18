@@ -34,7 +34,7 @@ final class HomeScreen
     /** @var list<array{key: string, view: string, column: string, visible: (Closure(): bool)|null, order: int}> */
     private array $panels = [];
 
-    /** @var list<array{key: string, label: string, value: Closure(): (int|string|null), url: (Closure(): ?string)|string|null, icon: string|null, visible: (Closure(): bool)|null, order: int}> */
+    /** @var list<array{key: string, label: string, value: Closure(): (int|string|null), url: (Closure(): ?string)|string|null, icon: string|null, visible: (Closure(): bool)|null, order: int, detail: (Closure(): ?string)|null}> */
     private array $stats = [];
 
     /** @var list<array{key: string, label: string, url: (Closure(): string)|string, icon: string|null, visible: (Closure(): bool)|null, order: int}> */
@@ -70,10 +70,11 @@ final class HomeScreen
      * @param  (Closure(): ?string)|string|null  $url  where the stat links, if anywhere
      * @param  string|null  $icon  a Lucide icon name
      * @param  (Closure(): bool)|null  $visible  who sees it; everyone when null
+     * @param  (Closure(): ?string)|null  $detail  a short line under the number, such as a change from the week before
      */
-    public function stat(string $key, string $label, Closure $value, Closure|string|null $url = null, ?string $icon = null, ?Closure $visible = null, int $order = 50): void
+    public function stat(string $key, string $label, Closure $value, Closure|string|null $url = null, ?string $icon = null, ?Closure $visible = null, int $order = 50, ?Closure $detail = null): void
     {
-        $this->stats[] = ['key' => $key, 'label' => $label, 'value' => $value, 'url' => $url, 'icon' => $icon, 'visible' => $visible, 'order' => $order];
+        $this->stats[] = ['key' => $key, 'label' => $label, 'value' => $value, 'url' => $url, 'icon' => $icon, 'visible' => $visible, 'order' => $order, 'detail' => $detail];
     }
 
     /**
@@ -129,7 +130,7 @@ final class HomeScreen
         return array_column($this->panelsIn($column), 'key');
     }
 
-    /** @return list<array{key: string, label: string, value: int|string, url: string|null, icon: string|null}> */
+    /** @return list<array{key: string, label: string, value: int|string, url: string|null, icon: string|null, detail: string|null}> */
     public function stats(): array
     {
         $stats = [];
@@ -138,7 +139,7 @@ final class HomeScreen
             $value = ($stat['value'])();
 
             if ($value !== null) {
-                $stats[] = ['key' => $stat['key'], 'label' => Value::string(__($stat['label'])), 'value' => $value, 'url' => $this->url($stat['url']), 'icon' => $stat['icon']];
+                $stats[] = ['key' => $stat['key'], 'label' => Value::string(__($stat['label'])), 'value' => $value, 'url' => $this->url($stat['url']), 'icon' => $stat['icon'], 'detail' => $stat['detail'] === null ? null : ($stat['detail'])()];
             }
         }
 
