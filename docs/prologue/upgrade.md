@@ -21,13 +21,14 @@ After `composer update`, Composer lists any Lynx package with database changes w
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
-## From 0.1.68 to the next release
+## From 0.1.68 to 0.1.69
 
-Publishing a draft no longer replaces values the draft did not change (ADR-0171). No database changes.
+No database changes, so `lynx:migrate` has nothing to run. Publishing a draft no longer replaces values the draft did not change (ADR-0171).
 
 - Code that publishes drafts should expect a `ValidationException` under the key `conflict` when the live page changed a value the draft also changed. Pass `overwrite: true` to `publishDraft()`, or `"overwrite": true` to `pages.publish_draft`, to publish the draft's values over them.
 - A scheduled draft publish that meets such a conflict fails, and the home screen lists it under **Needs attention**.
 - An app that publishes or overrides the page editor's view `livewire/page-editor` should compare it with the new one.
+- Code that builds `SaveDraft` or `PublishDraft` with `new` must pass their new services, or run them with `lynx()->run()`.
 - Nothing else needs a change.
 
 ## From 0.1.67 to 0.1.68

@@ -8,7 +8,9 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
-## Unreleased
+## 0.1.69
+
+Released December 18, 2026. Publishing a draft keeps changes made to the live page meanwhile, and the page editor keeps unsaved edits through a conflict (ADR-0171). No database changes. Code that publishes drafts or builds `SaveDraft` and `PublishDraft` with `new` reads the [upgrade guide](/prologue/upgrade#from-0-1-68-to-0-1-69).
 
 ### Changed
 
