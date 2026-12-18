@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'reload' => 'Recargar y descartar mis cambios',
+    'reload_keep' => 'Recargar y mantener mis cambios',
     'locked_title' => 'Esta página está bloqueada.',
     'locked_description' => 'No se puede editar, mover ni eliminar hasta que se desbloquee.',
     'unlock' => 'Desbloquear',
@@ -74,6 +75,12 @@ return [
     'draft_saved' => 'Borrador guardado. La página publicada no ha cambiado.',
     'draft_published' => 'Borrador publicado.',
     'draft_discarded' => 'Borrador descartado.',
+    'live_values_kept' => 'El borrador tiene ahora los valores publicados en esos campos.',
+    'changed_by_others' => 'Tus cambios reemplazan los que otra persona guardó en: :fields. Revisar los cambios muestra los valores guardados junto a los tuyos.',
+    'draft_conflicts_title' => 'La página publicada cambió después de empezar este borrador.',
+    'draft_conflicts_description' => 'Publicar el borrador reemplazaría estos cambios:',
+    'keep_live_values' => 'Mantener valores publicados',
+    'publish_draft_anyway' => 'Publicar borrador de todos modos',
     'panel' => [
         'about' => 'Sobre esta página',
         'publishing' => 'Publicación',

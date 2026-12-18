@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'reload' => 'Recarregar e descartar as minhas edições',
+    'reload_keep' => 'Recarregar e manter as minhas edições',
     'locked_title' => 'Esta página está bloqueada.',
     'locked_description' => 'Não pode ser editada, movida nem eliminada até ser desbloqueada.',
     'unlock' => 'Desbloquear',
@@ -74,6 +75,12 @@ return [
     'draft_saved' => 'Rascunho guardado. A página publicada não mudou.',
     'draft_published' => 'Rascunho publicado.',
     'draft_discarded' => 'Rascunho descartado.',
+    'live_values_kept' => 'O rascunho tem agora os valores publicados nesses campos.',
+    'changed_by_others' => 'As suas edições substituem alterações que outra pessoa guardou em: :fields. Rever alterações mostra os valores guardados ao lado dos seus.',
+    'draft_conflicts_title' => 'A página publicada mudou depois de o rascunho começar.',
+    'draft_conflicts_description' => 'Publicar o rascunho substituiria estas alterações:',
+    'keep_live_values' => 'Manter valores publicados',
+    'publish_draft_anyway' => 'Publicar rascunho mesmo assim',
     'panel' => [
         'about' => 'Sobre esta página',
         'publishing' => 'Publicação',

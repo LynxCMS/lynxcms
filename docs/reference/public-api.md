@@ -60,7 +60,7 @@ In `LynxCms\Core`.
 | `Actions\Pages\EmptyTrash` | class | Deletes trashed branches for good: all of them, or one. |
 | `Actions\Pages\LockEdit` | class | Takes or renews the edit lock on a page, so nobody else saves it while it is open in an editor. |
 | `Actions\Pages\MovePage` | class | Moves a page (and its subtree) under another parent. |
-| `Actions\Pages\PublishDraft` | class | Makes a page's draft live: its values and its own template strings are saved onto the page through pages.save, so validation, hooks, activity and a revision apply, and the draft is deleted. |
+| `Actions\Pages\PublishDraft` | class | Makes a page's draft live: what the draft changed in its values and its own template strings is saved onto the page through pages.save, so validation, hooks, activity and a revision apply, and the draft is deleted. |
 | `Actions\Pages\PurgeOrphanedValues` | class | The only action that deletes field values left behind by template changes. |
 | `Actions\Pages\RebuildPageReferences` | class | Compares the page references index with every page's stored values and fixes the rows that differ. |
 | `Actions\Pages\RestorePage` | class | Takes a branch out of the trash: back where it was, with its names and URLs, or under a parent given when that place is gone or in the trash itself. |

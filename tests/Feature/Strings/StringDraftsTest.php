@@ -9,6 +9,7 @@ use LynxCms\Core\Actions\Pages\DiscardDraft;
 use LynxCms\Core\Actions\Pages\PublishDraft;
 use LynxCms\Core\Actions\Pages\RestoreRevision;
 use LynxCms\Core\Actions\Pages\SavePage;
+use LynxCms\Core\Actions\Runner\ActionResult;
 use LynxCms\Core\Actions\Strings\SaveStrings;
 use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Pages\Revisions;
@@ -67,6 +68,22 @@ it('publishes a string removed in the draft as removed', function (): void {
     lynx()->run(PublishDraft::class, ['page' => test()->landingId]);
 
     expect(landingIn())->toContain('<h1>Produções audiovisuais</h1>');
+});
+
+it('keeps a string edited on the live page while the draft changed another (ADR-0171)', function (): void {
+    editStrings(['cta.label' => 'Fale connosco'], draft: true);
+    editStrings(['hero.title' => 'Ao vivo']);
+
+    lynx()->run(PublishDraft::class, ['page' => test()->landingId]);
+
+    expect(landingIn())->toContain('<h1>Ao vivo</h1>')->toContain('Fale connosco');
+});
+
+it('refuses to publish a string both the draft and the live page changed (ADR-0171)', function (): void {
+    editStrings(['hero.title' => 'Rascunho'], draft: true);
+    editStrings(['hero.title' => 'Ao vivo']);
+
+    expect(fn (): ActionResult => lynx()->run(PublishDraft::class, ['page' => test()->landingId]))->toThrow(ValidationException::class, 'hero.title (pt)');
 });
 
 it('drops the draft\'s strings with the draft', function (): void {

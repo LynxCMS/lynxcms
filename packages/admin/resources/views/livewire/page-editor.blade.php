@@ -21,12 +21,40 @@
     @endforeach
 
     @error('conflict')
-        {{-- Someone else saved after this form was loaded; the edits below are still in the form. --}}
+        {{-- Someone else saved after this form was loaded; the edits below are still in the form (ADR-0171). --}}
         <x-lynx-admin::ui.card role="alert" class="flex flex-wrap items-center justify-between gap-4 p-4">
             <p class="text-sm text-destructive">{{ $message }}</p>
-            <x-lynx-admin::ui.button variant="outline" type="button" wire:click="reload">{{ __('lynx-admin::editor.reload') }}</x-lynx-admin::ui.button>
+            <div class="flex flex-wrap gap-2">
+                <x-lynx-admin::ui.button type="button" wire:click="reloadKeepingEdits">{{ __('lynx-admin::editor.reload_keep') }}</x-lynx-admin::ui.button>
+                <x-lynx-admin::ui.button variant="outline" type="button" wire:click="reload">{{ __('lynx-admin::editor.reload') }}</x-lynx-admin::ui.button>
+            </div>
         </x-lynx-admin::ui.card>
     @enderror
+
+    @if ($changedByOthers !== [])
+        <x-lynx-admin::ui.alert tone="warning" role="status" data-changed-by-others>
+            <x-lucide-git-merge aria-hidden="true" />
+            <x-lynx-admin::ui.alert-description>
+                {{ __('lynx-admin::editor.changed_by_others', ['fields' => collect($changedByOthers)->map(fn ($name) => lynx()->templates->fields((string) $page->template()->name)->get($name)?->label() ?? $name)->implode(', ')]) }}
+            </x-lynx-admin::ui.alert-description>
+        </x-lynx-admin::ui.alert>
+    @endif
+
+    @if ($draftConflicts !== [])
+        {{-- Publishing the draft would replace values the live page changed since the draft started (ADR-0171). --}}
+        <x-lynx-admin::ui.card role="alert" class="space-y-3 p-4" data-draft-conflicts>
+            <p class="text-sm"><strong>{{ __('lynx-admin::editor.draft_conflicts_title') }}</strong> {{ __('lynx-admin::editor.draft_conflicts_description') }}</p>
+            <ul class="list-disc ps-5 text-sm">
+                @foreach ($this->draftConflictLabels() as $label)
+                    <li>{{ $label }}</li>
+                @endforeach
+            </ul>
+            <div class="flex flex-wrap gap-2">
+                <x-lynx-admin::ui.button type="button" wire:click="keepLiveValues">{{ __('lynx-admin::editor.keep_live_values') }}</x-lynx-admin::ui.button>
+                <x-lynx-admin::ui.button variant="outline" type="button" wire:click="publishDraftAnyway">{{ __('lynx-admin::editor.publish_draft_anyway') }}</x-lynx-admin::ui.button>
+            </div>
+        </x-lynx-admin::ui.card>
+    @endif
 
     @if ($page->hasStatus(\LynxCms\Core\Pages\PageStatus::LOCKED))
         <x-lynx-admin::ui.card role="status" class="flex flex-wrap items-center justify-between gap-4 p-4">
