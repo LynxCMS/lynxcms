@@ -21,6 +21,10 @@ After `composer update`, Composer lists any Lynx package with database changes w
 
 To go back to the previous version on a live site, restore that database backup. Don't roll Lynx's migrations back with `migrate:rollback` there: dropping its tables drops the content in them, and the tables each field keeps (`lynx_f_*`) belong to no migration, so a rollback can't bring the site back to how it was. Rolling back works in development, where `migrate:refresh` may take Lynx's migrations with the app's.
 
+## From 0.1.69 to 0.1.70
+
+No database changes, so `lynx:migrate` has nothing to run. An app that publishes or overrides the view `components/home/stats` should compare it with the new one, which shows a stat's `detail`. Nothing else needs a change.
+
 ## From 0.1.68 to 0.1.69
 
 No database changes, so `lynx:migrate` has nothing to run. Publishing a draft no longer replaces values the draft did not change (ADR-0171).

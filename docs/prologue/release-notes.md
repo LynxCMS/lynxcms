@@ -8,7 +8,9 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
-## Unreleased
+## 0.1.70
+
+Released December 18, 2026. A home screen stat can show a detail line under its number. No database changes, and nothing to change when upgrading.
 
 - `HomeScreen::stat()` takes `detail`, a short line under the number, such as a change from the week before. Before, a stat that put a change after its number could wrap at phone width.
 
