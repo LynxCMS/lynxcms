@@ -22,10 +22,12 @@ use LynxCms\Admin\Editor\FieldViews;
 use LynxCms\Admin\EditorTabs;
 use LynxCms\Admin\Livewire\Concerns\EditsDraft;
 use LynxCms\Admin\Livewire\Concerns\HoldsEditLock;
+use LynxCms\Admin\Livewire\Concerns\KeepsEditsThroughConflicts;
 use LynxCms\Admin\Livewire\Concerns\ManagesItems;
 use LynxCms\Admin\Livewire\Concerns\Notifies;
 use LynxCms\Admin\Livewire\Concerns\OpensLazyFields;
 use LynxCms\Admin\Livewire\Concerns\PublishesPage;
+use LynxCms\Admin\Livewire\Concerns\ResolvesDraftConflicts;
 use LynxCms\Admin\Livewire\Concerns\ReviewsChanges;
 use LynxCms\Admin\Tree\DefaultPresenter;
 use LynxCms\Core\Actions\Pages\SavePage;
@@ -50,10 +52,12 @@ final class PageEditor extends Component
 {
     use EditsDraft;
     use HoldsEditLock;
+    use KeepsEditsThroughConflicts;
     use ManagesItems;
     use Notifies;
     use OpensLazyFields;
     use PublishesPage;
+    use ResolvesDraftConflicts;
     use ReviewsChanges;
 
     #[Locked]
@@ -169,14 +173,6 @@ final class PageEditor extends Component
         $fieldsChanged ? $this->load() : $this->revision = $revision ?? $this->page()->revision;
     }
 
-    /** After a conflict: load the latest version, dropping the edits that could not be saved. */
-    public function reload(): void
-    {
-        $this->resetErrorBag();
-        $this->status = null;
-        $this->load();
-    }
-
     public function unlock(): void
     {
         $this->error = null;
@@ -281,6 +277,8 @@ final class PageEditor extends Component
         $page = $this->page();
         $draft = lynx()->pages->draft($this->pageId);
         $this->hasDraft = $draft !== null;
+        $this->draftRevision = $draft->revision ?? 0;
+        [$this->changedByOthers, $this->draftConflicts] = [[], []];
         $this->values = $this->original = $form->initial($form->editableFields($page->template()->name), $draft ?? $page);
         $this->revision = $page->revision;
     }

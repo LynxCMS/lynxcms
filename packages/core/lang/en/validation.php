@@ -9,7 +9,7 @@ return [
         'ambiguous' => 'Several pages are named [:name]; give the page\'s path or id.',
         'being_edited' => 'Page [:page] is being edited by :holder until :time.',
         'being_edited_retry' => 'Page [:page] is being edited by :holder until :time. Try again when they are done.',
-        'conflict' => 'Page [:page] was saved by :holder at :time after you loaded it. Reload it to see those changes; your edits were not saved.',
+        'conflict' => 'Page [:page] was saved by :holder at :time after you loaded it. Your edits were not saved.',
         'locked' => 'Page [:page] is locked. Unlock it first (pages.status with remove ["locked"]).',
         'switch_template' => 'Use pages.switch_template to change a page\'s template.',
         'template_required' => 'A template is required for new pages.',
@@ -119,6 +119,9 @@ return [
         'unreadable' => 'The draft of page [:page] could not be read.',
         'duplicated' => 'Duplicate the live page, not its draft.',
         'on_template' => 'Page [:page] has a draft on its current template. Publish or discard the draft first.',
+        'conflict' => 'The draft of page [:page] was saved by :holder at :time after you loaded it, so your edits were not saved.',
+        'gone' => 'The draft of page [:page] was published or discarded after you loaded it, so your edits were not saved.',
+        'conflicts' => 'The live page [:page] changed after its draft started, and the draft changes the same values differently: :values. Choose which to keep, or publish with overwrite.',
     ],
     'family' => [
         'no_children' => 'Pages using [:parent] cannot have children.',

@@ -89,6 +89,20 @@ it('fails, saying why, when the page is locked at the time', function (): void {
         ->and((lynx()->pages->draft(draftedAlpha()) !== null))->toBeTrue();
 });
 
+it('fails, saying why, when the live page changed the same value differently (ADR-0171)', function (): void {
+    lynx()->pages->schedule(draftedAlpha(), publishDraftAt: now()->addHour());
+    $live = draftedAlpha();
+    $live->setLanguageValue('default', 'summary', 'Fixed on the live page');
+    $live->save();
+
+    $this->travel(2)->hours();
+    $result = lynx()->run(RunSchedules::class)->arrayValue();
+
+    expect($result)->toBe(['done' => 0, 'failed' => 1])
+        ->and(lynx()->pages->schedules(draftedAlpha())[0]['error'])->toContain('summary')
+        ->and((string) draftedAlpha()->summary)->toBe('Fixed on the live page');
+});
+
 it('needs pages.edit as well as pages.publish', function (): void {
     lynx()->run(SaveRole::class, ['name' => 'publisher', 'grants' => [['permission' => 'pages.publish']]]);
     lynx()->run(AssignRoles::class, ['user' => '5', 'roles' => ['publisher']]);

@@ -81,6 +81,8 @@ final readonly class Drafts
         }
 
         $this->strings->deleteAll($draftId);
+        // The draft's starting point (ADR-0171).
+        DB::table(Tables::REVISIONS)->where('page_id', $draftId)->delete();
 
         DB::table(Tables::PAGES)->where('id', $draftId)->whereNotNull('draft_of')->delete();
     }

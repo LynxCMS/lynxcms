@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'reload' => 'Reload and discard my edits',
+    'reload_keep' => 'Reload and keep my edits',
     'locked_title' => 'This page is locked.',
     'locked_description' => 'It cannot be edited, moved or deleted until it is unlocked.',
     'unlock' => 'Unlock',
@@ -74,6 +75,12 @@ return [
     'draft_saved' => 'Draft saved. The live page has not changed.',
     'draft_published' => 'Draft published.',
     'draft_discarded' => 'Draft discarded.',
+    'live_values_kept' => 'The draft now has the live values for those fields.',
+    'changed_by_others' => 'Someone else also changed: :fields. Your edits are in the form. Review changes shows the saved values beside yours.',
+    'draft_conflicts_title' => 'The live page changed after this draft started.',
+    'draft_conflicts_description' => 'Publishing the draft would replace these changes:',
+    'keep_live_values' => 'Keep live values',
+    'publish_draft_anyway' => 'Publish draft anyway',
     'panel' => [
         'about' => 'About this page',
         'publishing' => 'Publishing',

@@ -10,22 +10,24 @@ use Illuminate\Validation\ValidationException;
 use LynxCms\Core\Actions\Action;
 use LynxCms\Core\Actions\Runner\ActionContext;
 use LynxCms\Core\Actions\Runner\Input;
+use LynxCms\Core\Languages\LanguageRegistry;
 use LynxCms\Core\Pages\Concerns\ResolvesPages;
+use LynxCms\Core\Pages\DraftMerger;
+use LynxCms\Core\Pages\DraftPlan;
 use LynxCms\Core\Pages\Drafts;
 use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Pages\PageGuard;
 use LynxCms\Core\Pages\PageLoader;
-use LynxCms\Core\Pages\Revisions;
-use LynxCms\Core\Strings\PageStringEdits;
 use LynxCms\Core\Support\Tables;
 use LynxCms\Core\Support\Value;
-use LynxCms\Core\Templates\TemplateField;
 use LynxCms\Core\Templates\TemplateRegistry;
 
 /**
- * Makes a page's draft live (ADR-0039): its values and its own template strings (ADR-0048) are
- * saved onto the page through pages.save, so validation, hooks, activity and a revision apply,
- * and the draft is deleted. The values keep the origins the draft recorded (ADR-0016, ADR-0099).
+ * Makes a page's draft live (ADR-0039): what the draft changed in its values and its own template
+ * strings (ADR-0048) is saved onto the page through pages.save, so validation, hooks, activity
+ * and a revision apply, and the draft is deleted. What the live page changed meanwhile stays; a
+ * value both changed differently refuses the publish unless "overwrite" is set (ADR-0171). The
+ * values taken keep the origins the draft recorded (ADR-0016, ADR-0099).
  *
  * @api
  */
@@ -37,8 +39,8 @@ final class PublishDraft extends Action
         private readonly Drafts $drafts,
         private readonly PageGuard $guard,
         private readonly PageLoader $loader,
-        private readonly Revisions $revisions,
-        private readonly PageStringEdits $strings,
+        private readonly DraftMerger $merger,
+        private readonly LanguageRegistry $languages,
         private readonly TemplateRegistry $templates,
     ) {}
 
@@ -54,17 +56,20 @@ final class PublishDraft extends Action
 
     public static function description(): string
     {
-        return 'Make the page\'s draft live: its values replace the page\'s, and the draft is deleted.';
+        return 'Make the page\'s draft live: the values and texts it changed replace the page\'s, changes made to the live page since the draft started stay, and the draft is deleted. A value both changed differently refuses the publish, naming it, unless overwrite is true.';
     }
 
     public static function rules(): array
     {
-        return ['page' => ['required']];
+        return ['page' => ['required'], 'overwrite' => ['sometimes', 'boolean']];
     }
 
     public static function schema(JsonSchema $schema): array
     {
-        return ['page' => $schema->string()->description('Id, default-language path or page name of the live page.')->required()];
+        return [
+            'page' => $schema->string()->description('Id, default-language path or page name of the live page.')->required(),
+            'overwrite' => $schema->boolean()->description('Publish the draft\'s value where the live page changed the same value differently since the draft started. Without it such a conflict refuses the publish.'),
+        ];
     }
 
     public function handle(Input $input, ActionContext $context): Page
@@ -75,12 +80,10 @@ final class PublishDraft extends Action
         $context->authorize('pages.edit', $page);
 
         $draft = $this->loader->find($draftId) ?? throw ValidationException::withMessages(['page' => Value::string(__('lynx::validation.draft.unreadable', ['page' => $page->name()]))]);
-        $saved = $context->run(SavePage::class, [
-            'id' => $page->id,
-            'values' => $this->revisions->saveInput($page, $draft->valuesByLanguage()),
-            'strings' => $this->strings->replacement((int) $page->id, $this->strings->snapshot($draftId)),
-        ]);
-        $this->keepOrigins($page, $draftId);
+        $plan = $this->merger->plan($page, $draft, $input->bool('overwrite'));
+        $this->assertNoConflicts($page, $plan);
+        $saved = $context->run(SavePage::class, ['id' => $page->id, 'values' => $plan->values, 'strings' => $plan->strings]);
+        $this->keepOrigins($page, $draftId, $plan);
         $this->drafts->delete($draftId);
         // A draft published or discarded by hand no longer has a time to go live (ADR-0092).
         DB::table(Tables::SCHEDULES)->where('page_id', $page->id)->where('action', SchedulePage::PUBLISH_DRAFT)->delete();
@@ -90,24 +93,39 @@ final class PublishDraft extends Action
         return $saved instanceof Page ? $saved : $page;
     }
 
-    /**
-     * The save above records every value it writes as human. The draft began with the live page's
-     * origins and recorded each later save's, so its rows are the true ones; locked fields keep the
-     * live page's, as their values were not published (ADR-0149).
-     */
-    private function keepOrigins(Page $page, int $draftId): void
+    /** A value both the draft and the live page changed differently needs someone to choose (ADR-0171). */
+    private function assertNoConflicts(Page $page, DraftPlan $plan): void
     {
-        $pageId = (int) $page->id;
-        $locked = $this->templates->fields($page->templateId)->filter(fn (TemplateField $field): bool => $field->isLocked())
-            ->map(fn (TemplateField $field): int => (int) $field->field->id)->values()->all();
-        $rows = DB::table(Tables::FIELD_VALUE_META)->where('page_id', $draftId)->whereNotIn('field_id', $locked)->get()
-            ->map(fn (object $row): array => ['page_id' => $pageId] + (array) $row)
-            ->all();
+        if (! $plan->hasConflicts()) {
+            return;
+        }
 
-        DB::table(Tables::FIELD_VALUE_META)->where('page_id', $pageId)->whereNotIn('field_id', $locked)->delete();
+        $names = array_map(fn (array $conflict): string => $conflict['key'].($conflict['language'] === '*' ? '' : " ({$conflict['language']})"), $plan->conflicts);
 
-        foreach (array_chunk($rows, 500) as $chunk) {
-            DB::table(Tables::FIELD_VALUE_META)->insert($chunk);
+        throw ValidationException::withMessages(['conflict' => Value::string(__('lynx::validation.draft.conflicts', ['page' => $page->name(), 'values' => implode(', ', $names)]))]);
+    }
+
+    /**
+     * The save above records the values it writes, those taken from the draft, as human. The draft
+     * began with the live page's origins and recorded each later save's, so its rows are the true
+     * ones (ADR-0099). Shared fields keep no origins.
+     */
+    private function keepOrigins(Page $page, int $draftId, DraftPlan $plan): void
+    {
+        $fields = $this->templates->fields($page->templateId);
+
+        foreach ($plan->taken as $taken) {
+            if ($taken['language'] === '*') {
+                continue;
+            }
+
+            $key = ['field_id' => (int) $fields->get($taken['field'])?->field->id, 'language_id' => $this->languages->get($taken['language'])->id];
+            $row = DB::table(Tables::FIELD_VALUE_META)->where(['page_id' => $draftId] + $key)->first();
+            DB::table(Tables::FIELD_VALUE_META)->where(['page_id' => $page->id] + $key)->delete();
+
+            if ($row !== null) {
+                DB::table(Tables::FIELD_VALUE_META)->insert(['page_id' => $page->id] + (array) $row);
+            }
         }
     }
 }

@@ -8,6 +8,18 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
+## Unreleased
+
+### Changed
+
+- **Drafts keep live changes** (ADR-0171). Publishing a draft writes only the values and texts the draft changed, so changes made to the live page since the draft started stay. When both changed a value differently, the publish stops and names it. The page editor then offers **Keep live values** and **Publish draft anyway**, and `publishDraft()` takes `overwrite: true`. A scheduled draft publish fails with the reason instead of overwriting. See [Live changes while a draft waits](/basics/publishing#live-changes-while-a-draft-waits).
+- `pages.save_draft` takes `expected_revision`, and the page editor sends it, so a draft save from another tab no longer overwrites a newer one.
+- After a refused save, the page editor's **Reload and keep my edits** loads the latest version with the unsaved edits on top and names the fields someone else changed too. Before, reloading dropped the edits.
+
+### Breaking changes
+
+- The constructors of `LynxCms\Core\Actions\Pages\SaveDraft` and `PublishDraft` take other services. Only code that constructs these actions with `new` is affected: run them with `lynx()->run()`, or get them from the container with `app()`.
+
 ## 0.1.68
 
 Released December 18, 2026. Adds **Settings > Sidebar** to arrange the admin's links (ADR-0169), and a calmer home screen with one **Needs attention** list (ADR-0170). No database changes. Apps that arrange or override the home screen read the [upgrade guide](/prologue/upgrade#from-0-1-67-to-0-1-68).

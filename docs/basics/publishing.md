@@ -54,6 +54,27 @@ lynx()->pages->publishDraft('/about');
 lynx()->pages->discardDraft('/about');
 ```
 
+### Live changes while a draft waits
+
+The live page can change while its draft waits: someone fixes a typo, or an import updates a price. Publishing the draft writes only the values and texts the draft changed, so those live changes stay.
+
+When the draft and the live page changed the same value in different ways, Lynx can't tell which one is right. Publishing then stops, changes nothing, and names each value with its language. The page editor lists them with two choices:
+
+- **Keep live values** copies the live page's values into the draft. Publish the draft again to make the rest of it live.
+- **Publish draft anyway** replaces them with the draft's values. The page's history keeps the live values in a revision.
+
+In code, `publishDraft()` throws a `ValidationException` under the key `conflict`, and `overwrite: true` publishes the draft's values over the live ones:
+
+```php
+lynx()->pages->publishDraft('/about', overwrite: true);
+```
+
+A draft started before Lynx 0.1.69 compares against the newest revision of the live page from before the draft began. When there is none, publishing replaces every value, as earlier versions did.
+
+Two people can also save the same draft, for example in two browser tabs. The page editor sends the draft's revision with each save, and a save over a newer one is refused. Through the API or MCP tools, pass `expected_revision` to `pages.save_draft`: the revision of the draft you loaded, or 0 when the page had no draft.
+
+### Previews
+
 Signed-in editors preview a draft at the page's URL with `?preview=draft`. Previews then stay on for the rest of their session, so links and the language switcher keep showing drafts, until `?preview=live` turns them off. A bar at the bottom of the page says which version they are looking at, and previews are never cached or shown to search engines. Your templates need no changes for any of it.
 
 ## Revisions
@@ -61,6 +82,8 @@ Signed-in editors preview a draft at the page's URL with `?preview=draft`. Previ
 Every save that changes a page's values or texts keeps a **revision**, and the newest 50 per page are kept (`LYNX_REVISIONS_KEEP`). The page editor's **History** lists them, compares one with the current page, and restores it. Restoring is a new save, so it can be undone too.
 
 When two people edit the same page, the second save could overwrite the first. The admin prevents that with [edit locks](#edit-locks). When you save through the API or MCP tools, pass the revision you loaded as `expected_revision`: a save that someone else made in between makes yours fail instead of being overwritten.
+
+The same check guards the page editor, for example when one person has the page open in two tabs. A refused save keeps the edits in the form, and the editor offers **Reload and keep my edits**. The form then loads the latest version with your edits on top, names the fields someone else changed too, and **Review changes** shows their values beside yours before you save. **Reload and discard my edits** loads the latest version without them.
 
 ## Scheduled publishing
 
@@ -81,7 +104,7 @@ lynx()->pages->saveDraft('/', ['sections' => $mondaySections]);
 lynx()->pages->schedule('/', publishDraftAt: now()->next('Monday')->setTime(9, 0));
 ```
 
-The draft is published as it is at that time, with any changes made after scheduling it. Publishing or discarding the draft by hand cancels the time. Scheduling it needs permission to edit the page as well as to publish it. In the page's **Settings** tab, the field **Publish the draft at** appears while the page has a draft, and the editor's header says when the draft goes live.
+The draft is published as it is at that time, with any changes made after scheduling it. When the live page changed a value the draft also changed (see [Live changes while a draft waits](#live-changes-while-a-draft-waits)), the scheduled publish fails and says which values. The admin's home screen lists it under **Needs attention**. Publishing or discarding the draft by hand cancels the time. Scheduling it needs permission to edit the page as well as to publish it. In the page's **Settings** tab, the field **Publish the draft at** appears while the page has a draft, and the editor's header says when the draft goes live.
 
 The command `lynx:schedule:run` applies the times that are due. Laravel's scheduler runs it every minute, so the server needs the [scheduler's cron entry](/getting-started/installation#the-scheduler). Each page it changes gets an entry in that page's activity, saying what happened and in which language.
 

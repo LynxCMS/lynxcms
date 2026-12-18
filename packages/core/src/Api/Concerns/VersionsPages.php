@@ -122,9 +122,13 @@ trait VersionsPages
         return $this->runner->run(SaveDraft::class, ['page' => $this->ref($page), 'values' => $values], $dryRun)->valueOrDryRun(Page::class);
     }
 
-    public function publishDraft(Page|int|string $page, bool $dryRun = false): Page|ActionResult
+    /**
+     * Make the page's draft live. Changes made to the live page since the draft started stay; a value
+     * both changed differently refuses the publish unless $overwrite is true (ADR-0171).
+     */
+    public function publishDraft(Page|int|string $page, bool $dryRun = false, bool $overwrite = false): Page|ActionResult
     {
-        return $this->runner->run(PublishDraft::class, ['page' => $this->ref($page)], $dryRun)->valueOrDryRun(Page::class);
+        return $this->runner->run(PublishDraft::class, ['page' => $this->ref($page), 'overwrite' => $overwrite], $dryRun)->valueOrDryRun(Page::class);
     }
 
     public function discardDraft(Page|int|string $page, bool $dryRun = false): ?ActionResult

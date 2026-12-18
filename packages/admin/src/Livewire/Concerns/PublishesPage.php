@@ -78,8 +78,9 @@ trait PublishesPage
     {
         $hadDraft = $this->hasDraft;
 
-        if ($hadDraft) {
-            $this->publishDraft($form);
+        // A draft that meets live changes waits for the editor's choice (ADR-0171).
+        if ($hadDraft && ! $this->publishDraft($form)) {
+            return;
         }
 
         if ($this->page()->hasStatus(PageStatus::UNPUBLISHED)) {
