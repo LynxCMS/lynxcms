@@ -12,9 +12,9 @@ Every `lynxcms/*` package shares one version number, and only classes marked `@a
 
 ### Changed
 
-- **Drafts keep live changes** (ADR-0171). Publishing a draft writes only the values and texts the draft changed, so changes made to the live page since the draft started stay. When both changed a value differently, the publish stops and names it. The page editor then offers **Keep live values** and **Publish draft anyway**, and `publishDraft()` takes `overwrite: true`. A scheduled draft publish fails with the reason instead of overwriting. See [Live changes while a draft waits](/basics/publishing#live-changes-while-a-draft-waits).
+- **Drafts keep live changes** (ADR-0171). Publishing a draft writes only the values and texts the draft changed, so changes made to the live page since the draft started stay. Repeaters and matrices merge item by item, so edits to different sections of a page don't conflict. When both changed a value differently, the publish stops and names it. The page editor then offers **Keep live values** and **Publish draft anyway**, and `publishDraft()` takes `overwrite: true`. A scheduled draft publish fails with the reason instead of overwriting. See [Live changes while a draft waits](/basics/publishing#live-changes-while-a-draft-waits).
 - `pages.save_draft` takes `expected_revision`, and the page editor sends it, so a draft save from another tab no longer overwrites a newer one.
-- After a refused save, the page editor's **Reload and keep my edits** loads the latest version with the unsaved edits on top and names the fields someone else changed too. Before, reloading dropped the edits.
+- After a refused save, the page editor's **Reload and keep my edits** loads the latest version, merges the unsaved edits into it, and names the fields where they replaced someone else's change. Before, reloading dropped the edits.
 
 ### Breaking changes
 

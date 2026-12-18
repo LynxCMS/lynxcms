@@ -122,6 +122,7 @@ return [
         'conflict' => 'The draft of page [:page] was saved by :holder at :time after you loaded it, so your edits were not saved.',
         'gone' => 'The draft of page [:page] was published or discarded after you loaded it, so your edits were not saved.',
         'conflicts' => 'The live page [:page] changed after its draft started, and the draft changes the same values differently: :values. Choose which to keep, or publish with overwrite.',
+        'order' => 'order',
     ],
     'family' => [
         'no_children' => 'Pages using [:parent] cannot have children.',

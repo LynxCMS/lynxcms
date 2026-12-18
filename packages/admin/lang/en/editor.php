@@ -76,7 +76,7 @@ return [
     'draft_published' => 'Draft published.',
     'draft_discarded' => 'Draft discarded.',
     'live_values_kept' => 'The draft now has the live values for those fields.',
-    'changed_by_others' => 'Someone else also changed: :fields. Your edits are in the form. Review changes shows the saved values beside yours.',
+    'changed_by_others' => 'Your edits replace changes someone else saved to: :fields. Review changes shows the saved values beside yours.',
     'draft_conflicts_title' => 'The live page changed after this draft started.',
     'draft_conflicts_description' => 'Publishing the draft would replace these changes:',
     'keep_live_values' => 'Keep live values',

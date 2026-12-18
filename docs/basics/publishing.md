@@ -58,9 +58,11 @@ lynx()->pages->discardDraft('/about');
 
 The live page can change while its draft waits: someone fixes a typo, or an import updates a price. Publishing the draft writes only the values and texts the draft changed, so those live changes stay.
 
-When the draft and the live page changed the same value in different ways, Lynx can't tell which one is right. Publishing then stops, changes nothing, and names each value with its language. The page editor lists them with two choices:
+Each language of a field counts on its own. In a [repeater or matrix](/basics/field-types), each item counts on its own too, down to its fields, so one person can rework the hero section in the draft while another fixes a heading further down the live page. Items added on either side are kept, and the order of the side that moved items wins.
 
-- **Keep live values** copies the live page's values into the draft. Publish the draft again to make the rest of it live.
+When the draft and the live page changed the same value in different ways, Lynx can't tell which one is right. Publishing then stops, changes nothing, and names each value with its language, such as `sections › hero 1 › heading (en)`. Both moving the items of one field into different orders counts as well. The page editor lists them with two choices:
+
+- **Keep live values** copies the live page's side of each one into the draft and keeps the draft's other changes. Publish the draft again to make the rest of it live.
 - **Publish draft anyway** replaces them with the draft's values. The page's history keeps the live values in a revision.
 
 In code, `publishDraft()` throws a `ValidationException` under the key `conflict`, and `overwrite: true` publishes the draft's values over the live ones:
@@ -83,7 +85,7 @@ Every save that changes a page's values or texts keeps a **revision**, and the n
 
 When two people edit the same page, the second save could overwrite the first. The admin prevents that with [edit locks](#edit-locks). When you save through the API or MCP tools, pass the revision you loaded as `expected_revision`: a save that someone else made in between makes yours fail instead of being overwritten.
 
-The same check guards the page editor, for example when one person has the page open in two tabs. A refused save keeps the edits in the form, and the editor offers **Reload and keep my edits**. The form then loads the latest version with your edits on top, names the fields someone else changed too, and **Review changes** shows their values beside yours before you save. **Reload and discard my edits** loads the latest version without them.
+The same check guards the page editor, for example when one person has the page open in two tabs. A refused save keeps the edits in the form, and the editor offers **Reload and keep my edits**. The form then loads the latest version and merges your edits into it, item by item in repeaters and matrices. Where you and someone else changed the same value, yours is kept and the editor names the field. **Review changes** shows the saved values beside yours before you save. **Reload and discard my edits** loads the latest version without them.
 
 ## Scheduled publishing
 

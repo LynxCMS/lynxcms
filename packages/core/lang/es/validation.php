@@ -122,6 +122,7 @@ return [
         'conflict' => 'El borrador de la página [:page] lo guardó :holder a las :time después de abrirlo, así que tus cambios no se guardaron.',
         'gone' => 'El borrador de la página [:page] se publicó o descartó después de abrirlo, así que tus cambios no se guardaron.',
         'conflicts' => 'La página [:page] cambió después de empezar su borrador, y el borrador cambia los mismos valores de otra forma: :values. Elige cuáles mantener, o publica con overwrite.',
+        'order' => 'orden',
     ],
     'family' => [
         'no_children' => 'Las páginas con la plantilla [:parent] no pueden tener páginas debajo.',

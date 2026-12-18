@@ -269,7 +269,7 @@ final class SavePage extends Action
 
         if ($row !== null && Value::int($row->revision) !== $expected) {
             throw ValidationException::withMessages(['conflict' => Value::string(__('lynx::validation.page.conflict', [
-                'page' => $page->name(),
+                'page' => $page->name() !== '' ? $page->name() : '/',
                 'holder' => Value::string($row->modified_by, 'someone'),
                 'time' => Value::string($row->updated_at),
             ]))]);

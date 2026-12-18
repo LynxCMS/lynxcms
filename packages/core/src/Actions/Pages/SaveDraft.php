@@ -108,9 +108,11 @@ final class SaveDraft extends Action
             return;
         }
 
+        $name = $page->name() !== '' ? $page->name() : '/';
+
         throw ValidationException::withMessages(['conflict' => Value::string($row === null
-            ? __('lynx::validation.draft.gone', ['page' => $page->name()])
-            : __('lynx::validation.draft.conflict', ['page' => $page->name(), 'holder' => Value::string($row->modified_by, 'someone'), 'time' => Value::string($row->updated_at)]))]);
+            ? __('lynx::validation.draft.gone', ['page' => $name])
+            : __('lynx::validation.draft.conflict', ['page' => $name, 'holder' => Value::string($row->modified_by, 'someone'), 'time' => Value::string($row->updated_at)]))]);
     }
 
     /**

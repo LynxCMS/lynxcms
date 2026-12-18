@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace LynxCms\Admin\Livewire\Concerns;
 
 use Livewire\Attributes\Locked;
+use LynxCms\Core\Pages\ThreeWayMerge;
 
 /**
- * The page editor after a refused save (ADR-0171): reload the latest version and put the edits not
- * saved yet back on top, naming the fields someone else changed too, or reload without them.
+ * The page editor after a refused save (ADR-0171): reload the latest version and merge the edits not
+ * saved yet into it (ThreeWayMerge), so someone else's changes to other items of a repeater or
+ * matrix stay. Where both changed the same value, the editor's edit wins and its field is named.
+ * Or reload without the edits.
  *
  * @internal
  */
@@ -56,11 +59,11 @@ trait KeepsEditsThroughConflicts
     }
 
     /**
-     * Puts edits back into the freshly loaded form.
+     * Merges edits into the freshly loaded form.
      *
      * @param  array<string, array<string, mixed>>  $unsaved
      * @param  array<string, array<string, mixed>>  $before  the form's values as loaded before
-     * @return list<string> the fields whose loaded values changed under the edits
+     * @return list<string> the fields where an edit replaced someone else's change
      */
     protected function restoreEdits(array $unsaved, array $before): array
     {
@@ -68,11 +71,12 @@ trait KeepsEditsThroughConflicts
 
         foreach ($unsaved as $field => $byLanguage) {
             foreach ($byLanguage as $code => $value) {
-                if (($before[$field][$code] ?? null) !== ($this->original[$field][$code] ?? null)) {
+                $merge = ThreeWayMerge::merge($before[$field][$code] ?? null, $this->original[$field][$code] ?? null, $value, ThreeWayMerge::MINE);
+                $this->values[$field][$code] = $merge['value'];
+
+                if ($merge['conflicts'] !== []) {
                     $changed[$field] = $field;
                 }
-
-                $this->values[$field][$code] = $value;
             }
         }
 

@@ -122,6 +122,7 @@ return [
         'conflict' => 'O rascunho da página [:page] foi guardado por :holder às :time depois de o abrir, por isso as suas alterações não foram guardadas.',
         'gone' => 'O rascunho da página [:page] foi publicado ou descartado depois de o abrir, por isso as suas alterações não foram guardadas.',
         'conflicts' => 'A página [:page] mudou depois de o rascunho começar, e o rascunho muda os mesmos valores de outra forma: :values. Escolha quais manter, ou publique com overwrite.',
+        'order' => 'ordem',
     ],
     'family' => [
         'no_children' => 'As páginas com o modelo [:parent] não podem ter páginas abaixo delas.',

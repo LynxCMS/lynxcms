@@ -7,19 +7,20 @@ namespace LynxCms\Admin\Livewire\Concerns;
 use Livewire\Attributes\Locked;
 use LynxCms\Admin\Editor\EditorForm;
 use LynxCms\Core\Actions\Pages\SaveDraft;
+use LynxCms\Core\Pages\DraftConflictNames;
 use LynxCms\Core\Pages\DraftMerger;
 use LynxCms\Core\Pages\Page;
 
 /**
  * The page editor when publishing a draft meets values the live page changed differently since
- * the draft started (ADR-0171): it lists them, and either keeps the live values in the draft or
- * publishes the draft over them.
+ * the draft started (ADR-0171): it lists them, down to the item and subfield of a repeater or
+ * matrix, and either keeps the live values there in the draft or publishes the draft over them.
  *
  * @internal
  */
 trait ResolvesDraftConflicts
 {
-    /** @var list<array{kind: 'value'|'string', language: string, key: string}> */
+    /** @var list<array{kind: 'value'|'string', language: string, key: string, path: list<string>}> */
     #[Locked]
     public array $draftConflicts = [];
 
@@ -27,8 +28,13 @@ trait ResolvesDraftConflicts
     public function keepLiveValues(): void
     {
         $page = $this->page();
-        $live = app(DraftMerger::class)->liveValues($page, $this->draftConflicts);
-        lynx()->run(SaveDraft::class, ['page' => $this->pageId, ...array_filter($live), 'expected_revision' => $this->draftRevision]);
+        $draft = lynx()->pages->draft($page);
+
+        if ($draft instanceof Page) {
+            $live = app(DraftMerger::class)->keepLive($page, $draft);
+            lynx()->run(SaveDraft::class, ['page' => $this->pageId, ...array_filter($live), 'expected_revision' => $this->draftRevision]);
+        }
+
         $this->load();
         $this->notify(__('lynx-admin::editor.live_values_kept'));
     }
@@ -40,22 +46,21 @@ trait ResolvesDraftConflicts
     }
 
     /**
-     * The conflicts as people read them: the field's label or the text's key, and the language.
+     * The conflicts as people read them: the field's label or the text's key, the item and its
+     * subfield, and the language.
      *
      * @return list<string>
      */
     public function draftConflictLabels(): array
     {
-        $fields = lynx()->templates->fields((string) $this->page()->template()->name);
+        $page = $this->page();
+        $draft = lynx()->pages->draft($page);
+        $names = app(DraftConflictNames::class);
 
-        return array_map(function (array $conflict) use ($fields): string {
-            $name = $conflict['kind'] === 'value' ? ($fields->get($conflict['key'])?->label() ?? $conflict['key']) : $conflict['key'];
-
-            return $conflict['language'] === '*' ? $name : $name.' ('.lynx()->languages->get($conflict['language'])->displayName().')';
-        }, $this->draftConflicts);
+        return $draft instanceof Page ? array_map(fn (array $conflict): string => $names->describe($page, $draft, $conflict, isReadable: true), $this->draftConflicts) : [];
     }
 
-    /** @return list<array{kind: 'value'|'string', language: string, key: string}> */
+    /** @return list<array{kind: 'value'|'string', language: string, key: string, path: list<string>}> */
     private function conflictsOfDraft(Page $page): array
     {
         $draft = lynx()->pages->draft($page);

@@ -91,7 +91,7 @@ it('lists the values a draft publish would overwrite, and changes nothing', func
     saveElsewhere(['price' => 30]);
 
     conflictEditor()->call('publishDraft')
-        ->assertSet('draftConflicts', [['kind' => 'value', 'language' => '*', 'key' => 'price']])
+        ->assertSet('draftConflicts', [['kind' => 'value', 'language' => '*', 'key' => 'price', 'path' => []]])
         ->assertSeeHtml('data-draft-conflicts')
         ->assertSeeHtml('wire:click="keepLiveValues"')
         ->assertSeeHtml('wire:click="publishDraftAnyway"');
@@ -104,7 +104,7 @@ it('stops the publish button at a draft conflict', function (): void {
     lynx()->pages->saveDraft(conflictedPage(), ['price' => 20]);
     saveElsewhere(['price' => 30]);
 
-    conflictEditor()->call('publish')->assertSet('draftConflicts', [['kind' => 'value', 'language' => '*', 'key' => 'price']]);
+    conflictEditor()->call('publish')->assertSet('draftConflicts', [['kind' => 'value', 'language' => '*', 'key' => 'price', 'path' => []]]);
 
     expect(conflictedPage()->price)->toBe(30);
 });
@@ -133,4 +133,28 @@ it('publishes the draft over the live values when asked', function (): void {
 
     expect(conflictedPage()->price)->toBe(20)
         ->and(lynx()->pages->draft(conflictedPage()))->toBeNull();
+});
+
+it('keeps someone else\'s edit to another item when it keeps the editor\'s edits', function (): void {
+    lynx()->fields->add('quote', 'text', translatable: true);
+    lynx()->fields->add('blocks', 'matrix', settings: ['types' => [['slug' => 'quote', 'label' => 'Quote', 'fields' => [['name' => 'quote']]]]]);
+    lynx()->templates->update('course', ['add' => ['blocks']]);
+    saveElsewhere(['blocks' => [
+        ['type' => 'quote', 'values' => ['quote' => ['default' => 'First']]],
+        ['type' => 'quote', 'values' => ['quote' => ['default' => 'Second']]],
+    ]]);
+    $mine = conflictEditor();
+    $stored = conflictedPage()->valuesByLanguage()['*']['blocks'];
+    $stored[1]['values']['quote']['default'] = 'Second, theirs';
+    saveElsewhere(['blocks' => $stored]);
+
+    $mine->set('values.blocks.default.0.values.quote.default', 'First, mine')
+        ->call('save')->assertHasErrors('conflict')
+        ->call('reloadKeepingEdits')
+        ->assertSet('changedByOthers', [])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $quotes = array_map(fn (array $item): string => (string) $item['values']['quote']['default'], conflictedPage()->valuesByLanguage()['*']['blocks']);
+    expect($quotes)->toBe(['First, mine', 'Second, theirs']);
 });

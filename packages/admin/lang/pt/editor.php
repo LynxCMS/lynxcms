@@ -76,7 +76,7 @@ return [
     'draft_published' => 'Rascunho publicado.',
     'draft_discarded' => 'Rascunho descartado.',
     'live_values_kept' => 'O rascunho tem agora os valores publicados nesses campos.',
-    'changed_by_others' => 'Outra pessoa também alterou: :fields. As suas edições estão no formulário. Rever alterações mostra os valores guardados ao lado dos seus.',
+    'changed_by_others' => 'As suas edições substituem alterações que outra pessoa guardou em: :fields. Rever alterações mostra os valores guardados ao lado dos seus.',
     'draft_conflicts_title' => 'A página publicada mudou depois de o rascunho começar.',
     'draft_conflicts_description' => 'Publicar o rascunho substituiria estas alterações:',
     'keep_live_values' => 'Manter valores publicados',

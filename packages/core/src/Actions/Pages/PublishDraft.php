@@ -12,6 +12,7 @@ use LynxCms\Core\Actions\Runner\ActionContext;
 use LynxCms\Core\Actions\Runner\Input;
 use LynxCms\Core\Languages\LanguageRegistry;
 use LynxCms\Core\Pages\Concerns\ResolvesPages;
+use LynxCms\Core\Pages\DraftConflictNames;
 use LynxCms\Core\Pages\DraftMerger;
 use LynxCms\Core\Pages\DraftPlan;
 use LynxCms\Core\Pages\Drafts;
@@ -40,6 +41,7 @@ final class PublishDraft extends Action
         private readonly PageGuard $guard,
         private readonly PageLoader $loader,
         private readonly DraftMerger $merger,
+        private readonly DraftConflictNames $names,
         private readonly LanguageRegistry $languages,
         private readonly TemplateRegistry $templates,
     ) {}
@@ -81,7 +83,7 @@ final class PublishDraft extends Action
 
         $draft = $this->loader->find($draftId) ?? throw ValidationException::withMessages(['page' => Value::string(__('lynx::validation.draft.unreadable', ['page' => $page->name()]))]);
         $plan = $this->merger->plan($page, $draft, $input->bool('overwrite'));
-        $this->assertNoConflicts($page, $plan);
+        $this->assertNoConflicts($page, $draft, $plan);
         $saved = $context->run(SavePage::class, ['id' => $page->id, 'values' => $plan->values, 'strings' => $plan->strings]);
         $this->keepOrigins($page, $draftId, $plan);
         $this->drafts->delete($draftId);
@@ -94,15 +96,15 @@ final class PublishDraft extends Action
     }
 
     /** A value both the draft and the live page changed differently needs someone to choose (ADR-0171). */
-    private function assertNoConflicts(Page $page, DraftPlan $plan): void
+    private function assertNoConflicts(Page $page, Page $draft, DraftPlan $plan): void
     {
         if (! $plan->hasConflicts()) {
             return;
         }
 
-        $names = array_map(fn (array $conflict): string => $conflict['key'].($conflict['language'] === '*' ? '' : " ({$conflict['language']})"), $plan->conflicts);
+        $names = array_map(fn (array $conflict): string => $this->names->describe($page, $draft, $conflict), $plan->conflicts);
 
-        throw ValidationException::withMessages(['conflict' => Value::string(__('lynx::validation.draft.conflicts', ['page' => $page->name(), 'values' => implode(', ', $names)]))]);
+        throw ValidationException::withMessages(['conflict' => Value::string(__('lynx::validation.draft.conflicts', ['page' => $page->name() !== '' ? $page->name() : '/', 'values' => implode(', ', $names)]))]);
     }
 
     /**

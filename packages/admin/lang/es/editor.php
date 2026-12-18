@@ -76,7 +76,7 @@ return [
     'draft_published' => 'Borrador publicado.',
     'draft_discarded' => 'Borrador descartado.',
     'live_values_kept' => 'El borrador tiene ahora los valores publicados en esos campos.',
-    'changed_by_others' => 'Otra persona también cambió: :fields. Tus cambios están en el formulario. Revisar los cambios muestra los valores guardados junto a los tuyos.',
+    'changed_by_others' => 'Tus cambios reemplazan los que otra persona guardó en: :fields. Revisar los cambios muestra los valores guardados junto a los tuyos.',
     'draft_conflicts_title' => 'La página publicada cambió después de empezar este borrador.',
     'draft_conflicts_description' => 'Publicar el borrador reemplazaría estos cambios:',
     'keep_live_values' => 'Mantener valores publicados',

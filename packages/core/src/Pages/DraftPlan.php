@@ -16,7 +16,7 @@ final readonly class DraftPlan
     /**
      * @param  array<string, mixed>  $values  pages.save "values": only what is taken from the draft
      * @param  array<string, array<string, string|null>>  $strings  pages.save "strings"
-     * @param  list<array{kind: 'value'|'string', language: string, key: string}>  $conflicts  language "*" for shared fields
+     * @param  list<array{kind: 'value'|'string', language: string, key: string, path: list<string>}>  $conflicts  language "*" for shared fields; path below the value, such as an item's subfield (ThreeWayMerge)
      * @param  list<array{language: string, field: string}>  $taken  values taken from the draft
      */
     public function __construct(
