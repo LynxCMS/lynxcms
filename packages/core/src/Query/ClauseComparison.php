@@ -100,8 +100,8 @@ final readonly class ClauseComparison
     {
         try {
             return CarbonImmutable::parse($value)->format(DateType::STORAGE_FORMAT);
-        } catch (Throwable) {
-            throw new SelectorException(Value::string(__('lynx::selectors.date', ['value' => $value])));
+        } catch (Throwable $e) {
+            throw new SelectorException(Value::string(__('lynx::selectors.date', ['value' => $value])), previous: $e);
         }
     }
 }

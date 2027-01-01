@@ -234,7 +234,7 @@ class Page implements JsonSerializable
         return app(TemplateRegistry::class)->get($this->templateId);
     }
 
-    public function parent(): ?Page
+    public function parent(): ?self
     {
         return $this->parentId === null ? null : app(PageLoader::class)->find($this->parentId);
     }

@@ -14,7 +14,7 @@ return RectorConfig::configure()
     // Next to PHPStan's result cache in build/, so CI can keep both between runs.
     ->withCache(__DIR__.'/build/rector', FileCacheStorage::class)
     ->withPhpSets(php85: true)
-    ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true, earlyReturn: true)
+    ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true)
     ->withImportNames(importShortClasses: false, removeUnusedImports: true)
     ->withSkip([
         // `$x === null` reads better than `! $x instanceof SomeClass` for nullable objects.
