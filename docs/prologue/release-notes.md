@@ -8,7 +8,9 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
-## Unreleased
+## 0.1.71
+
+Released January 1, 2027. A security release: Lynx's packages require releases that fix published advisories, among them remote code execution in Livewire. No database changes. Run `composer update`, as the [upgrade guide](/prologue/upgrade#from-0-1-70-to-0-1-71) says.
 
 ### Security
 
