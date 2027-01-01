@@ -11,9 +11,10 @@
         "medium-zoom": "1.1.2",
         "vitepress": "1.6.4",
         "vitepress-plugin-llms": "1.15.0",
-        "wrangler": "4.156.0"
+        "wrangler": "4.176.0"
     },
     "overrides": {
-        "vite": "6.4.6"
+        "vite": "6.4.6",
+        "ws": "8.23.4"
     }
 }
