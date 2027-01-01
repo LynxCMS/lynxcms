@@ -31,6 +31,7 @@ use LynxCms\Cache\Pages\Generation;
 use LynxCms\Cache\Pages\PageCacheSettings;
 use LynxCms\Cache\Pages\PageStore;
 use LynxCms\Cache\Pages\RequestRules;
+use LynxCms\Cache\Pages\TokenRefresh;
 use LynxCms\Cache\View\IslandComponent;
 use LynxCms\Core\Actions\Action;
 use LynxCms\Core\Actions\ActionRegistry;
@@ -86,11 +87,11 @@ final class CacheServiceProvider extends ServiceProvider
         $this->registerRoutes();
         // The token and the refresh script, so scripts can always await window.lynxCsrfToken().
         Blade::component('lynx-island', IslandComponent::class);
-        Blade::directive('lynxCache', fn (string $arguments): string => '<?php if (app(\\LynxCms\\Cache\\Fragments\\Fragments::class)->begin('.$arguments.')): ?>');
-        Blade::directive('endLynxCache', fn (): string => '<?php endif; echo app(\\LynxCms\\Cache\\Fragments\\Fragments::class)->finish(); ?>');
+        Blade::directive('lynxCache', fn (string $arguments): string => '<?php if (app(\\'.Fragments::class.'::class)->begin('.$arguments.')): ?>');
+        Blade::directive('endLynxCache', fn (): string => '<?php endif; echo app(\\'.Fragments::class.'::class)->finish(); ?>');
         CoreLynx::macro('cache', fn (): Fragments => app(Fragments::class));
         // A request outside the web middleware group has no session token: print an empty one, not an error.
-        Blade::directive('lynxCsrf', fn (): string => '<?php echo app(\\LynxCms\\Cache\\Pages\\TokenRefresh::class)->directive(csrf_token() ?? \'\'); ?>');
+        Blade::directive('lynxCsrf', fn (): string => '<?php echo app(\\'.TokenRefresh::class.'::class)->directive(csrf_token() ?? \'\'); ?>');
         $this->app->make(ActionRegistry::class)->register(ClearPageCache::class, InstallPageCache::class, SavePageCacheRules::class);
         $permissions = $this->app->make(PermissionRegistry::class);
         $permissions->register('page_cache.manage', 'Manage the page cache', requires: ['pages.view']);

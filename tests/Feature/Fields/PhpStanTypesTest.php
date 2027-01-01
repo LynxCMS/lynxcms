@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\File;
+use LynxCms\Core\Fields\Choices\Choice;
 use LynxCms\Core\Fields\Choices\ChoiceList;
 use LynxCms\Core\Models\Template;
+use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Pages\PageArray;
 use LynxCms\Core\Pages\SharedValue;
 use LynxCms\Core\Pages\TranslatableValue;
 use LynxCms\Media\Values\MediaList;
+use LynxCms\Media\Values\Pageimage;
 use Symfony\Component\Process\Process;
 
 /*
@@ -38,18 +42,18 @@ it('writes every field as its type presents it, fully qualified', function (): v
 
     expect(array_map(fn (array $property): string => $property['type'], $types['page']))->toMatchArray([
         'name' => 'string',
-        'parent' => '\LynxCms\Core\Pages\Page|null',
+        'parent' => '\\'.Page::class.'|null',
         'children' => '\\'.PageArray::class,
         'template' => '\\'.Template::class,
         'title' => '\\'.TranslatableValue::class.'|null',
         'price' => 'int|null',
         'related' => '\\'.PageArray::class,
-        'starts_on' => '\Carbon\CarbonImmutable|null',
-        'poster' => '\LynxCms\Media\Values\Pageimage|null',
+        'starts_on' => '\\'.CarbonImmutable::class.'|null',
+        'poster' => '\\'.Pageimage::class.'|null',
         'gallery' => '\\'.MediaList::class,
         'note' => '\\'.SharedValue::class.'|null',
         'rating' => 'float|null',
-        'level' => '\LynxCms\Core\Fields\Choices\Choice|null',
+        'level' => '\\'.Choice::class.'|null',
         'formats' => '\\'.ChoiceList::class,
     ])
         ->and($types['page']['name']['writable'])->toBeTrue()
@@ -83,12 +87,12 @@ it('types pages and items in PHPStan itself', function (): void {
     $messages = phpStanMessages($this->folder);
 
     expect($messages)->toContain('Dumped type: int|null')
-        ->toContain('Dumped type: Carbon\CarbonImmutable|null')
-        ->toContain('Dumped type: LynxCms\Core\Pages\SharedValue|null')
-        ->toContain('Dumped type: LynxCms\Core\Pages\TranslatableValue|null')
+        ->toContain('Dumped type: '.CarbonImmutable::class.'|null')
+        ->toContain('Dumped type: '.SharedValue::class.'|null')
+        ->toContain('Dumped type: '.TranslatableValue::class.'|null')
         ->toContain('Dumped type: string')
         ->and(implode("\n", $messages))->toContain('LynxCms\Core\Pages\Page::$url is not writable')
-        ->toContain('undefined property LynxCms\Core\Pages\Page::$nonexistent')
+        ->toContain('undefined property '.Page::class.'::$nonexistent')
         ->not->toContain('$name')
         ->not->toContain('$price');
 });
@@ -104,7 +108,7 @@ it('analyses again when lynx:phpstan writes new types', function (): void {
     }
     PHP_WRAP);
 
-    expect(implode("\n", phpStanMessages($this->folder)))->toContain('undefined property LynxCms\Core\Pages\Page::$venue');
+    expect(implode("\n", phpStanMessages($this->folder)))->toContain('undefined property '.Page::class.'::$venue');
 
     lynx()->fields->add('venue', 'integer');
     lynx()->templates->update('course', ['add' => ['venue']]);

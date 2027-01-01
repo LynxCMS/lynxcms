@@ -71,6 +71,7 @@ use LynxCms\Core\Schema\SchemaWording;
 use LynxCms\Core\Search\SearchServiceProvider;
 use LynxCms\Core\Strings\StringCatalog;
 use LynxCms\Core\Strings\StringDefinition;
+use LynxCms\Core\Strings\StringRenderer;
 use LynxCms\Core\Strings\StringStore;
 use LynxCms\Core\Support\Value;
 use LynxCms\Core\Templates\TemplateRegistry;
@@ -126,7 +127,7 @@ final class LynxServiceProvider extends ServiceProvider
         Blade::directive('field', fn (string $value): string => "<?php echo app(\\LynxCms\\Core\\View\\FieldRenderer::class)->render({$value}); ?>");
         Blade::directive('matrix', fn (string $items): string => "<?php echo app(\\LynxCms\\Core\\View\\MatrixRenderer::class)->render({$items}, \$page ?? null); ?>");
         // The view's folder decides the scope of calls that name none (ADR-0051), known while compiling.
-        Blade::directive('string', fn (string $args): string => "<?php echo app(\\LynxCms\\Core\\Strings\\StringRenderer::class)->renderIn('"
+        Blade::directive('string', fn (string $args): string => '<?php echo app(\\'.StringRenderer::class.'::class)->renderIn(\''
             .StringDefinition::defaultScopeFor((string) Blade::getPath())."', \$page ?? null, {$args}); ?>");
         Blade::directive('lynxComponent', fn (string $args): string => "<?php echo app(\\LynxCms\\Core\\View\\ComponentRenderer::class)->render({$args}); ?>");
     }
