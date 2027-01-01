@@ -90,8 +90,23 @@ Only the token's hash is stored, in the app's own `kiosk_links` table and never 
 The admin ships its CSS already built, so Tailwind classes it never used are missing from it. The app's admin views get their own small stylesheet, built by Vite from the admin's color tokens, and added to the admin's pages from the provider's `boot()` method:
 
 ```php
-config(['lynx-admin.stylesheets' => [...Value::strings(config('lynx-admin.stylesheets', [])), Vite::asset('resources/css/admin.css')]]);
+private function addAdminStylesheet(): void
+{
+    if (! Vite::isRunningHot() && ! is_file(public_path('build/manifest.json'))) {
+        return;
+    }
+
+    $url = Vite::asset('resources/css/admin.css');
+    $stylesheet = Vite::isRunningHot() ? $url : (string) parse_url($url, PHP_URL_PATH);
+    $stylesheets = Value::strings(config('lynx-admin.stylesheets', []));
+
+    if (! in_array($stylesheet, $stylesheets, true)) {
+        config(['lynx-admin.stylesheets' => [...$stylesheets, $stylesheet]]);
+    }
+}
 ```
+
+The link is a path such as `/build/assets/admin-B15fgHoK.css`. `boot()` runs before Laravel trusts the proxy's headers, so a full URL built there would start with `http://` on a site served over HTTPS, and browsers block that stylesheet. The check for an existing entry matters once the configuration is cached (`php artisan optimize`, as the Docker image runs it): the cached list already holds the stylesheet, and `boot()` runs on every request.
 
 ## What you get
 
