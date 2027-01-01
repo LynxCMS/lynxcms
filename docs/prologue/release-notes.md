@@ -8,6 +8,20 @@ order: 1
 
 Every `lynxcms/*` package shares one version number, and only classes marked `@api` are public API. The [upgrade guide](/prologue/upgrade) lists what to do between releases.
 
+## Unreleased
+
+### Security
+
+Lynx's packages now require releases that fix published advisories, so `composer update` can't keep an affected version. Run `composer update` after upgrading.
+
+- `livewire/livewire` 4.4.14: remote code execution through paginated components (critical).
+- `laravel/fortify` 1.45: a sign-in throttle bypass.
+- `league/commonmark` 2.12: two denial of service advisories.
+- `symfony/html-sanitizer` 8.1.15 or 8.2.2: several advisories of December 16.
+- `wnx/laravel-backup-restore` 2.1.2, in the backups module: a crafted PostgreSQL dump could run commands on restore.
+
+Laravel's own dependencies had advisories too (Symfony's HTTP, mail and routing components, Guzzle, Carbon). Lynx doesn't require them directly, and Composer refuses affected versions by default, so `composer update` installs the fixes.
+
 ## 0.1.70
 
 Released December 18, 2026. A home screen stat can show a detail line under its number. No database changes, and nothing to change when upgrading.

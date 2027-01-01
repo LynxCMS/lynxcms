@@ -8,10 +8,10 @@
         "ext-intl": "*",
         "laravel/framework": "^13.0",
         "laravel/prompts": "^0.3.23",
-        "league/commonmark": "^2.8",
+        "league/commonmark": "^2.12",
         "symfony/yaml": "^7.4|^8.0",
         "lynxcms/contracts": "self.version",
-        "symfony/html-sanitizer": "^8.1.12"
+        "symfony/html-sanitizer": "~8.1.15|^8.2.2"
     },
     "suggest": {
         "livewire/livewire": "Enables the UsesLynxPage trait for app components on CMS pages."
